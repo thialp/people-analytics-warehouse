@@ -7,8 +7,8 @@
 
   function parseCsv(text) {
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-    // Delimiter: whichever of , or ; is more frequent in the first line outside quotes (ties go to comma).
-    var commas = 0, semis = 0, inQ = false, i, ch;
+    // Delimiter: whichever of , ; or tab is most frequent in the first line outside quotes (ties go to comma).
+    var commas = 0, semis = 0, tabs = 0, inQ = false, i, ch;
     for (i = 0; i < text.length; i++) {
       ch = text.charCodeAt(i);
       if (ch === 34) inQ = !inQ;
@@ -16,9 +16,12 @@
         if (ch === 10 || ch === 13) break;
         if (ch === 44) commas++;
         else if (ch === 59) semis++;
+        else if (ch === 9) tabs++;
       }
     }
-    var delim = semis > commas ? ';' : ',';
+    var delim = ',';
+    if (semis > commas && semis >= tabs) delim = ';';
+    else if (tabs > commas && tabs > semis) delim = '\t';
     var rows = [], row = [], field = '', n = text.length, atFieldStart = true;
     inQ = false;
     for (i = 0; i < n; i++) {
@@ -77,10 +80,11 @@
   function buildOrg(rows, map) {
     var idCol = map.id, mgrCol = map.manager;
     var ids = [], index = new Map(), objs = [];
-    var issues = { missingManager: [], loops: [], duplicateIds: [], unplaced: [], blankIds: [] };
+    var issues = { missingManager: [], loops: [], duplicateIds: [], unplaced: [], blankIds: [], selfManaged: [] };
     var r, id;
+    // Ids are compared as text with spaces at either end ignored, so "0012" and "12" stay two people.
     for (r = 0; r < rows.length; r++) {
-      id = String(rows[r][idCol] === undefined ? '' : rows[r][idCol]);
+      id = String(rows[r][idCol] === undefined || rows[r][idCol] === null ? '' : rows[r][idCol]).trim();
       if (id === '') { issues.blankIds.push(r + 1); continue; } // data row number, header not counted
       if (index.has(id)) { issues.duplicateIds.push(id); continue; }
       index.set(id, ids.length); ids.push(id); objs.push(rows[r]);
@@ -89,15 +93,17 @@
     var mgr = new Int32Array(N).fill(-1);
     for (i = 0; i < N; i++) {
       var m = objs[i][mgrCol];
-      m = m === undefined || m === null ? '' : String(m);
+      m = m === undefined || m === null ? '' : String(m).trim();
       if (m === '') continue;
+      // A person listed as their own manager is treated as a top, with nobody above.
+      if (m === ids[i]) { issues.selfManaged.push(ids[i]); continue; }
       var mi = index.get(m);
       if (mi === undefined) issues.missingManager.push(ids[i]);
       else mgr[i] = mi;
     }
     var typeCol = map.type, isOfficer = new Uint8Array(N);
     if (typeCol && map.excludeType !== undefined && map.excludeType !== '') {
-      for (i = 0; i < N; i++) if (String(objs[i][typeCol]) === map.excludeType) isOfficer[i] = 1;
+      for (i = 0; i < N; i++) if (String(objs[i][typeCol] === undefined ? '' : objs[i][typeCol]).trim() === map.excludeType) isOfficer[i] = 1;
     }
     // children index (CSR)
     var off = new Int32Array(N + 1), kids = new Int32Array(N);
@@ -111,7 +117,7 @@
     var stack = new Int32Array(N), sp, cnt = 0, t, v, k;
     for (t = 0; t < N; t++) {
       if (mgr[t] >= 0) continue;
-      // a top is a person without a usable manager (blank, or a manager id that is not in the file)
+      // a top is a person without a usable manager (blank, their own id, or a manager id that is not in the file)
       tops.push(t);
       sp = 0; stack[sp++] = t; depth[t] = 0;
       while (sp) {
@@ -257,7 +263,7 @@
           people: people, tops: tops.length, leaders: leaderIds.length, layers: layers,
           medianSpan: median(allSpans, 0, allSpans.length), managers15Plus: n15, managersOneDirect: n1,
           issues: { missingManager: issues.missingManager.length, loops: issues.loops.length, duplicateIds: issues.duplicateIds.length,
-            unplaced: issues.unplaced.length, blankIds: issues.blankIds.length }
+            unplaced: issues.unplaced.length, blankIds: issues.blankIds.length, selfManaged: issues.selfManaged.length }
         },
         widest: f.wide.slice(0, 5).map(function (e) { return { leader: label(e.id), span: e.span }; }),
         narrowest: f.narrow.slice(0, 5).map(function (e) { return { leader: label(e.id), span: e.span }; }),

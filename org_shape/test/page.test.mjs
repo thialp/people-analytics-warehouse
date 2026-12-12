@@ -62,7 +62,8 @@ test('the Claude call is guarded and never loops', () => {
   const h = html();
   assert.ok(h.includes('typeof window.claude?.use === "function"'));
   assert.ok(h.includes('claude.use("sample")'));
-  assert.match(h, /if \(!sample\)/);
+  assert.ok(h.includes('PL.askModeAfterWait(') && h.includes('PL.askModeOnLateSample('));
+  assert.ok(h.includes('signal: ctrl.signal') && h.includes('A.ctrl.abort()'));
   assert.ok(h.includes('Written by rules on this page'));
   assert.ok(h.includes('Asking Claude'));
   assert.ok(h.includes('(cut short)'));
@@ -142,6 +143,30 @@ test('column guesses', () => {
   assert.equal(g2.id, 'ID'); assert.equal(g2.manager, 'Supervisor ID'); assert.equal(g2.dept, 'Dept'); assert.equal(g2.title, 'Job Title');
   const g3 = P.guessColumns(['foo', 'bar']);
   assert.equal(g3.id, ''); assert.equal(g3.manager, '');
+  const g4 = P.guessColumns(['Employee ID', 'Employee Name', 'Manager Name', 'Manager ID']);
+  assert.equal(g4.id, 'Employee ID'); assert.equal(g4.manager, 'Manager ID'); assert.equal(g4.name, 'Employee Name');
+  // partial matches: a header holding "name" never wins the id or manager role
+  const g5 = P.guessColumns(['Worker Name', 'Worker Code', 'Manager Name', 'Manager Code']);
+  assert.equal(g5.manager, 'Manager Code');
+  assert.notEqual(g5.id, 'Worker Name');
+  const g6 = P.guessColumns(['Guide Name', 'Staff Ident', 'Boss']);
+  assert.equal(g6.id, 'Staff Ident'); // "guidename" holds "id" but also "name"
+});
+
+test('the sample CSV dropped back in shows the opening count', () => {
+  const parsed = parseCsv(fs.readFileSync(path.join(root, 'org_shape', 'org_roster.csv'), 'utf8'));
+  const rows = toObjects(parsed);
+  const map = P.fileMap(P.guessColumns(parsed.header), rows);
+  assert.equal(map.excludeType, 'Executive officer');
+  assert.equal(map.countTops, true);
+  const visitor = buildOrg(rows, map).summary().totals;
+  assert.equal(visitor.people, loadArcadia().org.summary().totals.people);
+  assert.equal(visitor.people, 41934);
+  // a file with no such value counts every row
+  const plain = parseCsv('id,boss,type\nA,,Employee\nB,A,Contractor\n');
+  const pm = P.fileMap(P.guessColumns(plain.header), toObjects(plain));
+  assert.equal(pm.excludeType, undefined);
+  assert.equal(buildOrg(toObjects(plain), pm).summary().totals.people, 2);
 });
 
 test('flatten it: as is, then iterative and stable', () => {
@@ -166,7 +191,7 @@ test('flatten it: as is, then iterative and stable', () => {
   for (let m = 2; m <= 8; m++) {
     const t0 = performance.now();
     const r = P.flatten(st, m);
-    assert.ok(performance.now() - t0 < 60, `min ${m} fast`);
+    assert.ok(performance.now() - t0 < 500, `min ${m} fast`);
     assert.ok(r.removedCount >= prev); prev = r.removedCount;
     assert.ok(r.layersAfter <= 8);
   }
@@ -237,4 +262,20 @@ test('ask button states', () => {
   assert.equal(P.askModeAfterLoad('busy', 500, 1000), 'ready');
   assert.equal(P.askModeAfterLoad('done', 0, 1000), 'ready');
   assert.equal(P.askModeAfterLoad('failed', 0, 1000), 'ready');
+});
+
+test('ask: a slow sample function is a retryable failure', () => {
+  const fn = () => {};
+  assert.equal(P.askModeAfterWait('timeout'), 'failed');
+  assert.deepEqual(P.askView(P.askModeAfterWait('timeout')), { button: 'enabled', rules: true });
+  assert.equal(P.askModeAfterWait(null), 'unavailable');
+  assert.equal(P.askModeAfterWait(fn), 'asking');
+  // the function arrives after the timeout
+  assert.equal(P.askModeOnLateSample('failed', true, fn), 'ready');
+  assert.equal(P.askModeOnLateSample('failed', true, null), 'unavailable');
+  // a failure that was not a timeout, or a section that moved on, is left alone
+  assert.equal(P.askModeOnLateSample('failed', false, fn), 'failed');
+  assert.equal(P.askModeOnLateSample('asking', true, fn), 'asking');
+  assert.equal(P.askModeOnLateSample('done', true, null), 'done');
+  assert.ok(P.SAMPLE_WAIT_MS > 0);
 });

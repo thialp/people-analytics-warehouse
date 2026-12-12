@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What shape is your org?</title>
-<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot, and each ring is one layer of management. A visitor can drop in a list of people and their managers and see how deep and wide the org runs. A slider removes thin management layers as a what-if, and Claude can write a short plain-language read. It opens on a fictional company of about 42,000 people.">
+<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot, and each ring is one layer of management. A visitor can drop in a list of people and their managers and see how deep and wide the org runs. A slider removes managers with small teams as a what-if and shows who moves closer to the top. Claude can write a short plain-language read. It opens on a fictional company of about 42,000 people.">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +80,7 @@ section{padding-top:64px}
     <div class="actions">
       <button type="button" class="btn primary" id="pick">Use your own file</button>
       <a class="btn" href="https://github.com/thialp/people-analytics-warehouse/blob/main/org_shape/org_roster.csv" target="_blank" rel="noopener">Get the sample CSV</a>
-      <input type="file" id="file-input" accept=".csv,text/csv,.txt" class="sr" tabindex="-1" aria-hidden="true">
+      <input type="file" id="file-input" accept=".csv,text/csv,.tsv,text/tab-separated-values,.txt" class="sr" tabindex="-1" aria-hidden="true">
     </div>
     <p class="caption" id="caption">Each dot is one of Arcadia's 41,934 people on Jun 30, 2026. The CEO sits at the center, and each ring is one layer further down.</p>
     <p class="status" id="status" role="status">The roster is on its way</p>
@@ -275,7 +275,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
       <details class="method">
         <summary>How the numbers are counted</summary>
         <ul>
-          <li>People counts everyone below the top person. For Arcadia that is everyone below the CEO on Jun 30, 2026: the 9 executive officers, the CEO among them, are left out, as on the dashboard, which gives 41,934 people. For your file every placed row counts, the top person included.</li>
+          <li>For Arcadia, People counts everyone below the CEO, with the 9 executive officers, the CEO among them, left out. For your file it counts everyone in the drawn tree, the top person included.</li>
           <li>A leader is anyone with at least one direct report. Span is a manager's number of direct reports, and the median span is taken over every manager in the org, the top person included.</li>
           <li>Layers count the longest chain of managers from the top down.</li>
           <li>People in a reporting loop, and anyone below them, stay out of the picture and the counts. The notes on your file list them.</li>
@@ -653,8 +653,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
   // States and what each shows come from PL.askView; a refusal that will not change sends the section to
   // "unavailable", where every file gets the rule-written read and there is no button.
   let samplePromise = null;
-  const A = { mode: 'ready', busyUntil: 0, why: '', token: 0 };
+  const A = { mode: 'ready', busyUntil: 0, why: '', token: 0, timedOut: false, ctrl: null };
   const WHY_NONE = 'Claude is not available in this view, so the page wrote this read from its own rules.';
+  const WHY_SLOW = 'Claude did not answer in time, so the page wrote this read from its own rules. You can ask again.';
+  const TIMEOUT = {};
   function getSample() {
     if (!samplePromise) {
       samplePromise = typeof window.claude?.use === "function"
@@ -671,6 +673,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
   function showAsk(mode, opts) {
     opts = opts || {};
     A.mode = mode;
+    if (mode !== 'failed') A.timedOut = false;
+    $('names-wrap').hidden = S.src !== 'file' || mode === 'unavailable';
     const v = PL.askView(mode), btn = $('ask');
     btn.hidden = v.button === 'hidden';
     btn.disabled = v.button === 'disabled';
@@ -696,9 +700,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
   }
 
   function resetAsk() {
-    $('names-wrap').hidden = S.src !== 'file';
     $('names').checked = false;
     A.token++;
+    if (A.ctrl) { A.ctrl.abort(); A.ctrl = null; } // a new file was drawn: stop the read of the old one
+    A.timedOut = false;
     const mode = PL.askModeAfterLoad(A.mode, A.busyUntil, Date.now());
     showAsk(mode, { why: mode === 'ready' ? '' : A.why });
     setText('payload', prompt());
@@ -708,17 +713,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     if (A.mode !== 'ready' && A.mode !== 'failed') return;
     const token = ++A.token;
     showAsk('asking');
-    const sample = await Promise.race([getSample(), new Promise((res) => setTimeout(() => res(null), 10000))]);
+    const got = await Promise.race([getSample(), new Promise((res) => setTimeout(() => res(TIMEOUT), PL.SAMPLE_WAIT_MS))]);
     if (token !== A.token) return;
-    if (!sample) { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); return; }
+    const next = PL.askModeAfterWait(got === TIMEOUT ? 'timeout' : got);
+    if (next === 'failed') {
+      A.why = WHY_SLOW; showAsk('failed', { why: A.why }); A.timedOut = true;
+      getSample().then(lateSample);
+      return;
+    }
+    if (next === 'unavailable') { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); return; }
+    const sample = got, ctrl = new AbortController();
+    A.ctrl = ctrl;
     try {
       const res = await sample(prompt(), {
         onText: ({ text }) => { if (token === A.token) { setText('read-label', 'Read by Claude'); setText('read-text', text); } },
-        cache: true, modelTier: 'quick'
+        cache: true, modelTier: 'quick', signal: ctrl.signal
       });
+      if (A.ctrl === ctrl) A.ctrl = null;
       if (token !== A.token) return;
       showAsk('done', { text: res.text + (res.truncated ? ' (cut short)' : '') });
     } catch (e) {
+      if (A.ctrl === ctrl) A.ctrl = null;
       if (token !== A.token) return;
       const mode = PL.askErrorMode(e && e.code), partial = e && typeof e.text === 'string' ? e.text.trim() : '';
       if (mode === 'unavailable') A.why = 'Claude is not allowed to answer in this view, so the page wrote this read from its own rules.';
@@ -729,6 +744,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
       } else A.why = 'Claude could not answer this time, so the page wrote this read from its own rules.';
       showAsk(mode, { why: A.why, partial });
     }
+  }
+
+  // The sample function arrived after the page stopped waiting for it.
+  function lateSample(sm) {
+    const next = PL.askModeOnLateSample(A.mode, A.timedOut, sm);
+    if (next === A.mode) return;
+    if (next === 'unavailable') { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); } else showAsk(next);
   }
 
   // ------------------------------------------------------------ visitor files
@@ -784,10 +806,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
   }
 
   function drawFile() {
-    const m = chosen(), parsed = S.pending.parsed;
-    const map = { id: m.id, manager: m.manager, type: m.type, dept: m.dept, name: m.name, title: m.title, countTops: true };
+    const parsed = S.pending.parsed, rows = OS.toObjects(parsed), map = PL.fileMap(chosen(), rows);
     leaderIndex = null;
-    if (!load('file', OS.toObjects(parsed), map, S.pending.name)) {
+    if (!load('file', rows, map, S.pending.name)) {
       setText('map-msg', 'Every person in this file sits in a reporting loop, so there is no top person to draw from. Check the manager ids and try again.');
       return;
     }
@@ -801,11 +822,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     const is = S.org.issues, list = $('notes-list'), out = [];
     const few = (ids) => ids.slice(0, 8).join(', ') + (ids.length > 8 ? ' and ' + num(ids.length - 8) + ' more' : '');
     const n = (k, one, many) => num(k) + ' ' + (k === 1 ? one : many);
+    if (is.selfManaged.length) out.push(n(is.selfManaged.length, 'person lists themselves as their own manager and is treated as a top', 'people list themselves as their own manager and are treated as a top') + ': ' + few(is.selfManaged) + '.');
+    if (S.map.excludeType) {
+      let k = 0;
+      for (let i = 0; i < S.st.ids.length; i++) if (S.st.isOfficer[i]) k++;
+      if (k) out.push(n(k, 'person has', 'people have') + ' the worker type ' + S.map.excludeType + ' and ' + (k === 1 ? 'stays' : 'stay') + ' out of the counts, as in the Arcadia view.');
+    }
     if (S.L.tops.length > 1) out.push('The file has ' + num(S.L.tops.length) + ' top people with nobody above them. Each one starts a tree of its own on the first ring.');
     if (is.missingManager.length) out.push(n(is.missingManager.length, 'person has a manager id that matches nobody in the file and starts a tree of their own', 'people have a manager id that matches nobody in the file, and each starts a tree of their own') + ': ' + few(is.missingManager) + '.');
     if (is.loops.length) out.push(n(is.loops.length, 'person sits in a reporting loop and stays', 'people sit in a reporting loop and stay') + ' out of the picture: ' + few(is.loops) + '.');
     if (is.unplaced.length) out.push(n(is.unplaced.length, 'person reports up into a loop and stays', 'people report up into a loop and stay') + ' out of the picture: ' + few(is.unplaced) + '.');
-    if (is.duplicateIds.length) out.push(n(is.duplicateIds.length, 'id appears', 'ids appear') + ' more than once. The page keeps the first row for each: ' + few([...new Set(is.duplicateIds)]) + '.');
+    const dup = [...new Set(is.duplicateIds)];
+    if (dup.length) out.push(n(dup.length, 'id appears', 'ids appear') + ' more than once. The page keeps the first row for each: ' + few(dup) + '.');
     if (is.blankIds.length) out.push(n(is.blankIds.length, 'row has no person id and stays', 'rows have no person id and stay') + ' out of the counts (data ' + (is.blankIds.length === 1 ? 'row ' : 'rows ') + few(is.blankIds.map(String)) + ').');
     for (const h of parsed.duplicateHeaders) out.push('Two columns share the name ' + h + '. The second one shows as ' + h + ' (2).');
     if (!S.map.dept) out.push('No department column is mapped, so the department signal is off. Everything else on the page works without it.');

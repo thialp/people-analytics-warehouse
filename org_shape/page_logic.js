@@ -47,6 +47,7 @@
   };
 
   // Guesses which header is which by its name; an empty string means no guess. One header fills one role.
+  // A partial match that holds "name" never wins the id or manager role, so "Manager Name" is not taken for "Manager ID".
   function guessColumns(header) {
     var norm = header.map(function (h) { return String(h).toLowerCase().replace(/[^a-z0-9]/g, ''); });
     var used = new Set(), out = {};
@@ -56,12 +57,30 @@
         for (i = 0; i < norm.length; i++) if (!used.has(i) && norm[i] === g.exact[j]) { pick = i; break; }
       }
       for (j = 0; j < g.part.length && pick < 0; j++) {
-        for (i = 0; i < norm.length; i++) if (!used.has(i) && norm[i].indexOf(g.part[j]) >= 0) { pick = i; break; }
+        for (i = 0; i < norm.length; i++) {
+          if (used.has(i) || norm[i].indexOf(g.part[j]) < 0) continue;
+          if ((role === 'id' || role === 'manager') && norm[i].indexOf('name') >= 0) continue;
+          pick = i; break;
+        }
       }
       if (pick >= 0) used.add(pick);
       out[role] = pick >= 0 ? header[pick] : '';
     });
     return { id: out.id, manager: out.manager, type: out.type, dept: out.dept, name: out.name, title: out.title };
+  }
+
+  // The engine map for a visitor file. Every row counts, the top person included. When the worker type column holds
+  // the value "Executive officer", as the sample roster does, those rows are left out the way the opening view leaves
+  // them out, so the sample CSV dropped back in shows the same people count.
+  var OFFICER = 'Executive officer';
+  function fileMap(m, rows) {
+    var map = { id: m.id, manager: m.manager, type: m.type, dept: m.dept, name: m.name, title: m.title, countTops: true };
+    if (m.type) {
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i][m.type] === undefined ? '' : rows[i][m.type]).trim() === OFFICER) { map.excludeType = OFFICER; break; }
+      }
+    }
+    return map;
   }
 
   // ---------------------------------------------------------------- picture layout
@@ -280,6 +299,22 @@
     return 'ready';
   }
 
+  // How long the page waits for the sample function before it shows the rule-written read and keeps the button.
+  var SAMPLE_WAIT_MS = 10000;
+  // The state after that wait. A function means ask now. null means Claude is not offered in this view. A wait that
+  // ran out is a failure the visitor can retry, since the function can still arrive.
+  function askModeAfterWait(outcome) {
+    if (outcome === 'timeout') return 'failed';
+    if (typeof outcome === 'function') return 'asking';
+    return 'unavailable';
+  }
+  // When the sample function settles after a timeout: a section still showing that timeout goes back to ready if a
+  // function arrived, or to unavailable on null. Any other state stays as it is.
+  function askModeOnLateSample(mode, timedOut, sample) {
+    if (mode !== 'failed' || !timedOut) return mode;
+    return typeof sample === 'function' ? 'ready' : 'unavailable';
+  }
+
   function claudePrompt(payload, opts) {
     return [
       'You read the shape of an organization from counts that a web page computed. The data is below as JSON.',
@@ -294,10 +329,11 @@
   }
 
   var API = {
-    MAX_ROWS: MAX_ROWS, num: num, dec: dec, checkSize: checkSize, spreadsheetMessage: spreadsheetMessage, guessColumns: guessColumns,
+    MAX_ROWS: MAX_ROWS, num: num, dec: dec, checkSize: checkSize, spreadsheetMessage: spreadsheetMessage, guessColumns: guessColumns, fileMap: fileMap,
     layout: layout, flatten: flatten, standoutItems: standoutItems, ruleRead: ruleRead,
     claudePayload: claudePayload, labelCount: labelCount, claudePrompt: claudePrompt,
-    askErrorMode: askErrorMode, askView: askView, askModeAfterLoad: askModeAfterLoad
+    askErrorMode: askErrorMode, askView: askView, askModeAfterLoad: askModeAfterLoad,
+    SAMPLE_WAIT_MS: SAMPLE_WAIT_MS, askModeAfterWait: askModeAfterWait, askModeOnLateSample: askModeOnLateSample
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   globalThis.PageLogic = API;
