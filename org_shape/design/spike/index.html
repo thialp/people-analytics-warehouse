@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Org shape load spike</title>
+<style>
+body{margin:0;padding:32px 20px;font:16px/1.5 system-ui,sans-serif;background:#F4F4F4;color:#222}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:#1E1E1E;color:#EEE}}
+:root[data-theme=dark] body{background:#1E1E1E;color:#EEE}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:4px 18px 4px 0;border-bottom:1px solid rgba(128,128,128,.3)}
+td:last-child{text-align:right}
+</style>
+</head>
+<body>
+<h1>Load spike</h1>
+<p>This page fetches org_roster.csv from its own folder, builds the org and prints the timings.</p>
+<table><tbody id="t"><tr><td>Status</td><td>Loading</td></tr></tbody></table>
+<p id="env"></p>
+<script src="./engine.js"></script>
+<script>
+(function () {
+  var t = document.getElementById('t'), rows = [];
+  function row(k, v) { rows.push([k, v]); t.innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join(''); }
+  function ms(x) { return x.toFixed(0) + ' ms'; }
+  document.getElementById('env').textContent = 'Viewport ' + innerWidth + ' x ' + innerHeight + ', device pixel ratio ' + (devicePixelRatio || 1) + '.';
+  var t0 = performance.now(), t1, t2, t3, t4, t5;
+  fetch('./org_roster.csv').then(function (res) {
+    t1 = performance.now();
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.text();
+  }).then(function (text) {
+    t2 = performance.now();
+    var parsed = OrgShape.parseCsv(text); t3 = performance.now();
+    var objs = OrgShape.toObjects(parsed);
+    var org = OrgShape.buildOrg(objs, { id: 'person_id', manager: 'manager_id', type: 'worker_type', excludeType: 'Executive officer', dept: 'department', name: 'name' });
+    t4 = performance.now();
+    var s = org.summary(); t5 = performance.now();
+    row('Response headers', ms(t1 - t0));
+    row('Body downloaded', ms(t2 - t0) + ' (' + (text.length / 1048576).toFixed(2) + ' MB)');
+    row('Parse CSV', ms(t3 - t2));
+    row('Build org', ms(t4 - t3));
+    row('Summary', ms(t5 - t4));
+    row('Total, fetch to summary', '<b>' + ms(t5 - t0) + '</b>');
+    row('Rows', objs.length.toLocaleString('en-US'));
+    row('People under the CEO', s.totals.people.toLocaleString('en-US'));
+    row('Layers', s.totals.layers);
+    document.documentElement.dataset.total = String(Math.round(t5 - t0));
+  }).catch(function (e) { row('Error', e.message); });
+})();
+</script>
+</body>
+</html>

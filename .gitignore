@@ -19,3 +19,8 @@ Thumbs.db
 
 # Local secrets (copy .env.example to .env)
 .env
+
+# Org shape design options: local copies of the roster and screenshots
+org_shape/design/org_roster.csv
+org_shape/design/spike/org_roster.csv
+org_shape/design/shots/
