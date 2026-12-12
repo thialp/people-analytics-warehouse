@@ -43,3 +43,23 @@ jobs:
 
       - name: Check committed marts match the SQL
         run: git diff --stat --exit-code data/marts
+
+      - name: Export the org shape roster (org shape page)
+        run: python org_shape/export_roster.py
+
+      - name: Test the roster export
+        run: python org_shape/test_export_roster.py
+
+      - name: Check committed roster matches the warehouse
+        run: git diff --stat --exit-code org_shape/org_roster.csv
+
+      - name: Set up Node (pins the version for the page tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Test the org shape engine and page
+        run: node --test "org_shape/test/*.test.mjs"
+
+      - name: Check the built page matches its sources
+        run: python org_shape/build_artifact.py --check
