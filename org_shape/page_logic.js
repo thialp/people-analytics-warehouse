@@ -121,8 +121,11 @@
   }
 
   // Rule: a manager with fewer direct reports than minSpan loses the manager role; their reports move up to the
-  // next manager above, and they stay on as a direct report of that manager. Repeat until no manager is below
-  // the minimum. A top person has nobody above and keeps their team. Executive officers are never removed.
+  // next manager above who keeps the role, and they stay on as a direct report of that manager. A top person has
+  // nobody above and keeps their team. Executive officers are never removed. Spans only grow when teams move up,
+  // so one pass settles it; the loop checks that and stops.
+  // Readouts: people closer to the top (anyone with a removed manager somewhere above them) and the average
+  // number of layers above a person, before and after (officers aside).
   function flatten(st, minSpan) {
     var N = st.ids.length, order = st.order, placed = st.placed, k, x, b;
     var boss = Int32Array.from(st.mgr), removed = new Uint8Array(N), now = new Uint8Array(N);
@@ -132,15 +135,15 @@
       for (k = 0; k < placed; k++) { x = order[k]; b = boss[x]; if (b >= 0 && !st.isOfficer[x]) cnt[b]++; }
     }
     function layers(of) {
-      var d = new Int32Array(N), max = 0;
+      var d = new Int32Array(N), max = 0, sum = 0, n = 0;
       for (k = 0; k < placed; k++) {
         x = order[k]; b = of[x];
         d[x] = b >= 0 ? d[b] + 1 : 0;
-        if (!st.isOfficer[x] && d[x] > max) max = d[x];
+        if (!st.isOfficer[x]) { if (d[x] > max) max = d[x]; sum += d[x]; n++; }
       }
-      return max;
+      return { max: max, mean: n ? sum / n : 0 };
     }
-    var layersBefore = layers(st.mgr);
+    var before = layers(st.mgr);
     for (;;) {
       spans();
       var changed = false;
@@ -157,9 +160,16 @@
       // preorder: a manager's own boss is settled before their reports move, so a chain of removals collapses at once
       for (k = 0; k < placed; k++) { x = order[k]; b = boss[x]; if (b >= 0 && now[b]) boss[x] = boss[b]; }
     }
-    var vals = [];
-    for (k = 0; k < placed; k++) if (cnt[order[k]] > 0) vals.push(cnt[order[k]]);
-    return { removed: removed, removedCount: removedCount, layersBefore: layersBefore, layersAfter: layers(boss), medianAfter: medianOf(vals) };
+    var vals = [], up = new Uint8Array(N), closer = 0;
+    for (k = 0; k < placed; k++) {
+      x = order[k];
+      if (cnt[x] > 0) vals.push(cnt[x]);
+      b = st.mgr[x];
+      if (b >= 0 && (removed[b] || up[b])) { up[x] = 1; if (!st.isOfficer[x]) closer++; }
+    }
+    var after = layers(boss);
+    return { removed: removed, removedCount: removedCount, closer: closer,
+      layersBefore: before.max, layersAfter: after.max, meanBefore: before.mean, meanAfter: after.mean, medianAfter: medianOf(vals) };
   }
 
   // ---------------------------------------------------------------- words
@@ -241,23 +251,53 @@
     return seen.size;
   }
 
-  function claudePrompt(payload) {
+  // ---------------------------------------------------------------- the ask button
+
+  // A refusal that will not change on a second click puts the section in the "unavailable" state for good.
+  var UNAVAILABLE = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
+  function askErrorMode(code) {
+    if (UNAVAILABLE.indexOf(code) >= 0) return 'unavailable';
+    if (code === 'rate_limited') return 'busy';
+    return 'failed';
+  }
+  // What the section shows in each state. ready: the button only. asking: button off, Claude's text streams in.
+  // done: Claude's read, button hidden. busy: rule read, button off until the back-off ends. failed: rule read,
+  // button on. unavailable: rule read for every file, no button.
+  function askView(mode) {
+    switch (mode) {
+      case 'asking': return { button: 'disabled', rules: false };
+      case 'done': return { button: 'hidden', rules: false };
+      case 'busy': return { button: 'disabled', rules: true };
+      case 'failed': return { button: 'enabled', rules: true };
+      case 'unavailable': return { button: 'hidden', rules: true };
+      default: return { button: 'enabled', rules: false };
+    }
+  }
+  // The state a new file starts in: unavailable stays, busy stays until its back-off ends, anything else is ready.
+  function askModeAfterLoad(mode, busyUntil, now) {
+    if (mode === 'unavailable') return 'unavailable';
+    if (mode === 'busy' && busyUntil > now) return 'busy';
+    return 'ready';
+  }
+
+  function claudePrompt(payload, opts) {
     return [
       'You read the shape of an organization from counts that a web page computed. The data is below as JSON.',
       'Write 4 to 6 short sentences in plain words for a curious reader.',
       'Say where the org is deepest, which leaders look stretched (many direct reports) or narrow (one direct report), and what a reader could ask next.',
       'Use only the numbers given and say nothing you cannot see in them. Give no advice about any individual person.',
       'Plain text only: no lists, no headings, no emoji, no hype words, straight quotes. Prefer "is" and "has". Do not end a sentence with an -ing clause.',
-      'A label such as "Leader A" stands for a real leader whose name stays private; use it as written.',
+    ].concat(opts && opts.neutral ? ['A label such as "Leader A" stands for a real leader whose name stays private; use it as written.'] : [], [
       '',
       'Data: ' + JSON.stringify(payload)
-    ].join('\n');
+    ]).join('\n');
   }
 
   var API = {
     MAX_ROWS: MAX_ROWS, num: num, dec: dec, checkSize: checkSize, spreadsheetMessage: spreadsheetMessage, guessColumns: guessColumns,
     layout: layout, flatten: flatten, standoutItems: standoutItems, ruleRead: ruleRead,
-    claudePayload: claudePayload, labelCount: labelCount, claudePrompt: claudePrompt
+    claudePayload: claudePayload, labelCount: labelCount, claudePrompt: claudePrompt,
+    askErrorMode: askErrorMode, askView: askView, askModeAfterLoad: askModeAfterLoad
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   globalThis.PageLogic = API;

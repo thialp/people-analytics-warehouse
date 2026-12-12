@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What shape is your org?</title>
-<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot and each ring is one layer of management. Drop in your own list of people and their managers to see its layers, spans and stretched leaders, try a what-if that flattens thin layers, and ask Claude for a short plain-language read. Opens on a fictional company of about 42,000 people.">
+<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot, and each ring is one layer of management. A visitor can drop in a list of people and their managers and see how deep and wide the org runs. A slider removes thin management layers as a what-if, and Claude can write a short plain-language read. It opens on a fictional company of about 42,000 people.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
@@ -82,7 +82,7 @@ section{padding-top:64px}
       <input type="file" id="file-input" accept=".csv,text/csv,.txt" class="sr" tabindex="-1" aria-hidden="true">
     </div>
     <p class="caption" id="caption">Each dot is one of Arcadia's 41,934 people on Jun 30, 2026. The CEO sits at the center, and each ring is one layer further down.</p>
-    <p class="status" id="status" role="status">Loading the roster</p>
+    <p class="status" id="status" role="status">The roster is on its way</p>
   </div>
   <figure class="pic"><canvas data-role="hero" id="hero-canvas" role="img" aria-label="Arcadia's org as a bloom of dots, the CEO at the center and one ring per layer."></canvas></figure>
 </section>
@@ -131,7 +131,7 @@ section{padding-top:64px}
     <div><dt>People</dt><dd data-n="people">-</dd><p data-c="people">Everyone below the CEO on Jun 30, 2026, officers aside.</p></div>
     <div><dt>Leaders</dt><dd data-n="leaders">-</dd><p>People with at least one direct report.</p></div>
     <div><dt>Layers from the top</dt><dd data-n="layers">-</dd><p data-c="layers">The longest chain of managers from the CEO down.</p></div>
-    <div><dt>Median span</dt><dd data-n="median">-</dd><p>Half the managers have more direct reports than this, and half have fewer.</p></div>
+    <div><dt>Median span</dt><dd data-n="median">-</dd><p>Half the managers have this many direct reports or fewer.</p></div>
     <div><dt>Managers with 15 or more</dt><dd data-n="wide">-</dd><p>Wide spans leave less time for each person.</p></div>
     <div><dt>Managers with one</dt><dd data-n="one">-</dd><p>A single report often marks a layer that could merge.</p></div>
   </dl>
@@ -164,7 +164,8 @@ section{padding-top:64px}
 .slider{display:flex;gap:10px;align-items:baseline;font-size:15px;margin-top:6px}
 .slider output{font-family:var(--font-head);font-size:28px}
 input[type=range]{width:100%;max-width:440px;min-height:44px;accent-color:var(--accent)}
-.fdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:12px 0;max-width:460px}
+.fdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:12px 0;max-width:520px;align-items:start}
+.fdl .from{font:13px/1.3 var(--font-text);color:var(--muted);min-height:1.3em}
 .flat-out{max-width:52ch;margin:0}
 @media (min-width:760px){
   .explore{grid-template-columns:5fr 6fr;align-items:start}
@@ -204,13 +205,13 @@ input[type=range]{width:100%;max-width:440px;min-height:44px;accent-color:var(--
 
     <div>
       <h2>Flatten it</h2>
-      <p class="hint">Pick a minimum number of direct reports. Managers with fewer than that lose the manager role: their reports move up to the next manager, and they stay on as one of that manager's reports. The page repeats the step until no manager is below the minimum. The top person keeps their team, and 1 shows the org as it is.</p>
+      <p class="hint">Pick a minimum number of direct reports. Managers with fewer than that lose the manager role: their reports move up to the next manager above who keeps the role, and they stay on as one of that manager's reports. The top person keeps their team, and 1 shows the org as it is.</p>
       <label class="slider" for="minspan">Minimum span <output id="minspan-v" for="minspan">1</output></label>
       <input id="minspan" type="range" min="1" max="8" step="1" value="1" aria-describedby="flat-out">
       <dl class="fdl">
         <div><dt>Managers removed</dt><dd id="f-removed">0</dd></div>
-        <div><dt>Layers</dt><dd id="f-layers">-</dd></div>
-        <div><dt>Median span</dt><dd id="f-median">-</dd></div>
+        <div><dt>People closer to the top</dt><dd id="f-closer">0</dd></div>
+        <div><dt>Average layers above a person</dt><dd id="f-mean">-</dd><dd class="from" id="f-mean-from"></dd></div>
       </dl>
       <p class="flat-out" id="flat-out" aria-live="polite"></p>
     </div>
@@ -227,6 +228,7 @@ input[type=range]{width:100%;max-width:440px;min-height:44px;accent-color:var(--
 .read-label{font-size:13px;color:var(--muted);margin:0 0 6px}
 .read-text{margin:0;font-size:18px;line-height:1.55;white-space:pre-wrap}
 .read-why{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.rules-label{margin-top:18px}
 details{margin-top:16px;font-size:15px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;background:var(--faint);padding:14px;border-radius:12px;max-height:340px;overflow:auto}
@@ -240,6 +242,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     <p class="read-label" id="read-label"></p>
     <p class="read-text" id="read-text"></p>
     <p class="read-why" id="read-why" hidden></p>
+    <div id="rules" hidden>
+      <p class="read-label rules-label">Written by rules on this page</p>
+      <p class="read-text" id="rules-text"></p>
+    </div>
   </div>
   <details>
     <summary>See exactly what is sent</summary>
@@ -268,12 +274,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
       <details class="method">
         <summary>How the numbers are counted</summary>
         <ul>
-          <li>People counts everyone below the top person. For Arcadia that is everyone below the CEO on Jun 30, 2026, with the 9 executive officers left out, as on the dashboard: 41,934 people. For your file every row counts, the top person included.</li>
+          <li>People counts everyone below the top person. For Arcadia that is everyone below the CEO on Jun 30, 2026: the 9 executive officers, the CEO among them, are left out, as on the dashboard, which gives 41,934 people. For your file every placed row counts, the top person included.</li>
           <li>A leader is anyone with at least one direct report. Span is a manager's number of direct reports, and the median span is taken over every manager in the org, the top person included.</li>
           <li>Layers count the longest chain of managers from the top down.</li>
           <li>People in a reporting loop, and anyone below them, stay out of the picture and the counts. The notes on your file list them.</li>
           <li>The department signal here is simplified: it compares each person's department with their manager's. The dashboard checks seven signals on three lines and finds 2,057 people with a gap.</li>
-          <li>Manager counts here take anyone with at least one direct report. The dashboard also counts one director who is flagged as a manager with no team, so its manager counts for the leaders above that director are one higher.</li>
         </ul>
       </details>
     </div>
@@ -289,7 +294,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
   <h2 id="note-h">A short note</h2>
   <p class="first">I build workforce dashboards for a living. The tools are changing fast, and I wanted to see how much of what I know carries over. This page takes the logic of one of my Tableau dashboards and runs it in your browser, and Claude reads the result. The numbers still have to tie out, and they do.</p>
   <h3>How it was made</h3>
-  <p>Arcadia Systems and its warehouse are synthetic, and both are on GitHub with the roster this page reads. I built the page with Claude Code, and tests tie each number here to the dashboard.</p>
+  <p>Arcadia Systems and its warehouse are synthetic, and both are on GitHub with the roster this page reads. I built the page with Claude Code, and tests tie the people, layers and span numbers to the dashboard.</p>
   <a class="btn" href="https://github.com/thialp/people-analytics-warehouse" target="_blank" rel="noopener">See the code on GitHub</a>
 </section>
 </main>
@@ -347,7 +352,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     if (!st.placed) return false;
     const groupCol = src === 'arcadia' ? 'function' : map.dept;
     const L = PL.layout(st, groupCol ? (x) => st.rows[x][groupCol] : null);
-    Object.assign(S, { src, rows, map, org, st, L, fileName: fileName || '', active: null, leader: -1, geo: {} });
+    Object.assign(S, { src, rows, map, org, st, L, fileName: fileName || '', active: null, leader: -1, geo: {}, totals: org.summary({ neutralLabels: true }).totals });
     // children lists in layout order
     const N = st.ids.length, off = new Int32Array(N + 1), kids = new Int32Array(st.placed);
     for (const x of L.order) if (st.mgr[x] >= 0) off[st.mgr[x] + 1]++;
@@ -626,22 +631,29 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
   let flatTimer = 0;
   function resetFlatten() { $('minspan').value = 1; updateFlatten(false); }
   function updateFlatten(show) {
-    const v = +$('minspan').value, r = PL.flatten(S.st, v), t = S.org.summary({ neutralLabels: true }).totals;
+    const v = +$('minspan').value, r = PL.flatten(S.st, v), mean = (n) => n.toFixed(2);
     setText('minspan-v', String(v));
     setText('f-removed', num(r.removedCount));
-    setText('f-layers', r.layersAfter === r.layersBefore ? num(r.layersAfter) : num(r.layersBefore) + ' to ' + num(r.layersAfter));
-    setText('f-median', r.medianAfter === t.medianSpan ? dec(r.medianAfter) : dec(t.medianSpan) + ' to ' + dec(r.medianAfter));
+    setText('f-closer', num(r.closer));
+    setText('f-mean', mean(r.meanAfter));
+    setText('f-mean-from', mean(r.meanAfter) === mean(r.meanBefore) ? '' : 'from ' + mean(r.meanBefore));
+    const lose = num(r.removedCount) + (r.removedCount === 1 ? ' manager loses the role' : ' managers lose the role');
+    const median = r.medianAfter === S.totals.medianSpan ? '' : ' The median span goes from ' + dec(S.totals.medianSpan) + ' to ' + dec(r.medianAfter) + '.';
     let line;
     if (v === 1) line = 'This is the org as it is.';
     else if (r.removedCount === 0) line = 'Every manager already has at least ' + num(v) + ' direct reports.';
-    else if (r.layersAfter < r.layersBefore) line = num(r.removedCount) + (r.removedCount === 1 ? ' manager loses the role' : ' managers lose the role') + ', and the org has ' + num(r.layersAfter) + (r.layersAfter === 1 ? ' layer' : ' layers') + ' in place of ' + num(r.layersBefore) + '.';
-    else line = num(r.removedCount) + (r.removedCount === 1 ? ' manager loses the role' : ' managers lose the role') + '. The org keeps its ' + num(r.layersBefore) + ' layers, because its longest chains run through managers with ' + num(v) + ' or more direct reports.';
+    else if (r.layersAfter < r.layersBefore) line = lose + ', and the longest chain has ' + num(r.layersAfter) + (r.layersAfter === 1 ? ' layer' : ' layers') + ' in place of ' + num(r.layersBefore) + '.' + median;
+    else line = lose + '. The longest chain keeps its ' + num(r.layersBefore) + ' layers, because at least one of the longest chains runs through managers with ' + num(v) + ' or more direct reports.' + median;
     setText('flat-out', line);
     if (show) setActive({ kind: 'flatten', mask: v > 1 ? r.removed : null });
   }
 
   // ---- ask Claude
+  // States and what each shows come from PL.askView; a refusal that will not change sends the section to
+  // "unavailable", where every file gets the rule-written read and there is no button.
   let samplePromise = null;
+  const A = { mode: 'ready', busyUntil: 0, why: '', token: 0 };
+  const WHY_NONE = 'Claude is not available in this view, so the page wrote this read from its own rules.';
   function getSample() {
     if (!samplePromise) {
       samplePromise = typeof window.claude?.use === "function"
@@ -650,51 +662,71 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     }
     return samplePromise;
   }
-  function payload() {
-    const neutral = S.src === 'file' && !$('names').checked;
-    return PL.claudePayload(S.org.summary({ neutralLabels: neutral }), ctx());
+  function neutral() { return S.src === 'file' && !$('names').checked; }
+  function payload() { return PL.claudePayload(S.org.summary({ neutralLabels: neutral() }), ctx()); }
+  function prompt() { return PL.claudePrompt(payload(), { neutral: neutral() }); }
+  function ruleText() { return PL.ruleRead(S.org.summary({ neutralLabels: false }), ctx()).join(' '); }
+
+  function showAsk(mode, opts) {
+    opts = opts || {};
+    A.mode = mode;
+    const v = PL.askView(mode), btn = $('ask');
+    btn.hidden = v.button === 'hidden';
+    btn.disabled = v.button === 'disabled';
+    btn.textContent = mode === 'failed' ? 'Ask again' : 'Ask Claude to read it';
+    $('read').hidden = mode === 'ready';
+    $('rules').hidden = true;
+    $('read-why').hidden = !opts.why; setText('read-why', opts.why || '');
+    if (mode === 'ready') return;
+    if (v.rules && opts.partial) { // Claude's partial answer, then the rule-written read under it
+      setText('read-label', 'Read by Claude');
+      setText('read-text', opts.partial + ' (cut short)');
+      setText('rules-text', ruleText()); $('rules').hidden = false;
+    } else if (v.rules) {
+      setText('read-label', 'Written by rules on this page');
+      setText('read-text', ruleText());
+    } else if (mode === 'asking') {
+      setText('read-label', 'Asking Claude');
+      setText('read-text', '');
+    } else {
+      setText('read-label', 'Read by Claude');
+      setText('read-text', opts.text || '');
+    }
   }
+
   function resetAsk() {
     $('names-wrap').hidden = S.src !== 'file';
     $('names').checked = false;
-    $('read').hidden = true;
-    if (!$('ask').dataset.off) { $('ask').disabled = false; $('ask').textContent = 'Ask Claude to read it'; }
-    setText('payload', PL.claudePrompt(payload()));
+    A.token++;
+    const mode = PL.askModeAfterLoad(A.mode, A.busyUntil, Date.now());
+    showAsk(mode, { why: mode === 'ready' ? '' : A.why });
+    setText('payload', prompt());
   }
-  function showRead(text, byClaude, why) {
-    $('read').hidden = false;
-    setText('read-label', byClaude ? 'Read by Claude' : 'Written by rules on this page');
-    setText('read-text', text);
-    $('read-why').hidden = !why; setText('read-why', why || '');
-  }
-  function ruleText() { return PL.ruleRead(S.org.summary({ neutralLabels: false }), ctx()).join(' '); }
 
   async function ask() {
-    const btn = $('ask');
-    btn.disabled = true;
-    showRead('Claude is reading the summary.', true, '');
+    if (A.mode !== 'ready' && A.mode !== 'failed') return;
+    const token = ++A.token;
+    showAsk('asking');
     const sample = await Promise.race([getSample(), new Promise((res) => setTimeout(() => res(null), 10000))]);
-    if (!sample) {
-      showRead(ruleText(), false, 'Claude is not available in this view, so the page wrote this read from its own rules.');
-      btn.disabled = false; btn.textContent = 'Ask again';
-      return;
-    }
+    if (token !== A.token) return;
+    if (!sample) { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); return; }
     try {
-      const res = await sample(PL.claudePrompt(payload()), { onText: ({ text }) => { setText('read-text', text); }, cache: true, modelTier: 'quick' });
-      showRead(res.text, true, '');
-      btn.disabled = false; btn.textContent = 'Ask again';
+      const res = await sample(prompt(), {
+        onText: ({ text }) => { if (token === A.token) { setText('read-label', 'Read by Claude'); setText('read-text', text); } },
+        cache: true, modelTier: 'quick'
+      });
+      if (token !== A.token) return;
+      showAsk('done', { text: res.text + (res.truncated ? ' (cut short)' : '') });
     } catch (e) {
-      const code = e && e.code;
-      if (code === 'not_granted') {
-        showRead(ruleText(), false, 'Claude was not allowed to answer in this view, so the page wrote this read from its own rules.');
-        btn.dataset.off = '1'; btn.hidden = true;
-      } else if (code === 'rate_limited') {
-        showRead(ruleText(), false, 'Claude is busy right now. The button comes back in a minute.');
-        setTimeout(() => { btn.disabled = false; btn.textContent = 'Ask again'; }, 60000);
-      } else {
-        showRead(ruleText(), false, 'Claude could not answer this time, so the page wrote this read from its own rules.');
-        btn.disabled = false; btn.textContent = 'Ask again';
-      }
+      if (token !== A.token) return;
+      const mode = PL.askErrorMode(e && e.code), partial = e && typeof e.text === 'string' ? e.text.trim() : '';
+      if (mode === 'unavailable') A.why = 'Claude is not allowed to answer in this view, so the page wrote this read from its own rules.';
+      else if (mode === 'busy') {
+        A.why = 'Claude is busy right now. The button comes back in a minute.';
+        A.busyUntil = Date.now() + 60000;
+        setTimeout(() => { if (A.mode === 'busy') { A.why = 'Claude was busy a minute ago. You can ask again now.'; showAsk('failed', { why: A.why }); } }, 60000);
+      } else A.why = 'Claude could not answer this time, so the page wrote this read from its own rules.';
+      showAsk(mode, { why: A.why, partial });
     }
   }
 
@@ -803,7 +835,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
           const { done, value } = await reader.read();
           if (done) break;
           got += value.length; parts.push(dec8.decode(value, { stream: true }));
-          status.textContent = 'Loading the roster: ' + (got / 1048576).toFixed(1) + ' MB';
+          status.textContent = 'The roster is on its way: ' + (got / 1048576).toFixed(1) + ' MB';
         }
         parts.push(dec8.decode());
         text = parts.join('');
@@ -813,7 +845,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
       paint();
       status.textContent = '';
       document.documentElement.dataset.ready = String(Math.round(performance.now() - t0));
-      getSample();
+      getSample().then((sm) => { if (!sm && A.mode === 'ready') { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); } });
     } catch (e) {
       status.textContent = 'The roster did not load. You can still drop in your own file.';
     }
@@ -839,7 +871,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     setText('minspan-v', $('minspan').value);
     clearTimeout(flatTimer); flatTimer = setTimeout(() => updateFlatten(true), 40);
   });
-  $('names').addEventListener('change', () => setText('payload', PL.claudePrompt(payload())));
+  $('names').addEventListener('change', () => setText('payload', prompt()));
   $('ask').addEventListener('click', ask);
   $('hero-canvas').addEventListener('click', (e) => { const x = pick(e.currentTarget, e); if (x >= 0) showLeader(x, true); });
   $('mini-canvas').addEventListener('click', (e) => { const x = pick(e.currentTarget, e); if (x >= 0) showLeader(x, false); });

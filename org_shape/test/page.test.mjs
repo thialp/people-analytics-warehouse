@@ -64,6 +64,9 @@ test('the Claude call is guarded and never loops', () => {
   assert.ok(h.includes('claude.use("sample")'));
   assert.match(h, /if \(!sample\)/);
   assert.ok(h.includes('Written by rules on this page'));
+  assert.ok(h.includes('Asking Claude'));
+  assert.ok(h.includes('(cut short)'));
+  assert.ok(h.includes('PL.askView(') && h.includes('PL.askErrorMode(') && h.includes('PL.askModeAfterLoad('));
   assert.ok(h.includes("modelTier: 'quick'") && h.includes('cache: true'));
   assert.ok(!/setInterval/.test(h));
   assert.ok(!/innerHTML/.test(h), 'values go in with textContent');
@@ -76,6 +79,11 @@ test('the copy follows the brief', () => {
   assert.ok(h.includes('the counts on this page and the labels of up to 15 leaders, never the rows of your file'));
   assert.ok(h.includes('Include my labels'));
   assert.ok(h.includes('Arcadia Systems is fictional; all data is synthetic.'));
+  assert.ok(h.includes('tests tie the people, layers and span numbers to the dashboard'));
+  assert.ok(!h.includes('tests tie each number'));
+  assert.ok(h.includes('People closer to the top') && h.includes('Average layers above a person'));
+  assert.ok(!h.includes('repeats the step'));
+  assert.ok(!h.includes('Loading the roster'));
   assert.ok(!/[‘’“”]/.test(h), 'straight quotes');
 });
 
@@ -144,6 +152,16 @@ test('flatten it: as is, then iterative and stable', () => {
   assert.equal(asIs.layersBefore, 8);
   assert.equal(asIs.layersAfter, 8);
   assert.equal(asIs.medianAfter, 10);
+  assert.equal(asIs.closer, 0);
+  // reviewer's Arcadia readouts: managers removed, people closer to the top, average layers above a person
+  const want = { 2: [7, 84, 6.34], 4: [21, 4264, 6.23], 6: [71, 10866, 5.96], 8: [199, 14426, 5.79] };
+  for (const [m, [removed, closer, mean]] of Object.entries(want)) {
+    const r = P.flatten(st, +m);
+    assert.equal(r.removedCount, removed, `min ${m} removed`);
+    assert.equal(r.closer, closer, `min ${m} closer`);
+    assert.equal(r.meanAfter.toFixed(2), mean.toFixed(2), `min ${m} mean`);
+    assert.equal(r.meanBefore.toFixed(2), '6.34');
+  }
   let prev = 0;
   for (let m = 2; m <= 8; m++) {
     const t0 = performance.now();
@@ -159,6 +177,7 @@ test('flatten it: as is, then iterative and stable', () => {
   assert.equal(r.layersBefore, 3);
   assert.equal(r.layersAfter, 1);
   assert.equal(r.medianAfter, 5); // C has A, B, x, y, z
+  assert.equal(r.closer, 3);       // B, x and y had a removed manager above them
   // a top person with too few reports stays: there is nobody above to take the team
   assert.equal(P.flatten(buildOrg(toObjects(parseCsv('id,boss\nT,\nk,T\n')), { id: 'id', manager: 'boss' }).structure(), 3).removedCount, 0);
 });
@@ -195,4 +214,27 @@ test('what is sent to Claude', () => {
   const prompt = P.claudePrompt(ap);
   assert.match(prompt, /4 to 6 short sentences/);
   assert.ok(prompt.includes(JSON.stringify(ap)));
+  assert.ok(!prompt.includes('Leader A'), 'the neutral-label line goes only with neutral labels');
+  assert.ok(P.claudePrompt(payload, { neutral: true }).includes('"Leader A" stands for a real leader'));
+});
+
+test('ask button states', () => {
+  for (const code of ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']) {
+    assert.equal(P.askErrorMode(code), 'unavailable', code);
+  }
+  assert.equal(P.askErrorMode('rate_limited'), 'busy');
+  assert.equal(P.askErrorMode('network'), 'failed');
+  assert.equal(P.askErrorMode(undefined), 'failed');
+  assert.deepEqual(P.askView('ready'), { button: 'enabled', rules: false });
+  assert.deepEqual(P.askView('asking'), { button: 'disabled', rules: false });
+  assert.deepEqual(P.askView('done'), { button: 'hidden', rules: false });
+  assert.deepEqual(P.askView('busy'), { button: 'disabled', rules: true });
+  assert.deepEqual(P.askView('failed'), { button: 'enabled', rules: true });
+  assert.deepEqual(P.askView('unavailable'), { button: 'hidden', rules: true });
+  // a new file: unavailable stays for every file, busy stays inside its back-off, the rest start ready
+  assert.equal(P.askModeAfterLoad('unavailable', 0, 1000), 'unavailable');
+  assert.equal(P.askModeAfterLoad('busy', 61000, 1000), 'busy');
+  assert.equal(P.askModeAfterLoad('busy', 500, 1000), 'ready');
+  assert.equal(P.askModeAfterLoad('done', 0, 1000), 'ready');
+  assert.equal(P.askModeAfterLoad('failed', 0, 1000), 'ready');
 });
