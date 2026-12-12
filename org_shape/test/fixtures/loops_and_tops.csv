@@ -1,0 +1,13 @@
+id,boss,name
+T1,,Top one
+T2,,Top two
+A1,T1,a1
+A2,T1,a2
+A3,A1,a3
+B1,T2,b1
+L1,L3,loop1
+L2,L1,loop2
+L3,L2,loop3
+H1,L2,hangs below loop
+S1,S1,self
+M1,GHOST,missing boss
