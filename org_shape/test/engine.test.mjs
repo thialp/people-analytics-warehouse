@@ -176,3 +176,39 @@ test('performance', () => {
   const ms = performance.now() - t0;
   assert.ok(ms < 1500, `took ${ms.toFixed(0)} ms`);
 });
+
+test('blank ids and duplicate headers are reported', () => {
+  const parsed = parseCsv('id,boss,dept,dept,\n1,,A,B,x\n,1,A,A,y\n2,1,A,A,z\n');
+  assert.deepEqual(parsed.header, ['id', 'boss', 'dept', 'dept (2)', 'Column 5']);
+  assert.deepEqual(parsed.duplicateHeaders, ['dept']);
+  const rows = toObjects(parsed);
+  assert.equal(rows[0]['dept (2)'], 'B');
+  const org = buildOrg(rows, { id: 'id', manager: 'boss' });
+  assert.deepEqual(org.issues.blankIds, [2]);               // data row 2 has no id
+  const t = org.summary().totals;
+  assert.equal(t.issues.blankIds, 1);
+  assert.equal(t.issues.unplaced, 0);
+  assert.deepEqual(parseCsv('a,b\n1,2').duplicateHeaders, []);
+});
+
+test('visitor totals count the top person when asked', () => {
+  const csv = 'id,boss\nA,\nB,A\nC,B\nX,\nY,X\n';
+  const rows = toObjects(parseCsv(csv));
+  assert.equal(buildOrg(rows, { id: 'id', manager: 'boss' }).summary().totals.people, 3);
+  assert.equal(buildOrg(rows, { id: 'id', manager: 'boss', countTops: true }).summary().totals.people, 5);
+  const { org } = loadArcadia();
+  assert.equal(org.summary().totals.people, 41934); // Arcadia keeps the CEO and officers out
+});
+
+test('structure exposes the tree for drawing', () => {
+  const rows = toObjects(parseCsv(fixture('loops_and_tops.csv')));
+  const org = buildOrg(rows, { id: 'id', manager: 'boss', name: 'name' });
+  const s = org.structure();
+  assert.equal(s.ids.length, s.mgr.length);
+  assert.equal(s.order.length, s.placed);
+  const seen = new Set();
+  for (const x of s.order) { if (s.mgr[x] >= 0) assert.ok(seen.has(s.mgr[x]), 'parent before child'); seen.add(x); }
+  assert.equal(s.placed, s.ids.length - org.issues.loops.length - org.issues.unplaced.length);
+  assert.ok(Object.isFrozen(org.metrics('T1')));
+  assert.equal(org.labelOf('T1'), rows.find((r) => r.id === 'T1').name || 'T1');
+});

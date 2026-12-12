@@ -24,3 +24,6 @@ Thumbs.db
 org_shape/design/org_roster.csv
 org_shape/design/spike/org_roster.csv
 org_shape/design/shots/
+
+# Org shape page: the build copies the roster beside index.html
+org_shape/artifact/org_roster.csv

@@ -39,8 +39,20 @@
     if (field !== '' || row.length) { row.push(field); rows.push(row); }
     // Drop blank rows (trailing ones from spreadsheet exports, and stray empty lines).
     rows = rows.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
-    var header = rows.length ? rows[0] : [];
-    return { header: header, rows: rows.slice(1) };
+    // Header names are made unique so no column hides another: a blank name becomes "Column 3",
+    // a repeated one "dept (2)". Repeated names are reported so the page can say so.
+    var raw = rows.length ? rows[0] : [], header = [], used = new Set(), duplicateHeaders = [];
+    for (i = 0; i < raw.length; i++) {
+      var name = raw[i].trim() === '' ? 'Column ' + (i + 1) : raw[i];
+      if (used.has(name)) {
+        if (duplicateHeaders.indexOf(name) < 0) duplicateHeaders.push(name);
+        var c = 2;
+        while (used.has(name + ' (' + c + ')')) c++;
+        name = name + ' (' + c + ')';
+      }
+      used.add(name); header.push(name);
+    }
+    return { header: header, rows: rows.slice(1), duplicateHeaders: duplicateHeaders };
   }
 
   // Turns parseCsv output into row objects keyed by header name.
@@ -65,11 +77,11 @@
   function buildOrg(rows, map) {
     var idCol = map.id, mgrCol = map.manager;
     var ids = [], index = new Map(), objs = [];
-    var issues = { missingManager: [], loops: [], duplicateIds: [], unplaced: [] };
+    var issues = { missingManager: [], loops: [], duplicateIds: [], unplaced: [], blankIds: [] };
     var r, id;
     for (r = 0; r < rows.length; r++) {
       id = String(rows[r][idCol] === undefined ? '' : rows[r][idCol]);
-      if (id === '') continue;
+      if (id === '') { issues.blankIds.push(r + 1); continue; } // data row number, header not counted
       if (index.has(id)) { issues.duplicateIds.push(id); continue; }
       index.set(id, ids.length); ids.push(id); objs.push(rows[r]);
     }
@@ -171,6 +183,7 @@
           managersOneDirect: n1
         };
       }
+      Object.freeze(out);
       cache.set(key, out);
       return out;
     }
@@ -233,6 +246,8 @@
       for (j = 0; j < tops.length; j++) {
         var tm = metrics(ids[tops[j]]);
         people += tm.people; if (tm.layersBelow > layers) layers = tm.layersBelow;
+        // Visitor files count every placed row, the top person included; Arcadia leaves its CEO out.
+        if (map.countTops && !isOfficer[tops[j]]) people += 1;
       }
       for (k = 0; k < placed; k++) if (span[order[k]] > 0) allSpans.push(span[order[k]]);
       allSpans.sort(function (a, b) { return a - b; });
@@ -241,7 +256,8 @@
         totals: {
           people: people, tops: tops.length, leaders: leaderIds.length, layers: layers,
           medianSpan: median(allSpans, 0, allSpans.length), managers15Plus: n15, managersOneDirect: n1,
-          issues: { missingManager: issues.missingManager.length, loops: issues.loops.length, duplicateIds: issues.duplicateIds.length }
+          issues: { missingManager: issues.missingManager.length, loops: issues.loops.length, duplicateIds: issues.duplicateIds.length,
+            unplaced: issues.unplaced.length, blankIds: issues.blankIds.length }
         },
         widest: f.wide.slice(0, 5).map(function (e) { return { leader: label(e.id), span: e.span }; }),
         narrowest: f.narrow.slice(0, 5).map(function (e) { return { leader: label(e.id), span: e.span }; }),
@@ -252,8 +268,17 @@
       return out;
     }
 
+    // The tree as arrays indexed by person (the order of first appearance in the file), for drawing and what-ifs.
+    // order holds the placed people in preorder, so a manager always comes before their reports.
+    function structure() {
+      return { ids: ids, rows: objs, mgr: mgr, isOfficer: isOfficer, span: span, depth: depth,
+        order: order.subarray(0, placed), placed: placed };
+    }
+
     return {
       tops: tops.map(function (x) { return ids[x]; }),
+      structure: structure,
+      labelOf: function (id) { var x = index.get(String(id)); return x === undefined ? String(id) : labelOf(x); },
       issues: issues,
       leaderIds: leaderIds,
       metrics: metrics,
