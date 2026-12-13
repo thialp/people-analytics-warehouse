@@ -36,8 +36,9 @@ The cases (ids fixed by ruling R1):
   same_row:open_after_end     a paired record whose compared row says active (Active, Working,
                               Open, Current) with an end date before the as-of date; skipped when
                               as_of is None, and never run on rows in one list only
-When a key has several rows in one list, the row that agrees with the other list on the most
-paired columns is compared; on a tie, the row with the latest end date, then the first row.
+When a key has several rows in one list, the row with the latest end date is compared (when the
+list has an end column); otherwise, or on a tie, the row that agrees with the other list on the
+most paired columns, then the first row.
 """
 
 from __future__ import annotations
@@ -129,7 +130,7 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
                 return str(rows[idx][end]).strip() if end else ""
 
             ia, ib = max(((i, j) for i in a_idx for j in b_idx),
-                         key=lambda p: (agree(*p), latest(a_rows, p[0], 0), latest(b_rows, p[1], 1), -p[0], -p[1]))
+                         key=lambda p: (latest(a_rows, p[0], 0), latest(b_rows, p[1], 1), agree(*p), -p[0], -p[1]))
             if how:
                 add(how, record, [ia], [ib])
             field_diffs(record, ia, ib)

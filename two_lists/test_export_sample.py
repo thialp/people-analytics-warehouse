@@ -131,5 +131,19 @@ class SampleTests(unittest.TestCase):
         self.assertNotIn("same_row:open_after_end", {d["case"] for d in diffs})
 
 
+class RepeatedKeyTests(unittest.TestCase):
+    def test_latest_end_wins_over_agreement(self):
+        # The stale row agrees with List B on every paired column; the current row has the later
+        # end date and another cost center. The current row is the one compared.
+        base = {"bw_worker_id": "X1", "first_name": "Ana", "last_name": "Lee", "start_date": "2024-01-01"}
+        a = [dict(base, end_date="2026-03-31", status="Active", cost_center="CC-1"),
+             dict(base, end_date="2027-03-31", status="Active", cost_center="CC-2")]
+        b = [dict(base, status="Active", cost_center="CC-1")]
+        diffs = reference_match.compare(a, b, PAIRS, "bw_worker_id", "bw_worker_id", as_of="2026-06-30")
+        cases = sorted(d["case"] for d in diffs)
+        self.assertEqual(cases, ["field_differs:cost_center", "same_id_twice"])
+        self.assertEqual(next(d for d in diffs if d["case"] == "field_differs:cost_center")["a"], [1])
+
+
 if __name__ == "__main__":
     unittest.main()
