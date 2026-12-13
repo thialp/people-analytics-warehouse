@@ -2,7 +2,7 @@
 
 A small web page that draws an organization as a bloom of dots and reads its shape: how many layers it has, how wide the teams are, and which leaders are stretched. It opens on Arcadia Systems, the fictional company in this repository, and it accepts a list of people and their managers from you.
 
-The page will be linked here once it is public.
+**[Open the page on Claude](https://claude.ai/artifact/EZgCYSJxabMmDqcga5B4DQ)**, on [Thiago Alpoin's Claude profile](https://claude.ai/u/thiagoalpoin).
 
 ## In plain language
 
