@@ -1,0 +1,149 @@
+/* TwoLists decisions: one answer per difference (flag, accepted, not_sure or blank) and the
+   reconciliation.md that carries them to Claude Code. No dependencies; runs in the browser and in Node.
+   Input is the Result that TwoLists.compare returns. */
+(function () {
+  'use strict';
+
+  var VALUES = { flag: 1, accepted: 1, not_sure: 1 };
+  var COLUMNS = ['match_key', 'in_a', 'in_b', 'case', 'decision', '<col>_a', '<col>_b', '<col>_resolved', 'keep', 'duplicate_of'];
+
+  function unansweredText(n) {
+    if (!n || n < 1) return '';
+    return n === 1 ? '1 record is still unanswered.' : n + ' records are still unanswered.';
+  }
+
+  function createDecisions(result) {
+    var answers = Object.create(null);
+    var byCase = Object.create(null);
+    result.differences.forEach(function (d) { (byCase[d.caseId] || (byCase[d.caseId] = [])).push(d); });
+
+    function set(diffId, value) {
+      if (value !== null && value !== undefined && !VALUES[value]) throw new Error('Unknown decision: ' + value);
+      if (value === null || value === undefined || answers[diffId] === value) delete answers[diffId];
+      else answers[diffId] = value;
+    }
+    function setCase(caseId, value) {
+      if (value !== null && value !== undefined && !VALUES[value]) throw new Error('Unknown decision: ' + value);
+      (byCase[caseId] || []).forEach(function (d) {
+        if (value === null || value === undefined) delete answers[d.id]; else answers[d.id] = value;
+      });
+    }
+    function get(diffId) { return answers[diffId] || null; }
+    function caseState(caseId) {
+      var s = { flag: 0, accepted: 0, not_sure: 0, blank: 0, filled: null };
+      var list = byCase[caseId] || [];
+      list.forEach(function (d) { var v = answers[d.id]; if (v) s[v]++; else s.blank++; });
+      if (list.length) {
+        ['flag', 'accepted', 'not_sure'].forEach(function (v) { if (s[v] === list.length) s.filled = v; });
+      }
+      return s;
+    }
+    function totals() {
+      var t = { flag: 0, accepted: 0, not_sure: 0, blank: 0, total: result.differences.length };
+      result.differences.forEach(function (d) { var v = answers[d.id]; if (v) t[v]++; else t.blank++; });
+      return t;
+    }
+
+    // The name a record goes by in the md: the real key from whichever list has one.
+    function label(d) {
+      if (d.caseId === 'same_person_two_ids') return (d.keyA || d.keyB) + ' -> ' + d.record;
+      var a = d.keyA, b = d.keyB;
+      if (a && b && a !== b) return a + ' (List A), ' + b + ' (List B)';
+      if (a || b) {
+        var k = a || b;
+        if (d.caseId === 'id_blank_or_mistyped_name_match' && !(a && b)) return k + (a ? ' (blank in List B)' : ' (blank in List A)');
+        if (d.caseId === 'same_id_twice' && d.side !== 'both') return k + ' (repeats in List ' + d.side.toUpperCase() + ')';
+        return k;
+      }
+      return d.record || 'blank key';
+    }
+    function detail(d) {
+      if (d.field === null || d.field === undefined) return '';
+      var s = ' [' + d.field + ']';
+      if (d.valueA !== null || d.valueB !== null) {
+        s += ' List A "' + (d.valueA === null ? '' : d.valueA) + '", List B "' + (d.valueB === null ? '' : d.valueB) + '"';
+      }
+      return s;
+    }
+
+    // o: {fileA, fileB, keyA, keyB, pairs: [{a, b}], date, asOf, rowsA, rowsB}
+    function markdown(o) {
+      o = o || {};
+      var fa = o.fileA || 'List A', fb = o.fileB || 'List B';
+      var pairs = (o.pairs || []).filter(function (p) { return p.a !== o.keyA && p.b !== o.keyB; });
+      var cols = pairs.map(function (p) { return p.a === p.b ? p.a : p.a + ' / ' + p.b; });
+      var out = [];
+      var haveRows = typeof o.rowsA === 'number' && typeof o.rowsB === 'number';
+      out.push('# Reconciliation: ' + fa + ' and ' + fb);
+      out.push('Written ' + (o.date || '') + ' with "Do your two lists agree?". The files stayed in the browser.');
+      out.push('');
+      out.push('## Prompt for Claude Code');
+      out.push('Read ' + fa + ', ' + fb + ' and this file in the current folder. Leave the two source files as they are. Then:');
+      out.push('1. Write combined.csv: a full outer join of List A and List B, matched as described under "How to match". Keep every row from both lists. Columns, in this order:');
+      out.push('   - match_key: the key after the matching rules, so a pair shares one value');
+      out.push('   - in_a, in_b: true or false');
+      out.push('   - case: the case name from "Decisions by case", blank for a clean pair');
+      out.push('   - decision: flag, accepted, not_sure or blank, taken from the record list below');
+      out.push('   - for each shared column' + (cols.length ? ' (' + cols.join(', ') + ')' : '') + ': <col>_a, <col>_b and <col>_resolved. <col>_resolved is the shared value when both lists agree, the List A value when the decision is accepted, and blank when the decision is flag, not_sure or blank.');
+      out.push('   - keep: true for every row, except the extra row of a repeated id whose decision is accepted, which gets false');
+      out.push('   - duplicate_of: for that extra row, the match_key of the row it repeats');
+      out.push('   The person filters on keep. No row is deleted.');
+      out.push('2. Write discrepancy_report.md: a count per case and decision, every flagged record with its key and the values on both sides, the not_sure records as questions for the data owner, and any difference that fits no case below.');
+      out.push('3. Check that combined.csv has ' + (haveRows ? o.rowsA + ' rows from List A and ' + o.rowsB + ' rows from List B' : 'every row of List A and of List B') + ', then report the totals.');
+      out.push('');
+      out.push('## Files');
+      out.push('- List A: ' + fa + (typeof o.rowsA === 'number' ? ', ' + o.rowsA + ' rows' : '') + ', key column "' + (o.keyA || '') + '"');
+      out.push('- List B: ' + fb + (typeof o.rowsB === 'number' ? ', ' + o.rowsB + ' rows' : '') + ', key column "' + (o.keyB || '') + '"');
+      if (pairs.length) {
+        out.push('- Shared columns, List A / List B: ' + pairs.map(function (p) { return p.a === p.b ? p.a : p.a + ' / ' + p.b; }).join(', '));
+      }
+      out.push('');
+      out.push('## How to match');
+      out.push('Rows are matched in this order, and every rule below applies exactly as written.');
+      out.push('1. Key: rows with the same key column value match.');
+      out.push('2. Normalised key: trim spaces, ignore case and drop leading zeros after the letters. Pairs that match only this way are cases of "Id written differently".');
+      out.push('3. Name plus start date: a row with a blank or mistyped key, or no partner, is matched on the name and the start date as a second try.');
+      out.push('4. Repeated keys: when a key repeats in one list, the row with the latest end date is compared with the other list. The other rows are "Same id twice". A blank end date is open, which counts as the latest.');
+      out.push('5. As of date: ' + (o.asOf ? 'a row that says active and has an end date before ' + o.asOf + ' is "Open after its end date".' : 'not set, so the open-after-end check is skipped.'));
+      out.push('6. One person under two ids: a second id that starts the day after the first ends, with the same name, is listed as earlier -> later.');
+      out.push('Applied to the two files, ' + result.pairsClean + ' pairs match on every column. ' + result.differences.length + ' differences on ' + result.records + ' records fall into ' + result.cases.length + ' cases below.');
+      out.push('');
+      out.push('## Decisions by case');
+      out.push('Each line is one difference. A record can appear under more than one case. A blank decision is written as "blank".');
+      result.cases.forEach(function (c, i) {
+        out.push('');
+        out.push('### ' + (i + 1) + '. ' + c.title + ' (' + c.count + ')');
+        out.push('How to spot: ' + c.description);
+        (byCase[c.id] || []).forEach(function (d) {
+          out.push('- ' + label(d) + detail(d) + ': ' + (answers[d.id] || 'blank'));
+        });
+      });
+      var open = totals().blank;
+      if (open) {
+        out.push('');
+        out.push('## Still blank');
+        out.push(open + (open === 1 ? ' difference has' : ' differences have') + ' no decision. Treat them as not_sure in the report.');
+      }
+      return out.join('\n') + '\n';
+    }
+
+    return { set: set, setCase: setCase, get: get, caseState: caseState, totals: totals, markdown: markdown };
+  }
+
+  // Line numbers (0-based) of next that are absent from prev. Used to highlight what a click changed.
+  function changedLines(prev, next) {
+    var a = String(prev || '').split('\n'), b = String(next || '').split('\n');
+    var seen = new Map();
+    a.forEach(function (l) { seen.set(l, (seen.get(l) || 0) + 1); });
+    var out = [];
+    b.forEach(function (l, i) {
+      var n = seen.get(l) || 0;
+      if (n > 0) seen.set(l, n - 1); else out.push(i);
+    });
+    return out;
+  }
+
+  var API = { createDecisions: createDecisions, changedLines: changedLines, unansweredText: unansweredText, COLUMNS: COLUMNS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  globalThis.TwoListsDecisions = API;
+})();
