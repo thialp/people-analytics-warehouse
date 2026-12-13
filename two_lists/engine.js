@@ -436,16 +436,24 @@
         pushMap(g.byStart, sd, r);
       }
       byName.forEach(function (g) {
+        var used = new Set(), cursor = new Map();
         g.idx.forEach(function (x) {
           var ed = parseDate(rows[x][end]);
           if (ed === null) return;
-          var next = g.byStart.get(ed + 1);
-          if (!next) return;
-          next.forEach(function (y) {
-            if (trim(rows[y][keyIx]) !== trim(rows[x][keyIx])) {
+          var later = g.byStart.get(ed + 1);
+          if (!later) return;
+          var c = cursor.get(ed + 1) || 0;
+          while (c < later.length && used.has(later[c])) c++;
+          cursor.set(ed + 1, c);
+          // one-to-one (R9): each later row is used once, the first unused in file order
+          for (; c < later.length; c++) {
+            var y = later[c];
+            if (!used.has(y) && trim(rows[y][keyIx]) !== trim(rows[x][keyIx])) {
+              used.add(y);
               add('same_person_two_ids', trim(rows[y][keyIx]), side === 0 ? [x, y] : [], side === 1 ? [x, y] : []);
+              break;
             }
-          });
+          }
         });
       });
     });

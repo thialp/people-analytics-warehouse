@@ -35,7 +35,9 @@ The cases (ids fixed by ruling R1):
   field_differs:<column>      any other paired column differs, or is blank on one side
   same_person_two_ids         one person under two keys: in a list with a start and an end date
                               column, two rows with the same name and different keys, one ending
-                              the day before the other starts (counted on the later row's record)
+                              the day before the other starts (counted on the later row's record). Pairs are one to one
+                              (R9): an earlier row links to at most one later row, a later row is used
+                              once, the first unused in file order. Rows with a blank name never pair.
   same_row:open_after_end     a paired record whose compared row says active (Active, Working,
                               Open, Current) with an end date before the as-of date; skipped when
                               as_of is None (a blank end is open-ended and never before it), and never run on rows in one list only
@@ -315,12 +317,22 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
             by_start = defaultdict(list)
             for j in idx:
                 by_start[parse_date(rows[j][start]).toordinal()].append(j)
+            used = set()
+            cursor = defaultdict(int)
             for i in idx:
                 if not _is_date(rows[i][end]):
                     continue
                 day_after = parse_date(rows[i][end]).toordinal() + 1
-                for j in by_start.get(day_after, ()):
-                    if str(rows[j][key]).strip() != str(rows[i][key]).strip():
+                later = by_start.get(day_after, [])
+                c = cursor[day_after]
+                while c < len(later) and later[c] in used:
+                    c += 1
+                cursor[day_after] = c
+                for j in later[c:]:
+                    # one-to-one (R9): each later row is used once, the first unused in file order
+                    if j not in used and str(rows[j][key]).strip() != str(rows[i][key]).strip():
+                        used.add(j)
                         record = str(rows[j][key]).strip()
                         add("same_person_two_ids", record, [i, j] if side == 0 else [], [i, j] if side == 1 else [])
+                        break
     return diffs

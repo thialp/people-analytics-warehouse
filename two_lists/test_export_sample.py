@@ -171,6 +171,16 @@ class RepeatedKeyTests(unittest.TestCase):
         self.assertEqual(sorted(d["case"] for d in diffs),
                          ["id_written_differently", "name_written_differently", "name_written_differently"])
 
+    def test_same_person_pairs_one_to_one(self):
+        base = {"first_name": "Ana", "last_name": "Lee"}
+        a = [dict(base, bw_worker_id="A1", start_date="2024-01-01", end_date="2024-06-30", status="Ended", cost_center="x"),
+             dict(base, bw_worker_id="A2", start_date="2024-01-01", end_date="2024-06-30", status="Ended", cost_center="x"),
+             dict(base, bw_worker_id="A3", start_date="2024-07-01", end_date="", status="Active", cost_center="x"),
+             dict(base, bw_worker_id="A4", start_date="2024-07-01", end_date="", status="Active", cost_center="x")]
+        b = [dict(base, bw_worker_id="A3", start_date="2024-07-01", status="Active", cost_center="x")]
+        diffs = reference_match.compare(a, b, PAIRS, "bw_worker_id", "bw_worker_id")
+        self.assertEqual([d["a"] for d in diffs if d["case"] == "same_person_two_ids"], [[0, 2], [1, 3]])
+
 
 if __name__ == "__main__":
     unittest.main()

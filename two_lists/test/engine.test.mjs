@@ -214,6 +214,34 @@ test('scale: 12,000 rows with a blank name, a start and an end column compare in
   assert.equal(res.cases.some((c) => c.id === 'same_person_two_ids'), false);
 });
 
+test('scale: 12,000 rows named N/A with starts over 30 days and end = start - 1 pair one to one (R9)', () => {
+  const rows = [];
+  for (let i = 0; i < 12000; i++) {
+    const d = (i % 30) + 1;
+    const dd = (n) => '2025-01-' + String(n).padStart(2, '0');
+    rows.push(['W' + (100000 + i), 'N/A', d === 1 ? '2024-12-31' : dd(d), d === 1 ? '2024-12-30' : dd(d - 1), 'Active'].join(','));
+  }
+  const ta = 'id,name,start_date,end_date,status\n' + rows.join('\n') + '\n';
+  const tb = 'id,name,start_date,status\nW100000,N/A,2025-01-02,Active\n';
+  const t0 = performance.now();
+  const res = run(ta, tb, 'id', 'id', null);
+  const ms = performance.now() - t0;
+  const n = res.differences.filter((d) => d.caseId === 'same_person_two_ids');
+  console.log(`scale N/A: ${ms.toFixed(0)} ms, ${n.length} same_person_two_ids`);
+  assert.ok(ms < 1000, `took ${ms} ms`);
+  assert.ok(n.length > 0 && n.length <= 12000);
+  const later = n.map((d) => d.rowsA[1]);
+  assert.equal(new Set(later).size, later.length);
+  assert.equal(new Set(n.map((d) => d.rowsA[0])).size, n.length);
+});
+
+test('same person two ids pairs one to one: a later row is used once, the first unused in file order', () => {
+  const ta = 'id,name,start_date,end_date\nA1,Ana Lee,2024-01-01,2024-06-30\nA2,Ana Lee,2024-01-01,2024-06-30\nA3,Ana Lee,2024-07-01,\nA4,Ana Lee,2024-07-01,\n';
+  const res = run(ta, 'id,name,start_date\nA3,Ana Lee,2024-07-01\n', 'id', 'id');
+  const n = res.differences.filter((d) => d.caseId === 'same_person_two_ids').map((d) => d.rowsA);
+  assert.deepEqual(n, [[0, 2], [1, 3]]);
+});
+
 // ---- mask, guess keys ----
 
 test('mask: first two characters, two dots, last two', () => {
