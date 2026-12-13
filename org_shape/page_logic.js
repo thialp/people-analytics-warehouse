@@ -255,7 +255,7 @@
       out.managerInAnotherDepartment = { people: s.flagCounts.otherDept, leadersWithMost: (s.otherDeptLeaders || []).slice(0, 5) };
     }
     out.definitions = {
-      people: arcadia ? 'everyone below the CEO, executive officers aside' : 'everyone in the file, the top person included',
+      people: arcadia ? 'everyone below the CEO, executive officers aside' : ('everyone in the file, the top person included' + (ctx && ctx.excludeType ? ', except rows with the worker type ' + ctx.excludeType : '')),
       leaders: 'people with at least one direct report',
       span: 'the number of direct reports a manager has',
       managerInAnotherDepartment: 'a simplified signal: the person and their manager have different department values'
