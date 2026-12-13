@@ -424,16 +424,25 @@
       if (end < 0 || !names.length || !starts.length) return;
       var start = side === 0 ? starts[0].a : starts[0].b, byName = new Map();
       for (var r = 0; r < rows.length; r++) {
-        if (trim(rows[r][keyIx]) !== '' && parseDate(rows[r][start]) !== null) {
-          pushMap(byName, side === 0 ? nameOfA(r) : nameOfB(r), r);
-        }
+        if (trim(rows[r][keyIx]) === '') continue;
+        var sd = parseDate(rows[r][start]);
+        if (sd === null) continue;
+        var nm = side === 0 ? nameOfA(r) : nameOfB(r);
+        // a blank name (every name column empty) names nobody, so it never joins rows
+        if (nm.split(sep).every(function (part) { return part === ''; })) continue;
+        var g = byName.get(nm);
+        if (!g) { g = { idx: [], byStart: new Map() }; byName.set(nm, g); }
+        g.idx.push(r);
+        pushMap(g.byStart, sd, r);
       }
-      byName.forEach(function (idx) {
-        idx.forEach(function (x) {
+      byName.forEach(function (g) {
+        g.idx.forEach(function (x) {
           var ed = parseDate(rows[x][end]);
           if (ed === null) return;
-          idx.forEach(function (y) {
-            if (parseDate(rows[y][start]) === ed + 1 && trim(rows[y][keyIx]) !== trim(rows[x][keyIx])) {
+          var next = g.byStart.get(ed + 1);
+          if (!next) return;
+          next.forEach(function (y) {
+            if (trim(rows[y][keyIx]) !== trim(rows[x][keyIx])) {
               add('same_person_two_ids', trim(rows[y][keyIx]), side === 0 ? [x, y] : [], side === 1 ? [x, y] : []);
             }
           });

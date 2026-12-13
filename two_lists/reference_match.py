@@ -307,15 +307,20 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
         start = starts[0][side]
         by_name = defaultdict(list)
         for i, r in enumerate(rows):
-            if str(r[key]).strip() and _is_date(r[start]):
-                by_name[name_of(r, side)].append(i)
+            nm = name_of(r, side)
+            # a blank name (every name column empty) names nobody, so it never joins rows
+            if str(r[key]).strip() and _is_date(r[start]) and any(nm):
+                by_name[nm].append(i)
         for idx in by_name.values():
+            by_start = defaultdict(list)
+            for j in idx:
+                by_start[parse_date(rows[j][start]).toordinal()].append(j)
             for i in idx:
                 if not _is_date(rows[i][end]):
                     continue
                 day_after = parse_date(rows[i][end]).toordinal() + 1
-                for j in idx:
-                    if parse_date(rows[j][start]) and parse_date(rows[j][start]).toordinal() == day_after and str(rows[j][key]).strip() != str(rows[i][key]).strip():
+                for j in by_start.get(day_after, ()):
+                    if str(rows[j][key]).strip() != str(rows[i][key]).strip():
                         record = str(rows[j][key]).strip()
                         add("same_person_two_ids", record, [i, j] if side == 0 else [], [i, j] if side == 1 else [])
     return diffs

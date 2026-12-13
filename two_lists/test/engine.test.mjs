@@ -198,6 +198,22 @@ test('scale: two 12,000-row files compare in under a second', () => {
   assert.equal(res.cases.some((c) => c.id === 'in_a_only'), false);
 });
 
+test('scale: 12,000 rows with a blank name, a start and an end column compare in under a second', () => {
+  const ra = [], rb = [];
+  for (let i = 0; i < 12000; i++) {
+    const day = '2024-' + String(1 + (i % 12)).padStart(2, '0') + '-' + String(1 + (i % 27)).padStart(2, '0');
+    ra.push(['W' + (100000 + i), '', day, day, 'Active'].join(','));
+    rb.push(['W' + (100000 + i), '', day, 'Active'].join(','));
+  }
+  const ta = 'id,name,start_date,end_date,status\n' + ra.join('\n') + '\n', tb = 'id,name,start_date,status\n' + rb.join('\n') + '\n';
+  const t0 = performance.now();
+  const res = run(ta, tb, 'id', 'id', '2026-06-30');
+  const ms = performance.now() - t0;
+  console.log(`scale blank names: ${ms.toFixed(0)} ms, ${res.differences.length} differences`);
+  assert.ok(ms < 1000, `took ${ms} ms`);
+  assert.equal(res.cases.some((c) => c.id === 'same_person_two_ids'), false);
+});
+
 // ---- mask, guess keys ----
 
 test('mask: first two characters, two dots, last two', () => {
