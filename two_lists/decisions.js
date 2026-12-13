@@ -9,7 +9,7 @@
 
   function unansweredText(n) {
     if (!n || n < 1) return '';
-    return n === 1 ? '1 record is still unanswered.' : n + ' records are still unanswered.';
+    return n === 1 ? '1 difference is still unanswered.' : n + ' differences are still unanswered.';
   }
 
   function createDecisions(result) {
@@ -44,18 +44,43 @@
       return t;
     }
 
-    // The name a record goes by in the md: the real key from whichever list has one.
-    function label(d) {
-      if (d.caseId === 'same_person_two_ids') return (d.keyA || d.keyB) + ' -> ' + d.record;
-      var a = d.keyA, b = d.keyB;
-      if (a && b && a !== b) return a + ' (List A), ' + b + ' (List B)';
-      if (a || b) {
-        var k = a || b;
-        if (d.caseId === 'id_blank_or_mistyped_name_match' && !(a && b)) return k + (a ? ' (blank in List B)' : ' (blank in List A)');
-        if (d.caseId === 'same_id_twice' && d.side !== 'both') return k + ' (repeats in List ' + d.side.toUpperCase() + ')';
-        return k;
+    // The name a record goes by in the md: the real key, or the row when a side has no key.
+    function rowText(side, idx, o) {
+      var f = side === 'a' ? o.a : o.b, list = side === 'a' ? 'List A' : 'List B';
+      var t = 'row ' + (idx + 1) + ' in ' + list;
+      if (!f || !f.rows || !f.rows[idx]) return t + ' (no key)';
+      var cols = (o.pairs || []).map(function (p) { return side === 'a' ? p.a : p.b; });
+      var all = (o.pairs || []);
+      function val(re) {
+        for (var k = 0; k < all.length; k++) {
+          if (re.test(all[k].a)) { var c = f.header.indexOf(cols[k]); return c < 0 ? '' : String(f.rows[idx][c] === undefined ? '' : f.rows[idx][c]).trim(); }
+        }
+        return '';
       }
-      return d.record || 'blank key';
+      var nameParts = [];
+      for (var k = 0; k < all.length; k++) {
+        if (/name/i.test(all[k].a)) { var c = f.header.indexOf(cols[k]); if (c >= 0 && f.rows[idx][c]) nameParts.push(String(f.rows[idx][c]).trim()); }
+      }
+      var bits = [];
+      if (nameParts.length) bits.push('name "' + nameParts.join(' ') + '"');
+      var st = val(/start|begin|hire/i);
+      if (st) bits.push('start ' + st);
+      bits.push('no key');
+      return t + ' (' + bits.join(', ') + ')';
+    }
+    function label(d, o) {
+      if (d.caseId === 'same_person_two_ids') return (d.keyA || d.keyB) + ' -> ' + d.record;
+      var hasA = d.rowA !== null && d.rowA !== undefined, hasB = d.rowB !== null && d.rowB !== undefined;
+      var a = d.keyA, b = d.keyB;
+      if ((hasA && !a) || (hasB && !b)) {
+        var parts = [];
+        if (hasA) parts.push(a ? a + ' (List A)' : rowText('a', d.rowA, o));
+        if (hasB) parts.push(b ? b + ' (List B)' : rowText('b', d.rowB, o));
+        return parts.join(', ');
+      }
+      if (a && b && a !== b) return a + ' (List A), ' + b + ' (List B)';
+      if (d.caseId === 'same_id_twice' && d.side !== 'both') return (a || b) + ' (repeats in List ' + d.side.toUpperCase() + ')';
+      return a || b || d.record;
     }
     function detail(d) {
       if (d.field === null || d.field === undefined) return '';
@@ -79,13 +104,13 @@
       out.push('');
       out.push('## Prompt for Claude Code');
       out.push('Read ' + fa + ', ' + fb + ' and this file in the current folder. Leave the two source files as they are. Then:');
-      out.push('1. Write combined.csv: a full outer join of List A and List B, matched as described under "How to match". Keep every row from both lists. Columns, in this order:');
-      out.push('   - match_key: the key after the matching rules, so a pair shares one value');
+      out.push('1. Write combined.csv with one row for each row in the two lists. A row from List A and its partner from List B share one line. Keep every row from both lists. Columns, in this order:');
+      out.push('   - match_key: the key after the matching rules, so a pair shares one value. A row with no key and no partner gets "row <n> in List A" or "row <n> in List B", where n counts the data rows of that file from 1.');
       out.push('   - in_a, in_b: true or false');
-      out.push('   - case: the case name from "Decisions by case", blank for a clean pair');
-      out.push('   - decision: flag, accepted, not_sure or blank, taken from the record list below');
-      out.push('   - for each shared column' + (cols.length ? ' (' + cols.join(', ') + ')' : '') + ': <col>_a, <col>_b and <col>_resolved. <col>_resolved is the shared value when both lists agree, the List A value when the decision is accepted, and blank when the decision is flag, not_sure or blank.');
-      out.push('   - keep: true for every row, except the extra row of a repeated id whose decision is accepted, which gets false');
+      out.push('   - case: every case that has a line for this row under "Decisions by case", joined by "; ". It is blank for a clean pair.');
+      out.push('   - decision: the decision on each of those lines, joined by "; " in the same order as case. Use flag, accepted, not_sure or blank.');
+      out.push('   - for each shared column' + (cols.length ? ' (' + cols.join(', ') + ')' : '') + ': <col>_a, <col>_b and <col>_resolved. <col>_resolved is the shared value when both lists agree. When they differ, it follows the decision on the line for that column. Accepted gives the List A value, or the List B value when List A has none. Flag, not_sure and blank give a blank.');
+      out.push('   - keep: true for every row, except the extra row of a repeated id whose "Same id twice" line is accepted, which gets false');
       out.push('   - duplicate_of: for that extra row, the match_key of the row it repeats');
       out.push('   The person filters on keep. No row is deleted.');
       out.push('2. Write discrepancy_report.md: a count per case and decision, every flagged record with its key and the values on both sides, the not_sure records as questions for the data owner, and any difference that fits no case below.');
@@ -115,7 +140,7 @@
         out.push('### ' + (i + 1) + '. ' + c.title + ' (' + c.count + ')');
         out.push('How to spot: ' + c.description);
         (byCase[c.id] || []).forEach(function (d) {
-          out.push('- ' + label(d) + detail(d) + ': ' + (answers[d.id] || 'blank'));
+          out.push('- ' + label(d, o) + detail(d) + ': ' + (answers[d.id] || 'blank'));
         });
       });
       var open = totals().blank;

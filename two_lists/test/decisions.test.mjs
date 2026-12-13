@@ -17,7 +17,7 @@ const keys = guessKeys(a.header, a.rows, b.header, b.rows);
 const pairs = pairColumns(a.header, b.header);
 const res = compare(a, b, { ...keys, pairs, asOf: flagMap.as_of });
 const meta = { fileA: 'bridgeway_2026-06-30.csv', fileB: 'keystone_2026-06-30.csv', ...keys, pairs,
-  date: '2026-12-13', asOf: flagMap.as_of, rowsA: a.rows.length, rowsB: b.rows.length };
+  date: '2026-12-13', asOf: flagMap.as_of, rowsA: a.rows.length, rowsB: b.rows.length, a, b };
 const caseOf = (id) => res.cases.find((c) => c.id === id);
 
 test('setCase overwrites', () => {
@@ -107,11 +107,11 @@ test('md records the as-of date and skips the check when it is null', () => {
 test('unanswered', () => {
   const d = createDecisions(res);
   assert.equal(d.totals().blank, 407);
-  assert.equal(unansweredText(d.totals().blank), '407 records are still unanswered.');
+  assert.equal(unansweredText(d.totals().blank), '407 differences are still unanswered.');
   d.setCase('in_a_only', 'accepted');
-  assert.equal(unansweredText(d.totals().blank), (407 - caseOf('in_a_only').count) + ' records are still unanswered.');
+  assert.equal(unansweredText(d.totals().blank), (407 - caseOf('in_a_only').count) + ' differences are still unanswered.');
   assert.equal(unansweredText(0), '');
-  assert.equal(unansweredText(1), '1 record is still unanswered.');
+  assert.equal(unansweredText(1), '1 difference is still unanswered.');
   assert.ok(d.markdown(meta).includes('## Still blank'));
   ['in_b_only', 'same_id_twice', 'id_blank_or_mistyped_name_match', 'same_person_two_ids', 'status_differs', 'field_differs:cost_center', 'same_row:open_after_end']
     .forEach((c) => d.setCase(c, 'flag'));
@@ -127,4 +127,35 @@ test('changedLines', () => {
   assert.ok(changed.length >= caseOf('in_b_only').count);
   assert.equal(changed.every((i) => after.split('\n')[i].endsWith(': flag') || /^\d+ differences have no decision/.test(after.split('\n')[i])), true);
   assert.deepEqual(changedLines(after, after), []);
+});
+
+test('prompt says how several differences on one row combine', () => {
+  const md = createDecisions(res).markdown(meta);
+  for (const s of ['one row for each row', 'joined by "; "', 'row <n> in List A', 'List B value when List A has none']) assert.ok(md.includes(s), s);
+});
+
+test('blank-key lines name the row, the name and the start date', () => {
+  const md = createDecisions(res).markdown(meta);
+  const lines = md.split('\n');
+  assert.equal(lines.some((l) => l === '- blank key: blank'), false);
+  const one = res.differences.find((x) => x.caseId === 'id_blank_or_mistyped_name_match');
+  const bl = one.keyB === '' ? 'b' : 'a';
+  const idx = bl === 'a' ? one.rowA : one.rowB;
+  const line = lines.find((l) => l.startsWith('- ') && l.includes('row ' + (idx + 1) + ' in List ' + bl.toUpperCase() + ' (name "'));
+  assert.ok(line && line.includes(', start ') && line.includes(', no key)') && line.endsWith(': blank'), line);
+});
+
+test('empty key on one side and on both sides', () => {
+  const A = parseCsv('id,name,start_date,status\n,Ann Lee,2026-01-05,Active\nX2,Bo Kim,2026-02-01,Active\n');
+  const B = parseCsv('id,name,start_date,status\n,Ann Lee,2026-01-05,Active\n,Cy Roe,2026-03-01,Active\n');
+  const p = pairColumns(A.header, B.header);
+  const r = compare(A, B, { keyA: 'id', keyB: 'id', pairs: p, asOf: null });
+  const md = createDecisions(r).markdown({ fileA: 'a.csv', fileB: 'b.csv', keyA: 'id', keyB: 'id', pairs: p, date: 'd', a: A, b: B });
+  assert.ok(md.includes('row 2 in List B (name "Cy Roe", start 2026-03-01, no key)'));
+  assert.ok(md.includes('row 2 in List A') === false || md.includes('X2'));
+  const none = md.split('\n').filter((l) => /no key\)/.test(l));
+  assert.ok(none.length >= 1);
+  // without the parsed files the line still names the row
+  const md2 = createDecisions(r).markdown({ fileA: 'a.csv', fileB: 'b.csv', keyA: 'id', keyB: 'id', pairs: p, date: 'd' });
+  assert.ok(md2.includes('row 2 in List B (no key)'));
 });
