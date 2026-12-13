@@ -6,8 +6,10 @@
 Serves two_lists/artifact/ on a free port, as the artifact host does (the page fetches its two CSVs by
 relative path). Screenshots go to two_lists/test/shots/ (git-ignored).
 """
+import csv
 import functools
 import http.server
+import re
 import socket
 import threading
 import time
@@ -234,6 +236,114 @@ class Page(unittest.TestCase):
     def test_review_block_hidden_without_claude(self):
         page, _ = self.open()
         self.assertFalse(page.is_visible("#review"))
+
+    # ---------------------------------------------------------------- ask Claude, with a stub of window.claude
+
+    def open_stub(self, mode, clock=False):
+        """mode: null | ok | not_granted | rate_limited | error. The stub records every sample call and runs both
+        page tools, so the test sees the whole payload."""
+        ctx = self.browser.new_context(viewport={"width": 1280, "height": 800})
+        page = ctx.new_page()
+        self.addCleanup(ctx.close)
+        page.add_init_script("""(() => {
+          const mode = %s;
+          const rec = window.__stub = { uses: [], calls: [], outputs: [] };
+          async function sample(input, opts) {
+            rec.calls.push({ input, keys: Object.keys(opts || {}), tools: (opts.tools || []).map((t) => t.name) });
+            if (mode === 'not_granted' || mode === 'rate_limited') throw { code: mode, message: mode };
+            if (mode === 'error') throw { code: 'failed', message: 'boom' };
+            const tools = Object.fromEntries(opts.tools.map((t) => [t.name, t]));
+            const sum = await tools.get_case_summary.execute({});
+            rec.outputs.push(JSON.stringify(sum));
+            for (const c of sum.cases) rec.outputs.push(JSON.stringify(await tools.get_masked_examples.execute({ case_id: c.case_id, limit: 5 })));
+            opts.onText && opts.onText({ text: 'Stub read.', delta: 'Stub read.' });
+            return { text: 'Stub read.', truncated: false };
+          }
+          window.claude = { use: (name) => { rec.uses.push(name); return Promise.resolve(mode === 'null' ? null : sample); } };
+        })();""" % repr(mode))
+        if clock:
+            page.clock.install()
+        page.goto(self.url)
+        if mode != "null":
+            page.wait_for_selector("#review:not([hidden])", timeout=15000)
+        return page
+
+    def stub(self, page):
+        return page.evaluate("window.__stub")
+
+    def test_review_null_sample_stays_hidden(self):
+        page = self.open_stub("null")
+        page.wait_for_function("window.__stub.uses.length > 0")
+        page.wait_for_timeout(500)
+        self.assertFalse(page.is_visible("#review"))
+        self.assertEqual(self.stub(page)["uses"], ["sample"])
+
+    def test_review_ok_passes_tools_and_no_cache(self):
+        page = self.open_stub("ok")
+        page.click("#reviewBtn")
+        page.wait_for_function("document.getElementById('reviewOut').textContent === 'Stub read.'")
+        st = self.stub(page)
+        self.assertEqual(len(st["calls"]), 1)
+        call = st["calls"][0]
+        self.assertEqual(call["tools"], ["get_case_summary", "get_masked_examples"])
+        self.assertNotIn("cache", call["keys"])
+        self.assertTrue(page.is_enabled("#reviewBtn"))
+
+    def test_review_not_granted_hides_the_block(self):
+        page = self.open_stub("not_granted")
+        page.click("#reviewBtn")
+        page.wait_for_selector("#review", state="hidden")
+        self.assertEqual(len(self.stub(page)["calls"]), 1)
+
+    def test_review_rate_limited_backs_off_and_never_recalls(self):
+        page = self.open_stub("rate_limited", clock=True)
+        page.click("#reviewBtn")
+        page.wait_for_function("document.getElementById('reviewMsg').textContent.includes('busy')")
+        self.assertTrue(page.is_disabled("#reviewBtn"))
+        self.assertEqual(len(self.stub(page)["calls"]), 1)
+        page.clock.run_for(30000)
+        self.assertTrue(page.is_disabled("#reviewBtn"))
+        page.clock.run_for(31000)
+        self.assertEqual(len(self.stub(page)["calls"]), 1, "no re-call after the wait")
+        self.assertTrue(page.is_enabled("#reviewBtn"))
+        self.assertEqual(page.inner_text("#reviewMsg"), "")
+
+    def test_review_error_shows_a_message_once(self):
+        page = self.open_stub("error")
+        page.click("#reviewBtn")
+        page.wait_for_function("document.getElementById('reviewMsg').textContent.includes('could not answer')")
+        page.wait_for_timeout(1500)
+        self.assertEqual(len(self.stub(page)["calls"]), 1)
+        self.assertTrue(page.is_enabled("#reviewBtn"))
+
+    def test_review_payload_has_no_raw_values(self):
+        page = self.open_stub("ok")
+        page.click("#reviewBtn")
+        page.wait_for_function("document.getElementById('reviewOut').textContent === 'Stub read.'")
+        st = self.stub(page)
+        payload = st["calls"][0]["input"] + "\n" + "\n".join(st["outputs"])
+        self.assertGreater(len(st["outputs"]), 8, "summary plus one output per case")
+        self.assertNotIn("bridgeway_2026-06-30.csv", payload)
+        self.assertNotIn("keystone_2026-06-30.csv", payload)
+        keys, names, dates = set(), set(), set()
+        for fname in ("bridgeway_2026-06-30.csv", "keystone_2026-06-30.csv"):
+            with open(ART / fname, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    for col, v in row.items():
+                        v = (v or "").strip()
+                        if not v:
+                            continue
+                        if col in ("bw_worker_id", "person_id", "position_id"):
+                            keys.add(v)
+                        elif col in ("first_name", "last_name") and len(v) >= 3:
+                            names.add(v)
+                        elif re.fullmatch(r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}", v):
+                            dates.add(v)
+        self.assertTrue(keys and names and dates)
+        leaked = [k for k in keys if k in payload]
+        leaked += [n for n in names if re.search(r"(?<![A-Za-z])" + re.escape(n) + r"(?![A-Za-z])", payload)]
+        leaked += [d for d in dates if d in payload]
+        self.assertEqual(leaked, [])
 
     # ---------------------------------------------------------------- screenshots
 

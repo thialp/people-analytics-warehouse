@@ -1212,7 +1212,7 @@ button,input,select{font:inherit;color:inherit}
   function maskedExample(d) {
     const v = view(d);
     return { key: d.caseId === 'same_person_two_ids' || d.keyA || d.keyB ? keyLabel(d) : 'no key', field: v.field,
-      list_a: maskAll(v.a), list_b: maskAll(v.b), note: v.note, decision: S.dec.get(d.id) || 'blank' };
+      list_a: maskAll(v.a), list_b: maskAll(v.b), note: v.note.replace(/as of .*/, 'as of the chosen date'), decision: S.dec.get(d.id) || 'blank' };
   }
 
   function hiParts(a, b) {
@@ -1620,10 +1620,10 @@ button,input,select{font:inherit;color:inherit}
   function caseSummary() {
     const t = S.dec.totals();
     return {
-      list_a: { file: S.nameA, rows: S.nA, key_column: S.keyA },
-      list_b: { file: S.nameB, rows: S.nB, key_column: S.keyB },
+      list_a: { name: 'List A', rows: S.nA, key_column: S.keyA },
+      list_b: { name: 'List B', rows: S.nB, key_column: S.keyB },
       columns_compared: S.pairs.map((p) => (p.a === p.b ? p.a : p.a + ' / ' + p.b)),
-      as_of: S.asOf, pairs_clean: S.res.pairsClean, differences: S.res.differences.length, records: S.res.records,
+      pairs_clean: S.res.pairsClean, differences: S.res.differences.length, records: S.res.records,
       decided: { flag: t.flag, accepted: t.accepted, not_sure: t.not_sure, blank: t.blank },
       cases: S.res.cases.map((c) => ({ case_id: c.id, title: c.title, how_to_spot: c.description, count: c.count,
         in_a: c.countA, in_b: c.countB, decided: S.dec.caseState(c.id) }))

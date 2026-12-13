@@ -63,7 +63,12 @@ test('the Claude review is guarded, sends counts and masked values only, and nev
   assert.ok(js.includes("name: 'get_case_summary'") && js.includes("name: 'get_masked_examples'"));
   assert.ok(js.includes('signal: ctrl.signal'));
   assert.ok(!/setInterval/.test(js));
-  assert.ok(!/\.rows\b/.test(js.slice(js.indexOf('// ---- ask Claude'), js.indexOf('// ---- end ask Claude'))), 'the review code never reads raw rows');
+  const ask = js.slice(js.indexOf('// ---- ask Claude'), js.indexOf('// ---- end ask Claude'));
+  assert.ok(!/\.rows\b/.test(ask), 'the review code never reads raw rows');
+  const call = ask.slice(ask.indexOf('await sample('), ask.indexOf('});', ask.indexOf('await sample(')));
+  assert.ok(call.includes('tools: TOOLS'), 'the sample call passes the page tools');
+  assert.ok(!/\bcache\b/.test(call), 'no cache key with tools (R12)');
+  assert.ok(!/nameA|nameB|\.name\b/.test(ask), 'no file names in the payload (R13)');
 });
 
 test('look: no yellow in the page CSS, terminal panel, palette', () => {
