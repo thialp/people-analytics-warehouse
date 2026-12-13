@@ -1,0 +1,28 @@
+{
+  "as_of": "2026-06-30",
+  "flags": {
+    "F01": {"dashboard_count": 28, "page_cases": ["same_person_two_ids", "status_differs"], "page_count": 28},
+    "F02": {"dashboard_count": 49, "page_cases": ["id_blank_or_mistyped_name_match"], "page_count": 49},
+    "F03": {"dashboard_count": 25, "page_cases": ["in_a_only"], "page_count": 25},
+    "F04": {"dashboard_count": 100, "page_cases": ["in_a_only", "same_id_twice", "same_row:open_after_end"], "page_count": 100},
+    "F05": {"dashboard_count": 69, "page_cases": ["field_differs:cost_center"], "page_count": 69},
+    "F06": {"dashboard_count": 48, "page_cases": ["in_b_only", "status_differs"], "page_count": 48},
+    "F07": {"dashboard_count": 22, "page_cases": ["same_id_twice"], "page_count": 22},
+    "F08": {"dashboard_count": 54, "page_cases": ["status_differs"], "page_count": 54},
+    "F09": {"dashboard_count": 12, "page_cases": ["in_b_only", "status_differs"], "page_count": 12}
+  },
+  "cases": {
+    "in_a_only": "A record with rows in List A only",
+    "in_b_only": "A record with rows in List B only",
+    "same_id_twice": "A key with two or more rows in one list (one difference per list)",
+    "id_written_differently": "Ids equal after trimming, removing spaces, upper-casing and dropping leading zeros",
+    "id_blank_or_mistyped_name_match": "Id blank or mistyped, name and start date match",
+    "status_differs": "The paired status column differs (case and spaces ignored)",
+    "date_off_small": "A paired date column differs by 1 to 3 days",
+    "date_off_large": "A paired date column differs by more than 3 days",
+    "field_differs:<column>": "Any other paired column differs, or is blank on one side",
+    "name_written_differently": "A name column equal once case, dots and spaces are ignored",
+    "same_person_two_ids": "One person under two keys: in a list with start and end dates, two rows with the same name and different keys, one ending the day before the other starts",
+    "same_row:open_after_end": "A paired record whose row says active (Active, Working, Open, Current) with an end date before the as-of date; checked on paired records only"
+  }
+}
