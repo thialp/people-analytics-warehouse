@@ -42,7 +42,7 @@ The page will be linked here once it is public.
 | Managers with 15 or more | Managers whose span is 15 or more |
 | Managers with one | Managers whose span is 1 |
 
-For a visitor file every placed row counts as a person, the top person included. A manager is anyone with at least one direct report. Ids are compared as text, spaces at either end ignored, so `0012` and `12` are different people. A person listed as their own manager is treated as a top and named in the notes on the file. When the mapped worker type column holds the value "Executive officer", those rows are left out of the counts as in the Arcadia view, so the sample roster dropped back in shows 41,934 people. People in a reporting loop, and anyone below a loop, are left out of the picture and the counts and are listed in the notes on the file. Several tops each get their own tree.
+For a visitor file everyone in the drawn tree counts as a person, the top person included; rows whose worker type is Executive officer stay out, as in the Arcadia view. A manager is anyone with at least one direct report. Ids are compared as text, spaces at either end ignored, so `0012` and `12` are different people. A person listed as their own manager is treated as a top and named in the notes on the file. When the mapped worker type column holds the value "Executive officer", those rows are left out of the counts as in the Arcadia view, so the sample roster dropped back in shows 41,934 people. People in a reporting loop, and anyone below a loop, are left out of the picture and the counts and are listed in the notes on the file. Several tops each get their own tree.
 
 ### Known differences from dashboard #7
 
