@@ -35,10 +35,12 @@ The cases (ids fixed by ruling R1):
                               the day before the other starts (counted on the later row's record)
   same_row:open_after_end     a paired record whose compared row says active (Active, Working,
                               Open, Current) with an end date before the as-of date; skipped when
-                              as_of is None, and never run on rows in one list only
+                              as_of is None (a blank end is open-ended and never before it), and never run on rows in one list only
 When a key has several rows in one list, the row with the latest end date is compared (when the
-list has an end column); otherwise, or on a tie, the row that agrees with the other list on the
-most paired columns, then the first row.
+list has an end column; a blank end is open-ended and ranks as the latest, ruling R6); otherwise,
+or on a tie, the row that agrees with the other list on the most paired columns, then the first
+row. Dates parse as yyyy-mm-dd or m/d/yyyy; any other value is text. The end column is the first
+column with end or finish as a whole word in its name that holds a date in any row.
 """
 
 from __future__ import annotations
@@ -47,7 +49,8 @@ import re
 from collections import defaultdict
 from datetime import date
 
-_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+_US = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
 
 
 def norm_key(value: str) -> str:
@@ -63,23 +66,61 @@ def norm_name(value: str) -> str:
     return re.sub(r"\s+", " ", str(value or "").replace(".", " ").strip().lower())
 
 
+def parse_date(v):
+    """A date from yyyy-mm-dd or m/d/yyyy, else None (anything else is text)."""
+    s = str(v or "").strip()
+    m = _ISO.match(s)
+    parts = (m.group(1), m.group(2), m.group(3)) if m else None
+    if not m:
+        m = _US.match(s)
+        parts = (m.group(3), m.group(1), m.group(2)) if m else None
+    if not parts:
+        return None
+    try:
+        return date(int(parts[0]), int(parts[1]), int(parts[2]))
+    except ValueError:
+        return None
+
+
 def _is_date(v: str) -> bool:
-    return bool(_DATE.match(str(v).strip()))
+    return parse_date(v) is not None
 
 
 def _days(a: str, b: str) -> int:
-    return abs((date.fromisoformat(a.strip()) - date.fromisoformat(b.strip())).days)
+    return abs((parse_date(a) - parse_date(b)).days)
+
+
+OPEN_END = 10 ** 9
+
+
+def end_rank(value) -> int:
+    """Rank of an end value for "latest end": a blank is open-ended and ranks latest (R6),
+    a date ranks by its day number, text ranks below every date."""
+    s = str(value or "").strip()
+    if not s:
+        return OPEN_END
+    d = parse_date(s)
+    return d.toordinal() if d else -1
 
 
 ACTIVE = {"active", "working", "open", "current"}
 
 
+_END_WORDS = {"end", "ended", "ending", "finish", "finished"}
+
+
+def _is_end_name(col: str) -> bool:
+    """The column name has end or finish as a whole word ("end_date", "Contract End", "endDate")."""
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", str(col))
+    return any(w in _END_WORDS for w in re.split(r"[^A-Za-z0-9]+", spaced.lower()) if w)
+
+
 def _end_column(rows):
-    """The first column whose name says end and whose values are dates, or None."""
+    """The first column whose name says end and that holds a date in any row, or None."""
     if not rows:
         return None
     for col in rows[0]:
-        if re.search(r"end|finish", col, re.I) and any(_is_date(r[col]) for r in rows[:50]):
+        if _is_end_name(col) and any(_is_date(r[col]) for r in rows):
             return col
     return None
 
@@ -97,6 +138,7 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
 
     ends = (_end_column(a_rows), _end_column(b_rows))
     status_cols = (status[0][0], status[0][1]) if status else (None, None)
+    as_of_date = parse_date(as_of)
     diffs = []
 
     def add(case, record, a, b):
@@ -112,6 +154,8 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
                 if loose(va) != loose(vb):
                     add("status_differs", record, [ia], [ib])
             elif va and vb and _is_date(va) and _is_date(vb):
+                if parse_date(va) == parse_date(vb):
+                    continue
                 add("date_off_small" if _days(va, vb) <= 3 else "date_off_large", record, [ia], [ib])
             elif (ca, cb) in names and va and vb and norm_name(va) == norm_name(vb):
                 add("name_written_differently", record, [ia], [ib])
@@ -127,17 +171,17 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
         if a_idx and b_idx:
             def latest(rows, idx, side):
                 end = ends[side]
-                return str(rows[idx][end]).strip() if end else ""
+                return end_rank(rows[idx][end]) if end else 0
 
             ia, ib = max(((i, j) for i in a_idx for j in b_idx),
                          key=lambda p: (latest(a_rows, p[0], 0), latest(b_rows, p[1], 1), agree(*p), -p[0], -p[1]))
             if how:
                 add(how, record, [ia], [ib])
             field_diffs(record, ia, ib)
-            if as_of:
+            if as_of_date:
                 for side, row in ((0, a_rows[ia]), (1, b_rows[ib])):
                     end, st = ends[side], status_cols[side]
-                    if end and st and loose(row[st]) in ACTIVE and _is_date(row[end]) and row[end].strip() < as_of:
+                    if end and st and loose(row[st]) in ACTIVE and _is_date(row[end]) and parse_date(row[end]) < as_of_date:
                         add("same_row:open_after_end", record, [ia] if side == 0 else [], [ib] if side == 1 else [])
         elif a_idx:
             add("in_a_only", record, a_idx, [])
@@ -244,9 +288,9 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
             for i in idx:
                 if not _is_date(rows[i][end]):
                     continue
-                day_after = date.fromordinal(date.fromisoformat(rows[i][end].strip()).toordinal() + 1).isoformat()
+                day_after = parse_date(rows[i][end]).toordinal() + 1
                 for j in idx:
-                    if rows[j][start].strip() == day_after and str(rows[j][key]).strip() != str(rows[i][key]).strip():
+                    if parse_date(rows[j][start]) and parse_date(rows[j][start]).toordinal() == day_after and str(rows[j][key]).strip() != str(rows[i][key]).strip():
                         record = str(rows[j][key]).strip()
                         add("same_person_two_ids", record, [i, j] if side == 0 else [], [i, j] if side == 1 else [])
     return diffs

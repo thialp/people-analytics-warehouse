@@ -144,6 +144,26 @@ class RepeatedKeyTests(unittest.TestCase):
         self.assertEqual(cases, ["field_differs:cost_center", "same_id_twice"])
         self.assertEqual(next(d for d in diffs if d["case"] == "field_differs:cost_center")["a"], [1])
 
+    def test_blank_end_is_open_ended_and_latest(self):
+        # R6: the row with a blank end date is open-ended and ranks above a dated row.
+        base = {"bw_worker_id": "X1", "first_name": "Ana", "last_name": "Lee", "start_date": "2024-01-01"}
+        a = [dict(base, end_date="2027-03-31", status="Active", cost_center="CC-1"),
+             dict(base, end_date="", status="Active", cost_center="CC-2")]
+        b = [dict(base, status="Active", cost_center="CC-1")]
+        diffs = reference_match.compare(a, b, PAIRS, "bw_worker_id", "bw_worker_id", as_of="2026-06-30")
+        self.assertEqual(sorted(d["case"] for d in diffs), ["field_differs:cost_center", "same_id_twice"])
+        self.assertEqual(next(d for d in diffs if d["case"] == "field_differs:cost_center")["a"], [1])
+
+    def test_end_column_needs_a_whole_word(self):
+        rows = [{"vendor": "2024-01-01", "depend": "2024-01-01", "contract_end": "x"},
+                {"vendor": "2024-01-01", "depend": "2024-01-01", "contract_end": "6/30/2026"}]
+        self.assertEqual(reference_match._end_column(rows), "contract_end")
+        self.assertIsNone(reference_match._end_column([{"vendor": "2024-01-01", "depend": "2024-01-01"}]))
+
+    def test_dates_parse_iso_and_us(self):
+        self.assertEqual(reference_match.parse_date("6/30/2026"), reference_match.parse_date("2026-06-30"))
+        self.assertIsNone(reference_match.parse_date("30.06.2026"))
+
 
 if __name__ == "__main__":
     unittest.main()
