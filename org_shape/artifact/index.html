@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What shape is your org?</title>
+<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot, and each ring is one layer of management. A visitor can drop in a list of people and their managers and see how deep and wide the org runs. A slider removes managers with small teams as a what-if and shows who moves closer to the top. Claude can write a short plain-language read. It opens on a fictional company of about 42,000 people.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<style>
+/* Org bloom: mist, moss and pollen; Young Serif with Figtree */
+:root{color-scheme:light;--bg:#EDF1EC;--ink:#22342A;--muted:#5D6E63;--d0:#2D553E;--d1:#8DB298;--accent:#C9951A;--faint:rgba(45,85,62,.09);--line:rgba(34,52,42,.18);
+  --font-head:"Young Serif",Georgia,serif;--font-text:"Figtree",system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16211B;--ink:#E3EBE2;--muted:#9DB0A3;--d0:#DCEBD6;--d1:#5F8C6C;--accent:#EDC04E;--faint:rgba(220,235,214,.08);--line:rgba(227,235,226,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16211B;--ink:#E3EBE2;--muted:#9DB0A3;--d0:#DCEBD6;--d1:#5F8C6C;--accent:#EDC04E;--faint:rgba(220,235,214,.08);--line:rgba(227,235,226,.2)}}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font-text);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
+h1{font-size:clamp(38px,5.4vw,68px);line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin-bottom:10px}
+h3{font-size:20px;line-height:1.2;margin:28px 0 6px}
+main,.bar,.foot{padding-inline:clamp(18px,4vw,48px);max-width:1340px;margin-inline:auto}
+section{padding-top:64px}
+.hint{color:var(--muted);font-size:15px;margin:0 0 12px;max-width:56ch}
+.btn{font:inherit;font-size:16px;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+@media (max-width:400px){.btn{font-size:15px;padding:10px 15px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.mark{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.door{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;flex:none}
+.frame{display:block;position:relative;width:24px;height:32px;border:1.5px solid var(--ink);border-bottom-width:2.5px;border-radius:2px 2px 0 0;perspective:90px;background:var(--accent)}
+.leaf{position:absolute;inset:1.5px 1.5px 0 1.5px;background:var(--ink);transform-origin:left center;transition:transform .55s cubic-bezier(.3,.7,.3,1);border-radius:1px}
+.leaf::after{content:"";position:absolute;right:3px;top:52%;width:3px;height:3px;border-radius:50%;background:var(--bg)}
+.door:hover .leaf,.door:focus-visible .leaf{transform:rotateY(-72deg)}
+</style>
+<header class="bar">
+  <span class="mark" id="mark">Arcadia Systems (a fictional company)</span>
+  <a class="door" href="https://www.linkedin.com/in/thiagoalpoin" target="_blank" rel="noopener" aria-label="A door">
+    <span class="frame" aria-hidden="true"><span class="leaf"></span></span>
+  </a>
+</header>
+
+<main>
+<style>
+.hero{display:grid;gap:18px;padding-top:8px;border-radius:24px;outline:2px dashed transparent;outline-offset:6px;transition:outline-color .2s}
+.hero.dragging{outline-color:var(--accent)}
+.lede{font-size:clamp(19px,1.9vw,23px);line-height:1.4;max-width:30ch;margin:14px 0 20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.caption{font-size:14px;color:var(--muted);max-width:42ch;margin:18px 0 0}
+.status{font-size:14px;color:var(--muted);margin:6px 0 0;min-height:1.5em}
+.pic{margin:0;position:relative;height:min(92vw,420px)}
+.pic canvas,.mini canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+@media (min-width:760px){
+  .hero{grid-template-columns:5fr 7fr;align-items:center;min-height:min(calc(100vh - 70px),760px)}
+  .pic{height:min(calc(100vh - 110px),640px)}
+}
+@media (max-width:759px){
+  .hero-text{display:contents}
+  .hero h1{order:1;margin-top:6px}.lede{order:2;margin:0}.pic{order:3}.actions{order:4}.caption{order:5;margin:0}.status{order:6;margin:0}
+}
+</style>
+<section class="hero" id="hero" aria-labelledby="title">
+  <div class="hero-text">
+    <h1 id="title">What shape is your org?</h1>
+    <p class="lede">Drop in a list of people and their managers. Your file stays in your browser.</p>
+    <div class="actions">
+      <button type="button" class="btn primary" id="pick">Use your own file</button>
+      <a class="btn" href="https://github.com/thialp/people-analytics-warehouse/blob/main/org_shape/org_roster.csv" target="_blank" rel="noopener">Get the sample CSV</a>
+      <input type="file" id="file-input" accept=".csv,text/csv,.tsv,text/tab-separated-values,.txt" class="sr" tabindex="-1" aria-hidden="true">
+    </div>
+    <p class="caption" id="caption">Each dot is one of Arcadia's 41,934 people on Jun 30, 2026. The CEO sits at the center, and each ring is one layer further down.</p>
+    <p class="status" id="status" role="status">The roster is on its way</p>
+  </div>
+  <figure class="pic"><canvas data-role="hero" id="hero-canvas" role="img" aria-label="Arcadia's org as a bloom of dots, the CEO at the center and one ring per layer."></canvas></figure>
+</section>
+
+<style>
+.file{max-width:820px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px 18px;margin:16px 0 20px}
+.map label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.map select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.msg{font-size:15px;margin:12px 0 0;max-width:60ch}
+.notes{margin-top:22px;padding:16px 20px;border-radius:16px;background:var(--faint);max-width:68ch}
+.notes h3{margin:0 0 8px;font-size:18px}
+.notes ul{margin:0;padding-left:18px;font-size:15px}
+.notes li+li{margin-top:6px}
+</style>
+<section class="file" id="file" hidden aria-labelledby="file-h">
+  <h2 id="file-h">Your file</h2>
+  <p class="hint" id="file-name"></p>
+  <div id="map-step">
+    <p class="hint">Tell the page which column is which. Person id and manager id are needed; the others add detail.</p>
+    <div class="map" id="map"></div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn primary" id="draw">Draw it</button>
+    <button type="button" class="btn" id="reset">Back to Arcadia</button>
+  </div>
+  <p class="msg" id="map-msg" role="status"></p>
+  <div class="notes" id="notes" hidden>
+    <h3>About your file</h3>
+    <ul id="notes-list"></ul>
+  </div>
+</section>
+
+<style>
+.numbers dl{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 32px;margin:18px 0 0}
+.numbers dl>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:baseline}
+.numbers dt{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.numbers dd{margin:0;font-family:var(--font-head);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.numbers p{margin:0;font-size:15px;color:var(--muted);max-width:32ch}
+.numbers .split{font-size:14px;color:var(--muted);margin:16px 0 0;max-width:none}
+@media (min-width:760px){.numbers dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="numbers" aria-labelledby="n-h">
+  <h2 id="n-h">The shape in numbers</h2>
+  <dl>
+    <div><dt>People</dt><dd data-n="people">-</dd><p data-c="people">Everyone below the CEO on Jun 30, 2026, officers aside.</p></div>
+    <div><dt>Leaders</dt><dd data-n="leaders">-</dd><p>People with at least one direct report.</p></div>
+    <div><dt>Layers from the top</dt><dd data-n="layers">-</dd><p data-c="layers">The longest chain of managers from the CEO down.</p></div>
+    <div><dt>Median span</dt><dd data-n="median">-</dd><p>Half the managers have this many direct reports or fewer.</p></div>
+    <div><dt>Managers with 15 or more</dt><dd data-n="wide">-</dd><p>Wide spans leave less time for each person.</p></div>
+    <div><dt>Managers with one</dt><dd data-n="one">-</dd><p>A single report often marks a layer that could merge.</p></div>
+  </dl>
+  <p class="split" id="split" hidden></p>
+</section>
+
+<style>
+.explore{display:grid;gap:24px}
+.mini{order:-1;margin:0;height:46vh;max-height:420px;position:sticky;top:0;background:var(--bg);z-index:1;padding-top:6px}
+.explore-text>div+div{margin-top:56px}
+.search{position:relative;max-width:440px}
+.search input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.hits{list-style:none;margin:6px 0 0;padding:0}
+.hits button,.chips button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;cursor:pointer;text-align:left;width:100%;min-height:44px;padding:8px 14px;border-radius:12px}
+.hits button:hover,.chips button:hover{background:var(--faint)}
+.hits small{color:var(--muted)}
+.leader{margin-top:18px}
+.who{margin:0;font-size:19px}
+.who span{color:var(--muted);font-size:15px}
+.ldl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:14px 0}
+.ldl dt,.fdl dt{font-size:13px;color:var(--muted)}
+.ldl dd,.fdl dd{margin:0;font-family:var(--font-head);font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.up{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;color:var(--muted)}
+.linkish{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.chips{list-style:none;margin:6px 0 0;padding:0}
+.standouts{list-style:none;padding:0;margin:0}
+.standouts button{font:inherit;color:var(--ink);background:none;border:0;text-align:left;display:block;position:relative;cursor:pointer;padding:10px 12px 10px 30px;margin:0 -12px;border-radius:14px;max-width:56ch;min-height:44px;width:calc(100% + 24px)}
+.standouts button::before{content:"";position:absolute;left:12px;top:1.15em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.standouts button:hover,.standouts button.on{background:var(--faint)}
+.slider{display:flex;gap:10px;align-items:baseline;font-size:15px;margin-top:6px}
+.slider output{font-family:var(--font-head);font-size:28px}
+input[type=range]{width:100%;max-width:440px;min-height:44px;accent-color:var(--accent)}
+.fdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:12px 0;max-width:520px;align-items:start}
+.fdl .from{font:13px/1.3 var(--font-text);color:var(--muted);min-height:1.3em}
+.flat-out{max-width:52ch;margin:0}
+@media (min-width:760px){
+  .explore{grid-template-columns:5fr 6fr;align-items:start}
+  .mini{order:2;top:20px;height:min(76vh,600px);max-height:none}
+  .ldl{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+<section class="explore" aria-label="Explore the picture">
+  <div class="explore-text">
+    <div>
+      <h2 id="explore-h">Explore a leader</h2>
+      <p class="hint">Search by name or id, or tap a dot in the picture.</p>
+      <div class="search">
+        <label for="q" class="sr">Find a leader</label>
+        <input id="q" type="search" placeholder="Find a leader" autocomplete="off" spellcheck="false">
+        <ul class="hits" id="hits"></ul>
+      </div>
+      <div class="leader" id="leader" aria-live="polite">
+        <p class="who"><strong id="l-name"></strong> <span id="l-title"></span></p>
+        <dl class="ldl">
+          <div><dt>Team size</dt><dd id="l-people">-</dd></div>
+          <div><dt>Direct reports</dt><dd id="l-directs">-</dd></div>
+          <div><dt>Layers below</dt><dd id="l-layers">-</dd></div>
+          <div><dt>Median span</dt><dd id="l-median">-</dd></div>
+        </dl>
+        <div class="up"><span id="l-where"></span><button type="button" class="linkish" id="l-up" hidden>Go up a level</button></div>
+        <p class="hint" id="l-kids-h" hidden>Largest teams below</p>
+        <ul class="chips" id="l-kids"></ul>
+      </div>
+    </div>
+
+    <div>
+      <h2>What stands out</h2>
+      <p class="hint">Point at an item to see it in the picture.</p>
+      <ul class="standouts" id="standouts"></ul>
+    </div>
+
+    <div>
+      <h2>Flatten it</h2>
+      <p class="hint">Pick a minimum number of direct reports. Managers with fewer than that lose the manager role: their reports move up to the next manager above who keeps the role, and they stay on as one of that manager's reports. The top person keeps their team, and 1 shows the org as it is.</p>
+      <label class="slider" for="minspan">Minimum span <output id="minspan-v" for="minspan">1</output></label>
+      <input id="minspan" type="range" min="1" max="8" step="1" value="1" aria-describedby="flat-out">
+      <dl class="fdl">
+        <div><dt>Managers removed</dt><dd id="f-removed">0</dd></div>
+        <div><dt>People closer to the top</dt><dd id="f-closer">0</dd></div>
+        <div><dt>Average layers above a person</dt><dd id="f-mean">-</dd><dd class="from" id="f-mean-from"></dd></div>
+      </dl>
+      <p class="flat-out" id="flat-out" aria-live="polite"></p>
+    </div>
+  </div>
+  <figure class="mini"><canvas data-role="mini" id="mini-canvas" role="img" aria-label="The same bloom, with the selected part lit in gold."></canvas></figure>
+</section>
+
+<style>
+.ask{max-width:760px}
+.ask p{max-width:60ch}
+.switch{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;cursor:pointer;margin:6px 0 12px}
+.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.read{margin-top:22px;padding:20px 22px;border-radius:18px;background:var(--faint)}
+.read-label{font-size:13px;color:var(--muted);margin:0 0 6px}
+.read-text{margin:0;font-size:18px;line-height:1.55;white-space:pre-wrap}
+.read-why{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.rules-label{margin-top:18px}
+details{margin-top:16px;font-size:15px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;background:var(--faint);padding:14px;border-radius:12px;max-height:340px;overflow:auto}
+</style>
+<section class="ask" aria-labelledby="ask-h">
+  <h2 id="ask-h">Ask Claude to read it</h2>
+  <p>Claude gets the counts on this page and the labels of up to 15 leaders, never the rows of your file.</p>
+  <label class="switch" id="names-wrap" hidden><input type="checkbox" id="names"> Include my labels</label>
+  <button type="button" class="btn primary" id="ask">Ask Claude to read it</button>
+  <div class="read" id="read" hidden aria-live="polite">
+    <p class="read-label" id="read-label"></p>
+    <p class="read-text" id="read-text"></p>
+    <p class="read-why" id="read-why" hidden></p>
+    <div id="rules" hidden>
+      <p class="read-label rules-label">Written by rules on this page</p>
+      <p class="read-text" id="rules-text"></p>
+    </div>
+  </div>
+  <details>
+    <summary>See exactly what is sent</summary>
+    <pre id="payload"></pre>
+  </details>
+</section>
+
+<style>
+.tools{display:grid;gap:24px}
+.shot{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto}
+.tools p,.method li{max-width:60ch}
+.method ul{padding-left:18px;margin:8px 0 0;font-size:15px;color:var(--muted)}
+.method li+li{margin-top:8px}
+@media (min-width:900px){.tools{grid-template-columns:7fr 5fr;align-items:start}}
+</style>
+<section aria-labelledby="t-h">
+  <h2 id="t-h">Same data, two tools</h2>
+  <div class="tools">
+    <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/WhoLeadsWhereArcadiaSystems/WhoLeadsWhere" target="_blank" rel="noopener">
+      <img src="img/who_leads_where.webp" width="1183" height="722" loading="lazy" alt="Who Leads Where, the Tableau dashboard built on the same Arcadia roster.">
+    </a>
+    <div>
+      <p>This page covers the solid line, from nothing more than a list of people and their managers. The Tableau dashboard on the same roster adds the matrix line, role assignments, the Team pulse of who is at work and the animated tree.</p>
+      <a class="btn" href="https://public.tableau.com/app/profile/thialp/viz/WhoLeadsWhereArcadiaSystems/WhoLeadsWhere" target="_blank" rel="noopener">Open Who Leads Where on Tableau Public</a>
+      <details class="method">
+        <summary>How the numbers are counted</summary>
+        <ul>
+          <li>For Arcadia, People counts everyone below the CEO, with the 9 executive officers, the CEO among them, left out. For your file it counts everyone in the drawn tree, the top person included.</li>
+          <li>A leader is anyone with at least one direct report. Span is a manager's number of direct reports, and the median span is taken over every manager in the org, the top person included.</li>
+          <li>Layers count the longest chain of managers from the top down.</li>
+          <li>People in a reporting loop, and anyone below them, stay out of the picture and the counts. The notes on your file list them.</li>
+          <li>The department signal here is simplified: it compares each person's department with their manager's. The dashboard checks seven signals on three lines and finds 2,057 people with a gap.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+.note{max-width:760px}
+.note p{max-width:60ch}
+.note .first{font-size:19px;line-height:1.55}
+</style>
+<section class="note" aria-labelledby="note-h">
+  <h2 id="note-h">A short note</h2>
+  <p class="first">I build workforce dashboards for a living. The tools are changing fast, and I wanted to see how much of what I know carries over. This page takes the logic of one of my Tableau dashboards and runs it in your browser, and Claude reads the result. The numbers still have to tie out, and they do.</p>
+  <h3>How it was made</h3>
+  <p>Arcadia Systems and its warehouse are synthetic, and both are on GitHub with the roster this page reads. I built the page with Claude Code, and tests tie the people, layers and span numbers to the dashboard.</p>
+  <a class="btn" href="https://github.com/thialp/people-analytics-warehouse" target="_blank" rel="noopener">See the code on GitHub</a>
+</section>
+</main>
+
+<style>.foot{padding-block:64px 40px;font-size:14px;color:var(--muted)}</style>
+<footer class="foot"><p>Arcadia Systems is fictional; all data is synthetic.</p></footer>
+
+<script>
+/* OrgShape engine: org tree, leader metrics and flags. No dependencies; runs in the browser and in Node.
+   Metric definitions follow sql/02_intermediate/int_leader_org.sql (see the notes beside each metric). */
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- CSV
+
+  function parseCsv(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    // Delimiter: whichever of , ; or tab is most frequent in the first line outside quotes (ties go to comma).
+    var commas = 0, semis = 0, tabs = 0, inQ = false, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text.charCodeAt(i);
+      if (ch === 34) inQ = !inQ;
+      else if (!inQ) {
+        if (ch === 10 || ch === 13) break;
+        if (ch === 44) commas++;
+        else if (ch === 59) semis++;
+        else if (ch === 9) tabs++;
+      }
+    }
+    var delim = ',';
+    if (semis > commas && semis >= tabs) delim = ';';
+    else if (tabs > commas && tabs > semis) delim = '\t';
+    var rows = [], row = [], field = '', n = text.length, atFieldStart = true;
+    inQ = false;
+    for (i = 0; i < n; i++) {
+      ch = text[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+        } else field += ch;
+      } else if (ch === '"' && atFieldStart) {
+        inQ = true; atFieldStart = false;
+      } else if (ch === delim) {
+        row.push(field); field = ''; atFieldStart = true;
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = ''; atFieldStart = true;
+      } else { field += ch; atFieldStart = false; }
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    // Drop blank rows (trailing ones from spreadsheet exports, and stray empty lines).
+    rows = rows.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+    // Header names are made unique so no column hides another: a blank name becomes "Column 3",
+    // a repeated one "dept (2)". Repeated names are reported so the page can say so.
+    var raw = rows.length ? rows[0] : [], header = [], used = new Set(), duplicateHeaders = [];
+    for (i = 0; i < raw.length; i++) {
+      var name = raw[i].trim() === '' ? 'Column ' + (i + 1) : raw[i];
+      if (used.has(name)) {
+        if (duplicateHeaders.indexOf(name) < 0) duplicateHeaders.push(name);
+        var c = 2;
+        while (used.has(name + ' (' + c + ')')) c++;
+        name = name + ' (' + c + ')';
+      }
+      used.add(name); header.push(name);
+    }
+    return { header: header, rows: rows.slice(1), duplicateHeaders: duplicateHeaders };
+  }
+
+  // Turns parseCsv output into row objects keyed by header name.
+  function toObjects(parsed) {
+    var h = parsed.header;
+    return parsed.rows.map(function (r) {
+      var o = {};
+      for (var j = 0; j < h.length; j++) o[h[j]] = r[j] === undefined ? '' : r[j];
+      return o;
+    });
+  }
+
+  // ---------------------------------------------------------------- org
+
+  function median(sorted, from, to) { // sorted ascending, slice [from, to)
+    var n = to - from;
+    if (n === 0) return null;
+    var mid = from + (n >> 1);
+    return n % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; // DuckDB MEDIAN
+  }
+
+  function buildOrg(rows, map) {
+    var idCol = map.id, mgrCol = map.manager;
+    var ids = [], index = new Map(), objs = [];
+    var issues = { missingManager: [], loops: [], duplicateIds: [], unplaced: [], blankIds: [], selfManaged: [] };
+    var r, id;
+    // Ids are compared as text with spaces at either end ignored, so "0012" and "12" stay two people.
+    for (r = 0; r < rows.length; r++) {
+      id = String(rows[r][idCol] === undefined || rows[r][idCol] === null ? '' : rows[r][idCol]).trim();
+      if (id === '') { issues.blankIds.push(r + 1); continue; } // data row number, header not counted
+      if (index.has(id)) { issues.duplicateIds.push(id); continue; }
+      index.set(id, ids.length); ids.push(id); objs.push(rows[r]);
+    }
+    var N = ids.length, i;
+    var mgr = new Int32Array(N).fill(-1);
+    for (i = 0; i < N; i++) {
+      var m = objs[i][mgrCol];
+      m = m === undefined || m === null ? '' : String(m).trim();
+      if (m === '') continue;
+      // A person listed as their own manager is treated as a top, with nobody above.
+      if (m === ids[i]) { issues.selfManaged.push(ids[i]); continue; }
+      var mi = index.get(m);
+      if (mi === undefined) issues.missingManager.push(ids[i]);
+      else mgr[i] = mi;
+    }
+    var typeCol = map.type, isOfficer = new Uint8Array(N);
+    if (typeCol && map.excludeType !== undefined && map.excludeType !== '') {
+      for (i = 0; i < N; i++) if (String(objs[i][typeCol] === undefined ? '' : objs[i][typeCol]).trim() === map.excludeType) isOfficer[i] = 1;
+    }
+    // children index (CSR)
+    var off = new Int32Array(N + 1), kids = new Int32Array(N);
+    for (i = 0; i < N; i++) if (mgr[i] >= 0) off[mgr[i] + 1]++;
+    for (i = 0; i < N; i++) off[i + 1] += off[i];
+    var fill = off.slice(0, N);
+    for (i = 0; i < N; i++) if (mgr[i] >= 0) kids[fill[mgr[i]]++] = i;
+
+    // preorder per top; subtree of a node is the contiguous range [pos, pos + size)
+    var tops = [], order = new Int32Array(N), pos = new Int32Array(N).fill(-1), depth = new Int32Array(N).fill(-1);
+    var stack = new Int32Array(N), sp, cnt = 0, t, v, k;
+    for (t = 0; t < N; t++) {
+      if (mgr[t] >= 0) continue;
+      // a top is a person without a usable manager (blank, their own id, or a manager id that is not in the file)
+      tops.push(t);
+      sp = 0; stack[sp++] = t; depth[t] = 0;
+      while (sp) {
+        v = stack[--sp]; pos[v] = cnt; order[cnt++] = v;
+        for (k = off[v + 1] - 1; k >= off[v]; k--) { depth[kids[k]] = depth[v] + 1; stack[sp++] = kids[k]; }
+      }
+    }
+    var placed = cnt;
+    // anything not reached sits in a loop or hangs below one
+    if (placed < N) {
+      var state = new Uint8Array(N); // 0 new, 1 on current walk, 2 done
+      for (i = 0; i < N; i++) {
+        if (pos[i] >= 0 || state[i]) continue;
+        var walk = [], u = i;
+        while (u >= 0 && pos[u] < 0 && state[u] === 0) { state[u] = 1; walk.push(u); u = mgr[u]; }
+        if (u >= 0 && pos[u] < 0 && state[u] === 1) { // closed a new loop: members are walk from u onward
+          var at = walk.indexOf(u);
+          for (k = at; k < walk.length; k++) { issues.loops.push(ids[walk[k]]); state[walk[k]] = 3; }
+          for (k = 0; k < at; k++) { issues.unplaced.push(ids[walk[k]]); }
+        } else {
+          for (k = 0; k < walk.length; k++) issues.unplaced.push(ids[walk[k]]);
+        }
+        for (k = 0; k < walk.length; k++) if (state[walk[k]] === 1) state[walk[k]] = 2;
+      }
+    }
+
+    // bottom-up in reverse preorder: subtree size, height of non-officers below
+    var size = new Int32Array(N), H = new Int32Array(N), span = new Int32Array(N), p, c;
+    for (k = placed - 1; k >= 0; k--) {
+      v = order[k]; size[v] += 1; p = mgr[v];
+      if (p >= 0) {
+        size[p] += size[v];
+        if (!isOfficer[v]) span[p]++;
+        c = (!isOfficer[v] || H[v] > 0) ? 1 + H[v] : 0; // officers are walked through, never counted
+        if (c > H[p]) H[p] = c;
+      }
+    }
+    // prefix sums along preorder
+    var P = new Int32Array(placed + 1), Mp = new Int32Array(placed + 1), Q = new Int32Array(placed + 1);
+    var S = new Int32Array(placed), sn = 0;
+    for (k = 0; k < placed; k++) {
+      v = order[k];
+      P[k + 1] = P[k] + (isOfficer[v] ? 0 : 1);
+      Mp[k + 1] = Mp[k] + (!isOfficer[v] && span[v] > 0 ? 1 : 0);
+      if (span[v] > 0) S[sn++] = span[v];
+      Q[k + 1] = sn;
+    }
+
+    var cache = new Map();
+    function metrics(id) {
+      var key = String(id);
+      var hit = cache.get(key);
+      if (hit) return hit;
+      var x = index.get(key), out;
+      if (x === undefined || pos[x] < 0) {
+        out = { people: 0, directs: 0, layersBelow: 0, managersBelow: 0, medianSpan: null, managers15Plus: 0, managersOneDirect: 0 };
+      } else {
+        var a = pos[x], b = a + size[x];
+        var slice = S.slice(Q[a], Q[b]).sort(); // typed-array sort is numeric
+        var n15 = 0, n1 = 0, j;
+        for (j = 0; j < slice.length; j++) { if (slice[j] >= 15) n15++; else if (slice[j] === 1) n1++; }
+        out = {
+          people: P[b] - P[a + 1],
+          directs: span[x],
+          layersBelow: H[x],
+          managersBelow: Mp[b] - Mp[a + 1],
+          medianSpan: median(slice, 0, slice.length),
+          managers15Plus: n15,
+          managersOneDirect: n1
+        };
+      }
+      Object.freeze(out);
+      cache.set(key, out);
+      return out;
+    }
+
+    var leaderIds = [];
+    for (k = 0; k < placed; k++) { v = order[k]; if (off[v + 1] > off[v]) leaderIds.push(ids[v]); }
+
+    function depthOf(id) { var x = index.get(String(id)); return x === undefined ? -1 : depth[x]; }
+
+    function labelOf(x) {
+      var nm = map.name ? objs[x][map.name] : '';
+      return nm ? String(nm) : ids[x];
+    }
+
+    var flagCache = null;
+    function flags() {
+      if (flagCache) return flagCache;
+      var wide = [], narrow = [], j, x;
+      for (k = 0; k < placed; k++) {
+        x = order[k];
+        if (span[x] >= 15) wide.push({ id: ids[x], span: span[x] });
+        else if (span[x] === 1) narrow.push({ id: ids[x], span: 1 });
+      }
+      wide.sort(function (a, b) { return b.span - a.span || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+      var cand = [];
+      for (k = 0; k < placed; k++) { x = order[k]; if (!isOfficer[x]) cand.push(x); }
+      cand.sort(function (a, b) { return depth[b] - depth[a] || (ids[a] < ids[b] ? -1 : ids[a] > ids[b] ? 1 : 0); });
+      var deepest = cand.slice(0, 10).map(function (y) { return { id: ids[y], depth: depth[y] }; });
+      var otherDept = null;
+      if (map.dept && objs.length && Object.prototype.hasOwnProperty.call(objs[0], map.dept)) {
+        var per = new Map(), total = 0;
+        for (k = 0; k < placed; k++) {
+          x = order[k]; j = mgr[x];
+          if (j < 0 || isOfficer[x]) continue;
+          var d1 = String(objs[x][map.dept] || ''), d2 = String(objs[j][map.dept] || '');
+          if (d1 !== '' && d2 !== '' && d1 !== d2) { total++; per.set(ids[j], (per.get(ids[j]) || 0) + 1); }
+        }
+        var byLeader = [];
+        per.forEach(function (cnt2, lid) { byLeader.push({ id: lid, count: cnt2 }); });
+        byLeader.sort(function (a, b) { return b.count - a.count || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+        otherDept = { count: total, byLeader: byLeader };
+      }
+      flagCache = { wide: wide, narrow: narrow, deepest: deepest, otherDept: otherDept };
+      return flagCache;
+    }
+
+    function summary(opts) {
+      var neutral = !opts || opts.neutralLabels !== false;
+      var seen = new Map();
+      function label(id) {
+        if (!neutral) return labelOf(index.get(id));
+        if (!seen.has(id)) {
+          var n = seen.size, s = '';
+          do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
+          seen.set(id, 'Leader ' + s);
+        }
+        return seen.get(id);
+      }
+      var f = flags(), j, people = 0, layers = 0, allSpans = [];
+      for (j = 0; j < tops.length; j++) {
+        var tm = metrics(ids[tops[j]]);
+        people += tm.people; if (tm.layersBelow > layers) layers = tm.layersBelow;
+        // Visitor files count every placed row, the top person included; Arcadia leaves its CEO out.
+        if (map.countTops && !isOfficer[tops[j]]) people += 1;
+      }
+      for (k = 0; k < placed; k++) if (span[order[k]] > 0) allSpans.push(span[order[k]]);
+      allSpans.sort(function (a, b) { return a - b; });
+      var n15 = f.wide.length, n1 = f.narrow.length;
+      var out = {
+        totals: {
+          people: people, tops: tops.length, leaders: leaderIds.length, layers: layers,
+          medianSpan: median(allSpans, 0, allSpans.length), managers15Plus: n15, managersOneDirect: n1,
+          issues: { missingManager: issues.missingManager.length, loops: issues.loops.length, duplicateIds: issues.duplicateIds.length,
+            unplaced: issues.unplaced.length, blankIds: issues.blankIds.length, selfManaged: issues.selfManaged.length }
+        },
+        widest: f.wide.slice(0, 5).map(function (e) { return { leader: label(e.id), span: e.span }; }),
+        narrowest: f.narrow.slice(0, 5).map(function (e) { return { leader: label(e.id), span: e.span }; }),
+        deepest: f.deepest.slice(0, 5).map(function (e) { return { leader: label(e.id), depth: e.depth }; }),
+        flagCounts: { wide: f.wide.length, narrow: f.narrow.length, otherDept: f.otherDept ? f.otherDept.count : null },
+        otherDeptLeaders: f.otherDept ? f.otherDept.byLeader.slice(0, 5).map(function (e) { return { leader: label(e.id), count: e.count }; }) : null
+      };
+      return out;
+    }
+
+    // The tree as arrays indexed by person (the order of first appearance in the file), for drawing and what-ifs.
+    // order holds the placed people in preorder, so a manager always comes before their reports.
+    function structure() {
+      return { ids: ids, rows: objs, mgr: mgr, isOfficer: isOfficer, span: span, depth: depth,
+        order: order.subarray(0, placed), placed: placed };
+    }
+
+    return {
+      tops: tops.map(function (x) { return ids[x]; }),
+      structure: structure,
+      labelOf: function (id) { var x = index.get(String(id)); return x === undefined ? String(id) : labelOf(x); },
+      issues: issues,
+      leaderIds: leaderIds,
+      metrics: metrics,
+      depthOf: depthOf,
+      flags: flags,
+      summary: summary
+    };
+  }
+
+  var API = { parseCsv: parseCsv, toObjects: toObjects, buildOrg: buildOrg };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  globalThis.OrgShape = API;
+})();
+</script>
+<script>
+/* Pure helpers for the org shape page: file checks, column guesses, the picture's layout, the "Flatten it"
+   what-if, the "What stands out" items, the rule-written read and what is sent to Claude.
+   No DOM; runs in the browser (inlined by build_artifact.py) and in Node for the tests. */
+(function () {
+  'use strict';
+
+  var MAX_ROWS = 100000;
+  var fmt = new Intl.NumberFormat('en-US');
+  function num(n) { return fmt.format(n); }
+  function dec(n) { return n === null || n === undefined ? '-' : Number.isInteger(n) ? num(n) : n.toFixed(1); }
+  function count(n, one, many) { return num(n) + ' ' + (n === 1 ? one : many); }
+
+  // ---------------------------------------------------------------- files
+
+  // Counts rows with content before the file is parsed, so a huge file stops early with a clear message.
+  function checkSize(text) {
+    var lines = 0, content = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text.charCodeAt(i);
+      if (c === 10 || c === 13) { if (content) lines++; content = false; }
+      else if (!content && c !== 32 && c !== 9 && c !== 44 && c !== 59) content = true;
+    }
+    if (content) lines++;
+    var rows = Math.max(0, lines - 1);
+    if (rows > MAX_ROWS) {
+      return { ok: false, rows: rows, message: 'This file has ' + num(rows) + ' rows. The page reads up to ' + num(MAX_ROWS) +
+        ' rows, so keep the rows you need and drop it in again.' };
+    }
+    return { ok: true, rows: rows };
+  }
+
+  function spreadsheetMessage(name) {
+    return /\.(xlsx|xlsm|xls|ods|numbers)$/i.test(name || '')
+      ? 'This page reads CSV files. Save your sheet as CSV first, then drop it in again.' : null;
+  }
+
+  var GUESS = {
+    manager: { exact: ['managerid', 'manager', 'supervisorid', 'supervisor', 'reportsto', 'reportstoid', 'bossid', 'boss',
+      'linemanagerid', 'linemanager', 'managerpersonid', 'manageremployeeid', 'mgrid', 'mgr'],
+      part: ['manager', 'supervisor', 'reportsto', 'boss'] },
+    id: { exact: ['personid', 'id', 'employeeid', 'empid', 'workerid', 'employeenumber', 'employeeno', 'staffid', 'userid',
+      'person', 'employee', 'worker'], part: ['id'] },
+    type: { exact: ['workertype', 'type', 'employeetype', 'employmenttype', 'workerkind', 'workercategory'], part: ['workertype'] },
+    dept: { exact: ['department', 'dept', 'departmentname', 'deptname'], part: ['department', 'dept'] },
+    name: { exact: ['name', 'fullname', 'employeename', 'personname', 'displayname', 'workername', 'leadername'], part: ['fullname'] },
+    title: { exact: ['title', 'jobtitle', 'positiontitle', 'position', 'role', 'jobname'], part: ['title'] }
+  };
+
+  // Guesses which header is which by its name; an empty string means no guess. One header fills one role.
+  // A partial match that holds "name" never wins the id or manager role, so "Manager Name" is not taken for "Manager ID".
+  function guessColumns(header) {
+    var norm = header.map(function (h) { return String(h).toLowerCase().replace(/[^a-z0-9]/g, ''); });
+    var used = new Set(), out = {};
+    ['manager', 'id', 'type', 'dept', 'name', 'title'].forEach(function (role) {
+      var g = GUESS[role], pick = -1, i, j;
+      for (j = 0; j < g.exact.length && pick < 0; j++) {
+        for (i = 0; i < norm.length; i++) if (!used.has(i) && norm[i] === g.exact[j]) { pick = i; break; }
+      }
+      for (j = 0; j < g.part.length && pick < 0; j++) {
+        for (i = 0; i < norm.length; i++) {
+          if (used.has(i) || norm[i].indexOf(g.part[j]) < 0) continue;
+          if ((role === 'id' || role === 'manager') && norm[i].indexOf('name') >= 0) continue;
+          pick = i; break;
+        }
+      }
+      if (pick >= 0) used.add(pick);
+      out[role] = pick >= 0 ? header[pick] : '';
+    });
+    return { id: out.id, manager: out.manager, type: out.type, dept: out.dept, name: out.name, title: out.title };
+  }
+
+  // The engine map for a visitor file. Every row counts, the top person included. When the worker type column holds
+  // the value "Executive officer", as the sample roster does, those rows are left out the way the opening view leaves
+  // them out, so the sample CSV dropped back in shows the same people count.
+  var OFFICER = 'Executive officer';
+  function fileMap(m, rows) {
+    var map = { id: m.id, manager: m.manager, type: m.type, dept: m.dept, name: m.name, title: m.title, countTops: true };
+    if (m.type) {
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i][m.type] === undefined ? '' : rows[i][m.type]).trim() === OFFICER) { map.excludeType = OFFICER; break; }
+      }
+    }
+    return map;
+  }
+
+  // ---------------------------------------------------------------- picture layout
+
+  // Preorder of the placed people with each manager's reports sorted by group, then id, so groups form calm bands.
+  // Every subtree is the contiguous range [pos, pos + size). center is the middle of that range from 0 to 1.
+  // With several tops, depth starts at 1 so the tops sit on the first ring around an empty center.
+  function layout(st, groupOf) {
+    var N = st.ids.length, placed = st.placed, i, k, v;
+    var inTree = new Uint8Array(N);
+    for (k = 0; k < placed; k++) inTree[st.order[k]] = 1;
+    var tops = [];
+    var off = new Int32Array(N + 1), kids = new Int32Array(N);
+    for (i = 0; i < N; i++) { if (!inTree[i]) continue; if (st.mgr[i] >= 0) off[st.mgr[i] + 1]++; else tops.push(i); }
+    for (i = 0; i < N; i++) off[i + 1] += off[i];
+    var fill = off.slice(0, N);
+    for (k = 0; k < placed; k++) { v = st.order[k]; if (st.mgr[v] >= 0) kids[fill[st.mgr[v]]++] = v; }
+    var key = groupOf ? new Array(N) : null;
+    if (key) for (i = 0; i < N; i++) key[i] = inTree[i] ? String(groupOf(i) || '') : '';
+    function cmp(a, b) {
+      if (key && key[a] !== key[b]) return key[a] < key[b] ? -1 : 1;
+      return st.ids[a] < st.ids[b] ? -1 : st.ids[a] > st.ids[b] ? 1 : 0;
+    }
+    for (i = 0; i < N; i++) {
+      if (off[i + 1] - off[i] > 1) {
+        var part = Array.prototype.slice.call(kids.subarray(off[i], off[i + 1])).sort(cmp);
+        for (k = 0; k < part.length; k++) kids[off[i] + k] = part[k];
+      }
+    }
+    var base = tops.length > 1 ? 1 : 0;
+    var order = new Int32Array(placed), pos = new Int32Array(N).fill(-1), depth = new Int32Array(N), size = new Int32Array(N);
+    var stack = new Int32Array(N), sp = 0, cnt = 0;
+    for (k = tops.length - 1; k >= 0; k--) { stack[sp++] = tops[k]; depth[tops[k]] = base; }
+    while (sp) {
+      v = stack[--sp]; pos[v] = cnt; order[cnt++] = v;
+      for (k = off[v + 1] - 1; k >= off[v]; k--) { depth[kids[k]] = depth[v] + 1; stack[sp++] = kids[k]; }
+    }
+    for (k = placed - 1; k >= 0; k--) { v = order[k]; size[v] += 1; if (st.mgr[v] >= 0) size[st.mgr[v]] += size[v]; }
+    var center = new Float32Array(N), maxDepth = 0, perDepth = [];
+    for (k = 0; k < placed; k++) {
+      v = order[k];
+      center[v] = (pos[v] + size[v] / 2) / placed;
+      if (depth[v] > maxDepth) maxDepth = depth[v];
+      perDepth[depth[v]] = (perDepth[depth[v]] || 0) + 1;
+    }
+    for (i = 0; i <= maxDepth; i++) perDepth[i] = perDepth[i] || 0;
+    return { order: order, pos: pos, depth: depth, size: size, center: center, maxDepth: maxDepth, perDepth: perDepth, tops: tops, base: base };
+  }
+
+  // ---------------------------------------------------------------- flatten it
+
+  function medianOf(values) {
+    if (!values.length) return null;
+    values.sort(function (a, b) { return a - b; });
+    var m = values.length >> 1;
+    return values.length % 2 ? values[m] : (values[m - 1] + values[m]) / 2;
+  }
+
+  // Rule: a manager with fewer direct reports than minSpan loses the manager role; their reports move up to the
+  // next manager above who keeps the role, and they stay on as a direct report of that manager. A top person has
+  // nobody above and keeps their team. Executive officers are never removed. Spans only grow when teams move up,
+  // so one pass settles it; the loop checks that and stops.
+  // Readouts: people closer to the top (anyone with a removed manager somewhere above them) and the average
+  // number of layers above a person, before and after (officers aside).
+  function flatten(st, minSpan) {
+    var N = st.ids.length, order = st.order, placed = st.placed, k, x, b;
+    var boss = Int32Array.from(st.mgr), removed = new Uint8Array(N), now = new Uint8Array(N);
+    var cnt = new Int32Array(N), removedCount = 0, guard = 0;
+    function spans() {
+      cnt.fill(0);
+      for (k = 0; k < placed; k++) { x = order[k]; b = boss[x]; if (b >= 0 && !st.isOfficer[x]) cnt[b]++; }
+    }
+    function layers(of) {
+      var d = new Int32Array(N), max = 0, sum = 0, n = 0;
+      for (k = 0; k < placed; k++) {
+        x = order[k]; b = of[x];
+        d[x] = b >= 0 ? d[b] + 1 : 0;
+        if (!st.isOfficer[x]) { if (d[x] > max) max = d[x]; sum += d[x]; n++; }
+      }
+      return { max: max, mean: n ? sum / n : 0 };
+    }
+    var before = layers(st.mgr);
+    for (;;) {
+      spans();
+      var changed = false;
+      now.fill(0);
+      if (minSpan > 1) {
+        for (k = 0; k < placed; k++) {
+          x = order[k];
+          if (!removed[x] && !st.isOfficer[x] && boss[x] >= 0 && cnt[x] > 0 && cnt[x] < minSpan) {
+            removed[x] = 1; now[x] = 1; removedCount++; changed = true;
+          }
+        }
+      }
+      if (!changed || ++guard > N) break;
+      // preorder: a manager's own boss is settled before their reports move, so a chain of removals collapses at once
+      for (k = 0; k < placed; k++) { x = order[k]; b = boss[x]; if (b >= 0 && now[b]) boss[x] = boss[b]; }
+    }
+    var vals = [], up = new Uint8Array(N), closer = 0;
+    for (k = 0; k < placed; k++) {
+      x = order[k];
+      if (cnt[x] > 0) vals.push(cnt[x]);
+      b = st.mgr[x];
+      if (b >= 0 && (removed[b] || up[b])) { up[x] = 1; if (!st.isOfficer[x]) closer++; }
+    }
+    var after = layers(boss);
+    return { removed: removed, removedCount: removedCount, closer: closer,
+      layersBefore: before.max, layersAfter: after.max, meanBefore: before.mean, meanAfter: after.mean, medianAfter: medianOf(vals) };
+  }
+
+  // ---------------------------------------------------------------- words
+
+  function words(ctx) {
+    var arcadia = ctx && ctx.source === 'arcadia';
+    return { subject: arcadia ? 'Arcadia' : 'Your file', top: arcadia ? 'the CEO' : 'the top', where: arcadia ? 'in the company' : 'in the file' };
+  }
+  function widestOf(s, ctx) { return (ctx && ctx.widest) || (s.widest && s.widest[0]) || null; }
+
+  // Three to five plain items for "What stands out". kind tells the page which part of the picture to light.
+  function standoutItems(s, ctx) {
+    var w = words(ctx), t = s.totals, out = [], wd = widestOf(s, ctx);
+    if (wd) out.push({ kind: 'widest', text: wd.leader + ' has ' + count(wd.span, 'direct report', 'direct reports') + ', the widest span ' + w.where + '.' });
+    if (t.managers15Plus > 0) out.push({ kind: 'wide', text: t.managers15Plus === 1 ? '1 manager has 15 or more direct reports.' : num(t.managers15Plus) + ' managers have 15 or more direct reports.' });
+    if (ctx && ctx.deepestCount > 0 && ctx.deepestDepth > 0) {
+      out.push({ kind: 'deepest', text: (ctx.deepestCount === 1 ? '1 person sits ' : num(ctx.deepestCount) + ' people sit ') +
+        count(ctx.deepestDepth, 'layer', 'layers') + ' below ' + w.top + ', the deepest level.' });
+    }
+    if (s.flagCounts.otherDept) out.push({ kind: 'otherDept', text: (s.flagCounts.otherDept === 1 ? '1 person reports' : num(s.flagCounts.otherDept) + ' people report') + ' to a manager in another department.' });
+    if (t.managersOneDirect > 0) out.push({ kind: 'narrow', text: t.managersOneDirect === 1 ? '1 manager has a single direct report.' : num(t.managersOneDirect) + ' managers have a single direct report.' });
+    return out.slice(0, 5);
+  }
+
+  // The read the page writes by itself when Claude is not available: always three sentences.
+  function ruleRead(s, ctx) {
+    var w = words(ctx), t = s.totals;
+    var trees = t.tops > 1 ? ' in ' + num(t.tops) + ' separate trees' : '';
+    var s1 = w.subject + ' has ' + count(t.people, 'person', 'people') + trees + ' under ' + count(t.leaders, 'leader', 'leaders') +
+      ', with ' + count(t.layers, 'layer', 'layers') + ' from ' + w.top + ' down.';
+    var wide = t.managers15Plus === 0 ? 'no manager has 15 or more' : t.managers15Plus === 1 ? '1 manager has 15 or more' : num(t.managers15Plus) + ' managers have 15 or more';
+    var one = t.managersOneDirect === 0 ? 'none has one' : num(t.managersOneDirect) + (t.managersOneDirect === 1 ? ' has one' : ' have one');
+    var s2 = t.medianSpan === null
+      ? 'Nobody in ' + (w.subject === 'Arcadia' ? 'Arcadia' : 'the file') + ' has a direct report yet.'
+      : 'The median manager has ' + count(t.medianSpan, 'direct report', 'direct reports') + '; ' + wide + ', and ' + one + '.';
+    var s3, wd = widestOf(s, ctx);
+    if (s.flagCounts.otherDept) {
+      s3 = (s.flagCounts.otherDept === 1 ? '1 person reports' : num(s.flagCounts.otherDept) + ' people report') +
+        ' to a manager in another department, and those lines are the first ones worth a question.';
+    } else if (wd) {
+      s3 = 'The widest span is ' + wd.leader + "'s, with " + count(wd.span, 'direct report', 'direct reports') + ', and that team is the first one worth a question.';
+    } else {
+      s3 = 'The deepest chain runs ' + count(t.layers, 'layer', 'layers') + ' down, and that branch is the first one worth a question.';
+    }
+    return [s1, s2, s3];
+  }
+
+  // ---------------------------------------------------------------- Claude
+
+  // Only counts and up to 15 leader labels: 5 widest, 5 with one report, 5 with the most people in another department.
+  function claudePayload(s, ctx) {
+    var t = s.totals, arcadia = ctx && ctx.source === 'arcadia';
+    var out = {
+      source: arcadia ? 'Arcadia Systems, a fictional company with synthetic data, on Jun 30, 2026' : 'a file of people and managers that a visitor dropped into the page',
+      totals: {
+        people: t.people, leaders: t.leaders, layersFromTop: t.layers, separateTrees: t.tops,
+        medianSpan: t.medianSpan, managersWith15OrMoreDirectReports: t.managers15Plus, managersWithOneDirectReport: t.managersOneDirect
+      },
+      deepestLevel: { layersBelowTop: (ctx && ctx.deepestDepth) || t.layers, people: (ctx && ctx.deepestCount) || null },
+      widestSpans: s.widest.slice(0, 5),
+      managersWithOneDirectReport: s.narrowest.slice(0, 5)
+    };
+    if (s.flagCounts.otherDept !== null) {
+      out.managerInAnotherDepartment = { people: s.flagCounts.otherDept, leadersWithMost: (s.otherDeptLeaders || []).slice(0, 5) };
+    }
+    out.definitions = {
+      people: arcadia ? 'everyone below the CEO, executive officers aside' : 'everyone in the file, the top person included',
+      leaders: 'people with at least one direct report',
+      span: 'the number of direct reports a manager has',
+      managerInAnotherDepartment: 'a simplified signal: the person and their manager have different department values'
+    };
+    return out;
+  }
+
+  function labelCount(payload) {
+    var seen = new Set();
+    [payload.widestSpans, payload.managersWithOneDirectReport, payload.managerInAnotherDepartment && payload.managerInAnotherDepartment.leadersWithMost]
+      .forEach(function (list) { (list || []).forEach(function (e) { seen.add(e.leader); }); });
+    return seen.size;
+  }
+
+  // ---------------------------------------------------------------- the ask button
+
+  // A refusal that will not change on a second click puts the section in the "unavailable" state for good.
+  var UNAVAILABLE = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
+  function askErrorMode(code) {
+    if (UNAVAILABLE.indexOf(code) >= 0) return 'unavailable';
+    if (code === 'rate_limited') return 'busy';
+    return 'failed';
+  }
+  // What the section shows in each state. ready: the button only. asking: button off, Claude's text streams in.
+  // done: Claude's read, button hidden. busy: rule read, button off until the back-off ends. failed: rule read,
+  // button on. unavailable: rule read for every file, no button.
+  function askView(mode) {
+    switch (mode) {
+      case 'asking': return { button: 'disabled', rules: false };
+      case 'done': return { button: 'hidden', rules: false };
+      case 'busy': return { button: 'disabled', rules: true };
+      case 'failed': return { button: 'enabled', rules: true };
+      case 'unavailable': return { button: 'hidden', rules: true };
+      default: return { button: 'enabled', rules: false };
+    }
+  }
+  // The state a new file starts in: unavailable stays, busy stays until its back-off ends, anything else is ready.
+  function askModeAfterLoad(mode, busyUntil, now) {
+    if (mode === 'unavailable') return 'unavailable';
+    if (mode === 'busy' && busyUntil > now) return 'busy';
+    return 'ready';
+  }
+
+  // How long the page waits for the sample function before it shows the rule-written read and keeps the button.
+  var SAMPLE_WAIT_MS = 10000;
+  // The state after that wait. A function means ask now. null means Claude is not offered in this view. A wait that
+  // ran out is a failure the visitor can retry, since the function can still arrive.
+  function askModeAfterWait(outcome) {
+    if (outcome === 'timeout') return 'failed';
+    if (typeof outcome === 'function') return 'asking';
+    return 'unavailable';
+  }
+  // When the sample function settles after a timeout: a section still showing that timeout goes back to ready if a
+  // function arrived, or to unavailable on null. Any other state stays as it is.
+  function askModeOnLateSample(mode, timedOut, sample) {
+    if (mode !== 'failed' || !timedOut) return mode;
+    return typeof sample === 'function' ? 'ready' : 'unavailable';
+  }
+
+  function claudePrompt(payload, opts) {
+    return [
+      'You read the shape of an organization from counts that a web page computed. The data is below as JSON.',
+      'Write 4 to 6 short sentences in plain words for a curious reader.',
+      'Say where the org is deepest, which leaders look stretched (many direct reports) or narrow (one direct report), and what a reader could ask next.',
+      'Use only the numbers given and say nothing you cannot see in them. Give no advice about any individual person.',
+      'Plain text only: no lists, no headings, no emoji, no hype words, straight quotes. Prefer "is" and "has". Do not end a sentence with an -ing clause.',
+    ].concat(opts && opts.neutral ? ['A label such as "Leader A" stands for a real leader whose name stays private; use it as written.'] : [], [
+      '',
+      'Data: ' + JSON.stringify(payload)
+    ]).join('\n');
+  }
+
+  var API = {
+    MAX_ROWS: MAX_ROWS, num: num, dec: dec, checkSize: checkSize, spreadsheetMessage: spreadsheetMessage, guessColumns: guessColumns, fileMap: fileMap,
+    layout: layout, flatten: flatten, standoutItems: standoutItems, ruleRead: ruleRead,
+    claudePayload: claudePayload, labelCount: labelCount, claudePrompt: claudePrompt,
+    askErrorMode: askErrorMode, askView: askView, askModeAfterLoad: askModeAfterLoad,
+    SAMPLE_WAIT_MS: SAMPLE_WAIT_MS, askModeAfterWait: askModeAfterWait, askModeOnLateSample: askModeOnLateSample
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  globalThis.PageLogic = API;
+})();
+</script>
+<script>
+{
+  'use strict';
+  const OS = globalThis.OrgShape, PL = globalThis.PageLogic;
+  const $ = (id) => document.getElementById(id);
+  const num = PL.num, dec = PL.dec;
+  const ARCADIA_MAP = { id: 'person_id', manager: 'manager_id', type: 'worker_type', dept: 'department', name: 'name', title: 'title', excludeType: 'Executive officer' };
+  const ROLES = [
+    { key: 'id', label: 'Person id', need: true },
+    { key: 'manager', label: 'Manager id', need: true },
+    { key: 'type', label: 'Worker type' },
+    { key: 'dept', label: 'Department' },
+    { key: 'name', label: 'Name' },
+    { key: 'title', label: 'Title' }
+  ];
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { src: 'arcadia', fileName: '', rows: null, map: null, org: null, st: null, L: null, kidsOff: null, kids: null,
+    deepest: { depth: 0, count: 0 }, widest: null, active: null, leader: -1, arcadiaRows: null, pending: null, geo: {} };
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function setText(id, t) { $(id).textContent = t; }
+  function hash(i, salt) { let x = (i + 1) * 374761393 + salt * 668265263; x = Math.imul(x ^ (x >>> 13), 1274126177); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
+  function mix(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const c = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+    return '#' + ((1 << 24) | (c(16) << 8 * 2) | (c(8) << 8) | c(0)).toString(16).slice(1);
+  }
+  function theme(node) {
+    const cs = getComputedStyle(node), o = {};
+    for (const k of ['bg', 'ink', 'd0', 'd1', 'accent']) o[k] = cs.getPropertyValue('--' + k).trim();
+    return o;
+  }
+
+  // ------------------------------------------------------------ the model behind the picture
+
+  function label(x) { const nm = S.map.name ? String(S.st.rows[x][S.map.name] || '') : ''; return nm || S.st.ids[x]; }
+  function titleOf(x) { return S.map.title ? String(S.st.rows[x][S.map.title] || '') : ''; }
+
+  function load(src, rows, map, fileName) {
+    const org = OS.buildOrg(rows, map);
+    const st = org.structure();
+    if (!st.placed) return false;
+    const groupCol = src === 'arcadia' ? 'function' : map.dept;
+    const L = PL.layout(st, groupCol ? (x) => st.rows[x][groupCol] : null);
+    Object.assign(S, { src, rows, map, org, st, L, fileName: fileName || '', active: null, leader: -1, geo: {}, totals: org.summary({ neutralLabels: true }).totals });
+    // children lists in layout order
+    const N = st.ids.length, off = new Int32Array(N + 1), kids = new Int32Array(st.placed);
+    for (const x of L.order) if (st.mgr[x] >= 0) off[st.mgr[x] + 1]++;
+    for (let i = 0; i < N; i++) off[i + 1] += off[i];
+    const fill = off.slice(0, N);
+    for (const x of L.order) if (st.mgr[x] >= 0) kids[fill[st.mgr[x]]++] = x;
+    S.kidsOff = off; S.kids = kids;
+    // the deepest level and the widest span, for the words on the page
+    let deep = 0, deepN = 0, wide = -1;
+    for (const x of L.order) {
+      if (st.isOfficer[x]) continue;
+      const d = L.depth[x] - L.base;
+      if (d > deep) { deep = d; deepN = 1; } else if (d === deep) deepN++;
+    }
+    for (const x of L.order) {
+      if (st.span[x] > 0 && (wide < 0 || st.span[x] > st.span[wide] || (st.span[x] === st.span[wide] && st.ids[x] < st.ids[wide]))) wide = x;
+    }
+    S.deepest = { depth: deep, count: deepN };
+    S.widest = wide >= 0 ? { x: wide, leader: label(wide), span: st.span[wide] } : null;
+    buildRings();
+    fillPage();
+    return true;
+  }
+
+  function ctx() { return { source: S.src, deepestDepth: S.deepest.depth, deepestCount: S.deepest.count, widest: S.widest }; }
+
+  // ------------------------------------------------------------ drawing
+
+  const DOT = [4.5, 3.2, 2.6, 2, 1.5, 1.15, 1, 0.95, 0.95];
+
+  function buildRings() { // people grouped by ring, so a paint walks each person once however deep the file is
+    const L = S.L, start = new Int32Array(L.maxDepth + 2), byRing = new Int32Array(L.order.length);
+    for (const x of L.order) start[L.depth[x] + 1]++;
+    for (let d = 0; d <= L.maxDepth; d++) start[d + 1] += start[d];
+    const fill = start.slice(0, L.maxDepth + 1);
+    for (const x of L.order) byRing[fill[L.depth[x]]++] = x;
+    S.ringStart = start; S.byRing = byRing;
+  }
+
+  function geometry(w, h) {
+    const key = w + 'x' + h;
+    if (S.geo[key]) return S.geo[key];
+    const L = S.L, D = Math.max(1, L.maxDepth), cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 6;
+    const rad = (d) => d === 0 ? 0 : R * (0.09 + 0.91 * Math.pow(d / D, 0.9));
+    const N = S.st.ids.length, X = new Float32Array(N), Y = new Float32Array(N);
+    for (const i of L.order) {
+      const d = L.depth[i], a = L.center[i] * Math.PI * 2 - Math.PI / 2;
+      let r = rad(d);
+      if (d > 0 && (d >= 4 || L.perDepth[d] > 400) && L.perDepth[d] > 60) {
+        const inner = rad(d - 1) + (rad(d) - rad(d - 1)) * 0.22;
+        r = inner + (r - inner) * Math.sqrt(hash(i, 3));
+      }
+      X[i] = cx + Math.cos(a) * r; Y[i] = cy + Math.sin(a) * r;
+    }
+    if (Object.keys(S.geo).length > 3) S.geo = {};
+    S.geo[key] = { X, Y, rad, R, cx, cy, D };
+    return S.geo[key];
+  }
+
+  function draw(canvas, mask) {
+    const box = canvas.getBoundingClientRect();
+    if (!box.width || !S.L) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(box.width * dpr); canvas.height = Math.round(box.height * dpr);
+    const c = canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const T = theme(canvas), L = S.L, st = S.st, G = geometry(box.width, box.height), { X, Y, rad, R, cx, cy, D } = G;
+    const N = L.order.length, dim = mask ? 0.16 : 1;
+    const k = Math.min(2.4, Math.max(1, Math.pow(42000 / Math.max(N, 1), 0.25))) * (R < 170 ? 0.8 : 1);
+    const narrow = window.innerWidth < 600 && N > 3000;
+    c.clearRect(0, 0, box.width, box.height);
+    // stems from manager to report for the upper rings
+    c.lineWidth = 0.6; c.strokeStyle = T.d1; c.globalAlpha = 0.35 * dim; c.beginPath();
+    for (const i of L.order) {
+      const d = L.depth[i], p = st.mgr[i];
+      if (p < 0 || d > 4) continue;
+      const mr = (rad(d) + rad(d - 1)) / 2, a = L.center[i] * Math.PI * 2 - Math.PI / 2;
+      c.moveTo(X[p], Y[p]); c.quadraticCurveTo(cx + Math.cos(a) * mr, cy + Math.sin(a) * mr, X[i], Y[i]);
+    }
+    c.stroke();
+    // dots, one colour per ring; deep rings on a phone become density bands
+    for (let d = 0; d <= L.maxDepth; d++) {
+      if (!L.perDepth[d]) continue;
+      const col = mix(T.d0, T.d1, d / D), a0 = S.ringStart[d], a1 = S.ringStart[d + 1];
+      if (narrow && d >= 5 && a1 - a0 > 200) {
+        const cnt = new Float32Array(180); let peak = 0;
+        for (let k = a0; k < a1; k++) cnt[Math.floor(L.center[S.byRing[k]] * 180) % 180]++;
+        for (let b = 0; b < cnt.length; b++) if (cnt[b] > peak) peak = cnt[b];
+        c.lineWidth = Math.max(1, (rad(d) - rad(d - 1)) * 0.72); c.strokeStyle = col;
+        const rm = rad(d) - c.lineWidth / 2;
+        for (let b = 0; b < cnt.length; b++) {
+          if (!cnt[b]) continue;
+          c.globalAlpha = (0.15 + 0.85 * cnt[b] / peak) * dim;
+          c.beginPath(); c.arc(cx, cy, rm, b / cnt.length * Math.PI * 2 - Math.PI / 2, (b + 1.05) / cnt.length * Math.PI * 2 - Math.PI / 2); c.stroke();
+        }
+        continue;
+      }
+      c.fillStyle = col; c.globalAlpha = (d >= 5 ? 0.8 : 1) * dim;
+      const s = DOT[Math.min(d, DOT.length - 1)] * k;
+      c.beginPath();
+      for (let k = a0; k < a1; k++) {
+        const i = S.byRing[k];
+        if (s >= 1.5) { c.moveTo(X[i] + s, Y[i]); c.arc(X[i], Y[i], s, 0, 6.2832); }
+        else c.rect(X[i] - s / 2 - 0.2, Y[i] - s / 2 - 0.2, s + 0.4, s + 0.4);
+      }
+      c.fill();
+    }
+    if (mask) { // the lit part of the picture in pollen
+      c.globalAlpha = 1; c.fillStyle = T.accent; c.beginPath();
+      for (const i of L.order) {
+        if (!mask[i]) continue;
+        const s = Math.max(1.6, DOT[Math.min(L.depth[i], DOT.length - 1)] * k * 0.9);
+        c.moveTo(X[i] + s, Y[i]); c.arc(X[i], Y[i], s, 0, 6.2832);
+      }
+      c.fill();
+      if (S.active && S.active.kind === 'leader') {
+        const x = S.leader;
+        c.strokeStyle = T.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(X[x], Y[x], 7, 0, 6.2832); c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  function paint() {
+    draw($('hero-canvas'), null);
+    draw($('mini-canvas'), S.active ? S.active.mask : null);
+  }
+
+  // nearest dot to a tap; a person without reports stands for their manager's team
+  function pick(canvas, ev) {
+    if (!S.L) return -1;
+    const box = canvas.getBoundingClientRect(), G = geometry(box.width, box.height);
+    const px = ev.clientX - box.left, py = ev.clientY - box.top;
+    let best = -1, bd = 18 * 18;
+    for (const i of S.L.order) { const dx = G.X[i] - px, dy = G.Y[i] - py, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = i; } }
+    if (best < 0) return -1;
+    if (S.L.size[best] === 1 && S.st.mgr[best] >= 0) best = S.st.mgr[best];
+    return best;
+  }
+
+  // ------------------------------------------------------------ highlights
+
+  function maskOf(test, withReports) {
+    const st = S.st, m = new Uint8Array(st.ids.length);
+    for (const x of S.L.order) if (test(x)) m[x] = 1;
+    if (withReports) for (const x of S.L.order) { const p = st.mgr[x]; if (p >= 0 && m[p] === 1 && !m[x]) m[x] = 2; }
+    return m;
+  }
+  function standoutMask(kind) {
+    const st = S.st, L = S.L;
+    if (kind === 'widest') return maskOf((x) => x === S.widest.x, true);
+    if (kind === 'wide') return maskOf((x) => st.span[x] >= 15, true);
+    if (kind === 'narrow') return maskOf((x) => st.span[x] === 1, true);
+    if (kind === 'deepest') return maskOf((x) => !st.isOfficer[x] && L.depth[x] - L.base === S.deepest.depth);
+    const col = S.map.dept;
+    return maskOf((x) => {
+      const p = st.mgr[x];
+      if (p < 0 || st.isOfficer[x]) return false;
+      const a = String(st.rows[x][col] || ''), b = String(st.rows[p][col] || '');
+      return a !== '' && b !== '' && a !== b;
+    });
+  }
+  function setActive(a) {
+    S.active = a;
+    for (const b of $('standouts').querySelectorAll('button')) b.classList.toggle('on', !!(a && a.kind === 'standout' && a.which === b.dataset.kind));
+    paint();
+  }
+
+  // ------------------------------------------------------------ sections
+
+  function fillPage() {
+    const s = S.org.summary({ neutralLabels: false }), t = s.totals, arc = S.src === 'arcadia';
+    document.querySelector('[data-n="people"]').textContent = num(t.people);
+    document.querySelector('[data-n="leaders"]').textContent = num(t.leaders);
+    document.querySelector('[data-n="layers"]').textContent = num(t.layers);
+    document.querySelector('[data-n="median"]').textContent = dec(t.medianSpan);
+    document.querySelector('[data-n="wide"]').textContent = num(t.managers15Plus);
+    document.querySelector('[data-n="one"]').textContent = num(t.managersOneDirect);
+    document.querySelector('[data-c="people"]').textContent = arc ? 'Everyone below the CEO on Jun 30, 2026, officers aside.' : 'Everyone in your file, the top person included.';
+    document.querySelector('[data-c="layers"]').textContent = arc ? 'The longest chain of managers from the CEO down.' : 'The longest chain of managers from the top down.';
+    // worker type split, only when the column is there
+    const split = $('split');
+    if (S.map.type) {
+      const by = new Map();
+      for (const x of S.L.order) {
+        if (S.st.isOfficer[x] || (arc && S.st.mgr[x] < 0)) continue;
+        const v = String(S.st.rows[x][S.map.type] || '') || 'No type';
+        by.set(v, (by.get(v) || 0) + 1);
+      }
+      const parts = [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([v, n]) => v + ' ' + num(n));
+      split.textContent = 'By worker type: ' + parts.join(', ') + '.';
+      split.hidden = false;
+    } else split.hidden = true;
+    // hero words
+    setText('mark', arc ? 'Arcadia Systems (a fictional company)' : 'Your file: ' + S.fileName);
+    const many = S.L.tops.length > 1;
+    setText('caption', arc
+      ? "Each dot is one of Arcadia's " + num(t.people) + ' people on Jun 30, 2026. The CEO sits at the center, and each ring is one layer further down.'
+      : 'Each dot is one of the ' + num(t.people) + ' people in your file. ' + (many ? 'The ' + num(S.L.tops.length) + ' top people sit on the first ring' : 'The top person sits at the center') + ', and each ring is one layer further down.');
+    $('hero-canvas').setAttribute('aria-label', (arc ? "Arcadia's org" : 'Your org') + ' as a bloom of dots, one ring per layer, ' + num(t.layers) + ' layers deep.');
+    fillStandouts(s);
+    defaultLeader();
+    resetFlatten();
+    resetAsk();
+  }
+
+  function fillStandouts(s) {
+    const list = $('standouts');
+    list.replaceChildren();
+    for (const item of PL.standoutItems(s, ctx())) {
+      const li = el('li'), b = el('button', '', item.text);
+      b.type = 'button'; b.dataset.kind = item.kind;
+      const on = () => setActive({ kind: 'standout', which: item.kind, mask: standoutMask(item.kind) });
+      b.addEventListener('mouseenter', on); b.addEventListener('focus', on); b.addEventListener('click', on);
+      li.appendChild(b); list.appendChild(li);
+    }
+  }
+
+  // ---- explore a leader
+  function defaultLeader() {
+    const top = S.L.tops[0];
+    let best = -1;
+    for (let k = S.kidsOff[top]; k < S.kidsOff[top + 1]; k++) { const x = S.kids[k]; if (S.L.size[x] > 1 && (best < 0 || S.L.size[x] > S.L.size[best])) best = x; }
+    showLeader(best >= 0 ? best : top, false);
+    $('q').value = ''; $('hits').replaceChildren();
+  }
+
+  function showLeader(x, scroll) {
+    const m = S.org.metrics(S.st.ids[x]), arc = S.src === 'arcadia';
+    S.leader = x;
+    setText('l-name', label(x));
+    setText('l-title', titleOf(x));
+    setText('l-people', num(m.people)); setText('l-directs', num(m.directs));
+    setText('l-layers', num(m.layersBelow)); setText('l-median', dec(m.medianSpan));
+    const d = S.L.depth[x] - S.L.base, p = S.st.mgr[x];
+    setText('l-where', d === 0 ? (arc ? 'The CEO, at the center of the picture.' : 'A top person, with nobody above.') : (d === 1 ? 'One layer below ' : num(d) + ' layers below ') + (arc ? 'the CEO.' : 'the top.'));
+    $('l-up').hidden = p < 0;
+    if (p >= 0) $('l-up').textContent = 'Go up to ' + label(p);
+    const big = [];
+    for (let k = S.kidsOff[x]; k < S.kidsOff[x + 1]; k++) { const y = S.kids[k]; if (S.L.size[y] > 1) big.push(y); }
+    big.sort((a, b) => S.L.size[b] - S.L.size[a]);
+    const chips = $('l-kids'); chips.replaceChildren();
+    for (const y of big.slice(0, 4)) {
+      const li = el('li'), b = el('button', '', label(y) + ', ' + num(S.L.size[y] - 1) + ' below');
+      b.type = 'button'; b.addEventListener('click', () => showLeader(y, false));
+      li.appendChild(b); chips.appendChild(li);
+    }
+    $('l-kids-h').hidden = big.length === 0;
+    const mask = new Uint8Array(S.st.ids.length), a = S.L.pos[x];
+    for (let k = a; k < a + S.L.size[x]; k++) mask[S.L.order[k]] = 1;
+    setActive({ kind: 'leader', mask });
+    if (scroll) $('explore-h').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  let leaderIndex = null;
+  function search(q) {
+    const hits = $('hits'); hits.replaceChildren();
+    q = q.trim().toLowerCase();
+    if (!q) return;
+    if (!leaderIndex) {
+      leaderIndex = [];
+      for (const x of S.L.order) if (S.L.size[x] > 1) leaderIndex.push({ x, text: (label(x) + ' ' + S.st.ids[x] + ' ' + titleOf(x)).toLowerCase() });
+    }
+    const found = [];
+    for (const e of leaderIndex) { if (e.text.indexOf(q) >= 0) { found.push(e.x); if (found.length === 8) break; } }
+    if (!found.length) { hits.appendChild(el('li', 'hint', 'No leader matches that. Only people with direct reports are listed.')); return; }
+    for (const x of found) {
+      const li = el('li'), b = el('button'), t = titleOf(x);
+      b.type = 'button'; b.appendChild(document.createTextNode(label(x) + ' '));
+      b.appendChild(el('small', '', (t ? t + ', ' : '') + num(S.st.span[x]) + ' direct reports'));
+      b.addEventListener('click', () => { hits.replaceChildren(); $('q').value = label(x); showLeader(x, false); });
+      li.appendChild(b); hits.appendChild(li);
+    }
+  }
+
+  // ---- flatten it
+  let flatTimer = 0;
+  function resetFlatten() { $('minspan').value = 1; updateFlatten(false); }
+  function updateFlatten(show) {
+    const v = +$('minspan').value, r = PL.flatten(S.st, v), mean = (n) => n.toFixed(2);
+    setText('minspan-v', String(v));
+    setText('f-removed', num(r.removedCount));
+    setText('f-closer', num(r.closer));
+    setText('f-mean', mean(r.meanAfter));
+    setText('f-mean-from', mean(r.meanAfter) === mean(r.meanBefore) ? '' : 'from ' + mean(r.meanBefore));
+    const lose = num(r.removedCount) + (r.removedCount === 1 ? ' manager loses the role' : ' managers lose the role');
+    const median = r.medianAfter === S.totals.medianSpan ? '' : ' The median span goes from ' + dec(S.totals.medianSpan) + ' to ' + dec(r.medianAfter) + '.';
+    let line;
+    if (v === 1) line = 'This is the org as it is.';
+    else if (r.removedCount === 0) line = 'Every manager already has at least ' + num(v) + ' direct reports.';
+    else if (r.layersAfter < r.layersBefore) line = lose + ', and the longest chain has ' + num(r.layersAfter) + (r.layersAfter === 1 ? ' layer' : ' layers') + ' in place of ' + num(r.layersBefore) + '.' + median;
+    else line = lose + '. The longest chain keeps its ' + num(r.layersBefore) + ' layers, because at least one of the longest chains runs through managers with ' + num(v) + ' or more direct reports.' + median;
+    setText('flat-out', line);
+    if (show) setActive({ kind: 'flatten', mask: v > 1 ? r.removed : null });
+  }
+
+  // ---- ask Claude
+  // States and what each shows come from PL.askView; a refusal that will not change sends the section to
+  // "unavailable", where every file gets the rule-written read and there is no button.
+  let samplePromise = null;
+  const A = { mode: 'ready', busyUntil: 0, why: '', token: 0, timedOut: false, ctrl: null };
+  const WHY_NONE = 'Claude is not available in this view, so the page wrote this read from its own rules.';
+  const WHY_SLOW = 'Claude did not answer in time, so the page wrote this read from its own rules. You can ask again.';
+  const TIMEOUT = {};
+  function getSample() {
+    if (!samplePromise) {
+      samplePromise = typeof window.claude?.use === "function"
+        ? Promise.resolve(window.claude.use("sample")).catch(() => null)
+        : Promise.resolve(null);
+    }
+    return samplePromise;
+  }
+  function neutral() { return S.src === 'file' && !$('names').checked; }
+  function payload() { return PL.claudePayload(S.org.summary({ neutralLabels: neutral() }), ctx()); }
+  function prompt() { return PL.claudePrompt(payload(), { neutral: neutral() }); }
+  function ruleText() { return PL.ruleRead(S.org.summary({ neutralLabels: false }), ctx()).join(' '); }
+
+  function showAsk(mode, opts) {
+    opts = opts || {};
+    A.mode = mode;
+    if (mode !== 'failed') A.timedOut = false;
+    $('names-wrap').hidden = S.src !== 'file' || mode === 'unavailable';
+    const v = PL.askView(mode), btn = $('ask');
+    btn.hidden = v.button === 'hidden';
+    btn.disabled = v.button === 'disabled';
+    btn.textContent = mode === 'failed' ? 'Ask again' : 'Ask Claude to read it';
+    $('read').hidden = mode === 'ready';
+    $('rules').hidden = true;
+    $('read-why').hidden = !opts.why; setText('read-why', opts.why || '');
+    if (mode === 'ready') return;
+    if (v.rules && opts.partial) { // Claude's partial answer, then the rule-written read under it
+      setText('read-label', 'Read by Claude');
+      setText('read-text', opts.partial + ' (cut short)');
+      setText('rules-text', ruleText()); $('rules').hidden = false;
+    } else if (v.rules) {
+      setText('read-label', 'Written by rules on this page');
+      setText('read-text', ruleText());
+    } else if (mode === 'asking') {
+      setText('read-label', 'Asking Claude');
+      setText('read-text', '');
+    } else {
+      setText('read-label', 'Read by Claude');
+      setText('read-text', opts.text || '');
+    }
+  }
+
+  function resetAsk() {
+    $('names').checked = false;
+    A.token++;
+    if (A.ctrl) { A.ctrl.abort(); A.ctrl = null; } // a new file was drawn: stop the read of the old one
+    A.timedOut = false;
+    const mode = PL.askModeAfterLoad(A.mode, A.busyUntil, Date.now());
+    showAsk(mode, { why: mode === 'ready' ? '' : A.why });
+    setText('payload', prompt());
+  }
+
+  async function ask() {
+    if (A.mode !== 'ready' && A.mode !== 'failed') return;
+    const token = ++A.token;
+    showAsk('asking');
+    const got = await Promise.race([getSample(), new Promise((res) => setTimeout(() => res(TIMEOUT), PL.SAMPLE_WAIT_MS))]);
+    if (token !== A.token) return;
+    const next = PL.askModeAfterWait(got === TIMEOUT ? 'timeout' : got);
+    if (next === 'failed') {
+      A.why = WHY_SLOW; showAsk('failed', { why: A.why }); A.timedOut = true;
+      getSample().then(lateSample);
+      return;
+    }
+    if (next === 'unavailable') { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); return; }
+    const sample = got, ctrl = new AbortController();
+    A.ctrl = ctrl;
+    try {
+      const res = await sample(prompt(), {
+        onText: ({ text }) => { if (token === A.token) { setText('read-label', 'Read by Claude'); setText('read-text', text); } },
+        cache: true, modelTier: 'quick', signal: ctrl.signal
+      });
+      if (A.ctrl === ctrl) A.ctrl = null;
+      if (token !== A.token) return;
+      showAsk('done', { text: res.text + (res.truncated ? ' (cut short)' : '') });
+    } catch (e) {
+      if (A.ctrl === ctrl) A.ctrl = null;
+      if (token !== A.token) return;
+      const mode = PL.askErrorMode(e && e.code), partial = e && typeof e.text === 'string' ? e.text.trim() : '';
+      if (mode === 'unavailable') A.why = 'Claude is not allowed to answer in this view, so the page wrote this read from its own rules.';
+      else if (mode === 'busy') {
+        A.why = 'Claude is busy right now. The button comes back in a minute.';
+        A.busyUntil = Date.now() + 60000;
+        setTimeout(() => { if (A.mode === 'busy') { A.why = 'Claude was busy a minute ago. You can ask again now.'; showAsk('failed', { why: A.why }); } }, 60000);
+      } else A.why = 'Claude could not answer this time, so the page wrote this read from its own rules.';
+      showAsk(mode, { why: A.why, partial });
+    }
+  }
+
+  // The sample function arrived after the page stopped waiting for it.
+  function lateSample(sm) {
+    const next = PL.askModeOnLateSample(A.mode, A.timedOut, sm);
+    if (next === A.mode) return;
+    if (next === 'unavailable') { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); } else showAsk(next);
+  }
+
+  // ------------------------------------------------------------ visitor files
+
+  function fileError(msg) {
+    $('file').hidden = false; $('map-step').hidden = true; $('draw').hidden = true; $('notes').hidden = true;
+    setText('map-msg', msg);
+    $('file').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  async function handleFile(f) {
+    if (!f) return;
+    setText('file-name', f.name);
+    const xl = PL.spreadsheetMessage(f.name);
+    if (xl) return fileError(xl);
+    if (f.size > 64 * 1024 * 1024) return fileError('This file is larger than 64 MB. The page reads up to ' + num(PL.MAX_ROWS) + ' rows.');
+    let text;
+    try { text = await f.text(); } catch (e) { return fileError('The browser could not read this file.'); }
+    const size = PL.checkSize(text);
+    if (!size.ok) return fileError(size.message);
+    const parsed = OS.parseCsv(text);
+    if (!parsed.rows.length) return fileError('This file has a header and no rows under it.');
+    S.pending = { name: f.name, parsed };
+    showMapping(parsed);
+  }
+
+  function showMapping(parsed) {
+    const guess = PL.guessColumns(parsed.header), box = $('map');
+    box.replaceChildren();
+    for (const r of ROLES) {
+      const lab = el('label'), sel = el('select');
+      lab.appendChild(document.createTextNode(r.label + (r.need ? '' : ' (optional)')));
+      sel.id = 'map-' + r.key;
+      sel.appendChild(new Option(r.need ? 'Pick a column' : 'None', ''));
+      for (const h of parsed.header) sel.appendChild(new Option(h, h));
+      sel.value = guess[r.key] || '';
+      sel.addEventListener('change', checkMapping);
+      lab.appendChild(sel); box.appendChild(lab);
+    }
+    $('file').hidden = false; $('map-step').hidden = false; $('draw').hidden = false; $('notes').hidden = true;
+    checkMapping();
+    $('file').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function chosen() { const m = {}; for (const r of ROLES) m[r.key] = $('map-' + r.key).value; return m; }
+  function checkMapping() {
+    const m = chosen();
+    let msg = '';
+    if (!m.id || !m.manager) msg = 'Pick the person id and manager id columns to draw the file.';
+    else if (m.id === m.manager) msg = 'Person id and manager id need two different columns.';
+    $('draw').disabled = !!msg;
+    setText('map-msg', msg || 'Ready. ' + num(S.pending.parsed.rows.length) + ' rows.');
+  }
+
+  function drawFile() {
+    const parsed = S.pending.parsed, rows = OS.toObjects(parsed), map = PL.fileMap(chosen(), rows);
+    leaderIndex = null;
+    if (!load('file', rows, map, S.pending.name)) {
+      setText('map-msg', 'Every person in this file sits in a reporting loop, so there is no top person to draw from. Check the manager ids and try again.');
+      return;
+    }
+    setText('map-msg', 'Drawn. Change a column above and draw again, or go back to Arcadia.');
+    fileNotes(parsed);
+    paint();
+    $('hero').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function fileNotes(parsed) {
+    const is = S.org.issues, list = $('notes-list'), out = [];
+    const few = (ids) => ids.slice(0, 8).join(', ') + (ids.length > 8 ? ' and ' + num(ids.length - 8) + ' more' : '');
+    const n = (k, one, many) => num(k) + ' ' + (k === 1 ? one : many);
+    if (is.selfManaged.length) out.push(n(is.selfManaged.length, 'person lists themselves as their own manager and is treated as a top', 'people list themselves as their own manager and are treated as a top') + ': ' + few(is.selfManaged) + '.');
+    if (S.map.excludeType) {
+      let k = 0;
+      for (let i = 0; i < S.st.ids.length; i++) if (S.st.isOfficer[i]) k++;
+      if (k) out.push(n(k, 'person has', 'people have') + ' the worker type ' + S.map.excludeType + ' and ' + (k === 1 ? 'stays' : 'stay') + ' out of the counts, as in the Arcadia view.');
+    }
+    if (S.L.tops.length > 1) out.push('The file has ' + num(S.L.tops.length) + ' top people with nobody above them. Each one starts a tree of its own on the first ring.');
+    if (is.missingManager.length) out.push(n(is.missingManager.length, 'person has a manager id that matches nobody in the file and starts a tree of their own', 'people have a manager id that matches nobody in the file, and each starts a tree of their own') + ': ' + few(is.missingManager) + '.');
+    if (is.loops.length) out.push(n(is.loops.length, 'person sits in a reporting loop and stays', 'people sit in a reporting loop and stay') + ' out of the picture: ' + few(is.loops) + '.');
+    if (is.unplaced.length) out.push(n(is.unplaced.length, 'person reports up into a loop and stays', 'people report up into a loop and stay') + ' out of the picture: ' + few(is.unplaced) + '.');
+    const dup = [...new Set(is.duplicateIds)];
+    if (dup.length) out.push(n(dup.length, 'id appears', 'ids appear') + ' more than once. The page keeps the first row for each: ' + few(dup) + '.');
+    if (is.blankIds.length) out.push(n(is.blankIds.length, 'row has no person id and stays', 'rows have no person id and stay') + ' out of the counts (data ' + (is.blankIds.length === 1 ? 'row ' : 'rows ') + few(is.blankIds.map(String)) + ').');
+    for (const h of parsed.duplicateHeaders) out.push('Two columns share the name ' + h + '. The second one shows as ' + h + ' (2).');
+    if (!S.map.dept) out.push('No department column is mapped, so the department signal is off. Everything else on the page works without it.');
+    if (!out.length) out.push('Every row has an id, every manager id matches a person, and there are no loops.');
+    list.replaceChildren(...out.map((t) => el('li', '', t)));
+    $('notes').hidden = false;
+  }
+
+  function backToArcadia() {
+    $('file').hidden = true; S.pending = null; leaderIndex = null; $('file-input').value = '';
+    load('arcadia', S.arcadiaRows, ARCADIA_MAP);
+    paint();
+    $('hero').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  // ------------------------------------------------------------ start
+
+  async function start() {
+    const t0 = performance.now(), status = $('status');
+    try {
+      const res = await fetch('./org_roster.csv');
+      if (!res.ok) throw new Error('status ' + res.status);
+      let text;
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader(), dec8 = new TextDecoder(), parts = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          got += value.length; parts.push(dec8.decode(value, { stream: true }));
+          status.textContent = 'The roster is on its way: ' + (got / 1048576).toFixed(1) + ' MB';
+        }
+        parts.push(dec8.decode());
+        text = parts.join('');
+      } else text = await res.text();
+      S.arcadiaRows = OS.toObjects(OS.parseCsv(text));
+      load('arcadia', S.arcadiaRows, ARCADIA_MAP);
+      paint();
+      status.textContent = '';
+      document.documentElement.dataset.ready = String(Math.round(performance.now() - t0));
+      getSample().then((sm) => { if (!sm && A.mode === 'ready') { A.why = WHY_NONE; showAsk('unavailable', { why: A.why }); } });
+    } catch (e) {
+      status.textContent = 'The roster did not load. You can still drop in your own file.';
+    }
+  }
+
+  $('pick').addEventListener('click', () => $('file-input').click());
+  $('file-input').addEventListener('change', (e) => handleFile(e.target.files[0]));
+  const hero = $('hero');
+  let dragDepth = 0;
+  document.addEventListener('dragenter', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; hero.classList.add('dragging'); } });
+  document.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) hero.classList.remove('dragging'); });
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault(); dragDepth = 0; hero.classList.remove('dragging');
+    const f = e.dataTransfer && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  $('draw').addEventListener('click', drawFile);
+  $('reset').addEventListener('click', backToArcadia);
+  $('q').addEventListener('input', (e) => search(e.target.value));
+  $('l-up').addEventListener('click', () => { const p = S.st.mgr[S.leader]; if (p >= 0) showLeader(p, false); });
+  $('minspan').addEventListener('input', () => {
+    setText('minspan-v', $('minspan').value);
+    clearTimeout(flatTimer); flatTimer = setTimeout(() => updateFlatten(true), 40);
+  });
+  $('names').addEventListener('change', () => setText('payload', prompt()));
+  $('ask').addEventListener('click', ask);
+  $('hero-canvas').addEventListener('click', (e) => { const x = pick(e.currentTarget, e); if (x >= 0) showLeader(x, true); });
+  $('mini-canvas').addEventListener('click', (e) => { const x = pick(e.currentTarget, e); if (x >= 0) showLeader(x, false); });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(paint, 120); });
+  const themeWatch = new MutationObserver(paint);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+  if (document.fonts) document.fonts.ready.then(paint);
+  start();
+}
+</script>
+</body>
+</html>

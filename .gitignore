@@ -19,3 +19,6 @@ Thumbs.db
 
 # Local secrets (copy .env.example to .env)
 .env
+
+# Org shape page: the build copies the roster beside index.html
+org_shape/artifact/org_roster.csv
