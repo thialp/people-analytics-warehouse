@@ -275,7 +275,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
       <details class="method">
         <summary>How the numbers are counted</summary>
         <ul>
-          <li>For Arcadia, People counts everyone below the CEO, with the 9 executive officers, the CEO among them, left out. For your file it counts everyone in the drawn tree, the top person included; if the worker type column holds Executive officer, those rows stay out, as in the Arcadia view.</li>
+          <li>For Arcadia, People counts everyone below the CEO, with the 9 executive officers, the CEO among them, left out. For your file it counts everyone in the drawn tree, the top person included. When the worker type column holds Executive officer, those rows stay out, a top person too, as in the Arcadia view.</li>
           <li>A leader is anyone with at least one direct report. Span is a manager's number of direct reports, and the median span is taken over every manager in the org, the top person included.</li>
           <li>Layers count the longest chain of managers from the top down.</li>
           <li>People in a reporting loop, and anyone below them, stay out of the picture and the counts. The notes on your file list them.</li>
@@ -863,7 +863,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
       out.managerInAnotherDepartment = { people: s.flagCounts.otherDept, leadersWithMost: (s.otherDeptLeaders || []).slice(0, 5) };
     }
     out.definitions = {
-      people: arcadia ? 'everyone below the CEO, executive officers aside' : ('everyone in the file, the top person included' + (ctx && ctx.excludeType ? ', except rows with the worker type ' + ctx.excludeType : '')),
+      people: arcadia ? 'everyone below the CEO, executive officers aside' : (ctx && ctx.excludeType ? 'everyone in the file except rows with the worker type ' + ctx.excludeType : 'everyone in the file, the top person included'),
       leaders: 'people with at least one direct report',
       span: 'the number of direct reports a manager has',
       managerInAnotherDepartment: 'a simplified signal: the person and their manager have different department values'
@@ -1169,7 +1169,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
     document.querySelector('[data-n="median"]').textContent = dec(t.medianSpan);
     document.querySelector('[data-n="wide"]').textContent = num(t.managers15Plus);
     document.querySelector('[data-n="one"]').textContent = num(t.managersOneDirect);
-    document.querySelector('[data-c="people"]').textContent = arc ? 'Everyone below the CEO on Jun 30, 2026, officers aside.' : (S.map.excludeType ? 'Everyone in your file, the top person included, except rows with the worker type ' + S.map.excludeType + '.' : 'Everyone in your file, the top person included.');
+    document.querySelector('[data-c="people"]').textContent = arc ? 'Everyone below the CEO on Jun 30, 2026, officers aside.' : (S.map.excludeType ? 'Everyone in your file except rows with the worker type ' + S.map.excludeType + '.' : 'Everyone in your file, the top person included.');
     document.querySelector('[data-c="layers"]').textContent = arc ? 'The longest chain of managers from the CEO down.' : 'The longest chain of managers from the top down.';
     // worker type split, only when the column is there
     const split = $('split');

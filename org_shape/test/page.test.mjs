@@ -243,7 +243,7 @@ test('what is sent to Claude', () => {
   assert.ok(P.claudePrompt(payload, { neutral: true }).includes('"Leader A" stands for a real leader'));
   assert.equal(payload.definitions.people, 'everyone in the file, the top person included', 'plain file: no exclusion named');
   const ex = P.claudePayload(org.summary({ neutralLabels: true }), { source: 'file', deepestDepth: 2, deepestCount: 17, excludeType: 'Executive officer' });
-  assert.equal(ex.definitions.people, 'everyone in the file, the top person included, except rows with the worker type Executive officer');
+  assert.equal(ex.definitions.people, 'everyone in the file except rows with the worker type Executive officer');
 });
 
 test('ask button states', () => {
