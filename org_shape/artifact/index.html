@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What shape is your org?</title>
-<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot, and each ring is one layer of management. A visitor can drop in a list of people and their managers and see how deep and wide the org runs. A slider removes managers with small teams as a what-if and shows who moves closer to the top. Claude can write a short plain-language read. It opens on a fictional company of about 42,000 people.">
+<meta name="claude:search" content="An org chart drawn as a radial bloom of dots: each person is a dot, and each ring is one layer of management. A visitor can drop in a list of people and their managers and see how deep and wide the org runs. A slider removes managers with small teams as a what-if and shows who moves closer to the top. Claude can write a short plain-language read. It opens on a fictional company of about 42,000 people. It links a Tableau dashboard on the same roster and a step-by-step Tableau lesson that rebuilds the bloom.">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,35 +255,64 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;b
 </section>
 
 <style>
-.tools{display:grid;gap:24px}
+.tools{display:grid;gap:40px;margin-top:20px}
+.tool{display:grid;gap:12px;align-content:start}
 .shot{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.shot img{display:block;width:100%;height:auto}
-.tools p,.method li{max-width:60ch}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:1183/722;object-fit:cover;object-position:top}
+.tool h3{margin:4px 0 0}
+.tool .sub{font-size:14px;color:var(--muted);margin:-6px 0 0}
+.tool p{margin:0;max-width:60ch}
+.tool .acts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:4px}
+.ghlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none}
+.ghlink .gh{flex:none}
+.ghlink span{display:grid}
+.ghlink u{text-underline-offset:3px}
+.ghlink code{font:13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-decoration:none;display:block}
+.method{margin-top:32px}
+.tools-lead,.method li{max-width:60ch}
 .method ul{padding-left:18px;margin:8px 0 0;font-size:15px;color:var(--muted)}
 .method li+li{margin-top:8px}
-@media (min-width:900px){.tools{grid-template-columns:7fr 5fr;align-items:start}}
+@media (min-width:900px){.tools{grid-template-columns:1fr 1fr;gap:32px}}
 </style>
 <section aria-labelledby="t-h">
   <h2 id="t-h">Same data, two tools</h2>
+  <p class="tools-lead">This page covers the solid line, from nothing more than a list of people and their managers. On Tableau Public the same roster goes two ways.</p>
   <div class="tools">
-    <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/WhoLeadsWhereArcadiaSystems/WhoLeadsWhere" target="_blank" rel="noopener">
-      <img src="img/who_leads_where.webp" width="1183" height="722" loading="lazy" alt="Who Leads Where, the Tableau dashboard built on the same Arcadia roster.">
-    </a>
-    <div>
-      <p>This page covers the solid line, from nothing more than a list of people and their managers. The Tableau dashboard on the same roster adds the matrix line, role assignments, the Team pulse of who is at work and the animated tree.</p>
-      <a class="btn" href="https://public.tableau.com/app/profile/thialp/viz/WhoLeadsWhereArcadiaSystems/WhoLeadsWhere" target="_blank" rel="noopener">Open Who Leads Where on Tableau Public</a>
-      <details class="method">
-        <summary>How the numbers are counted</summary>
-        <ul>
-          <li>For Arcadia, People counts everyone below the CEO, with the 9 executive officers, the CEO among them, left out. For your file it counts everyone in the drawn tree, the top person included. When the worker type column holds Executive officer, those rows stay out, a top person too, as in the Arcadia view.</li>
-          <li>A leader is anyone with at least one direct report. Span is a manager's number of direct reports, and the median span is taken over every manager in the org, the top person included.</li>
-          <li>Layers count the longest chain of managers from the top down.</li>
-          <li>People in a reporting loop, and anyone below them, stay out of the picture and the counts. The notes on your file list them.</li>
-          <li>The department signal here is simplified: it compares each person's department with their manager's. The dashboard checks seven signals on three lines and finds 2,057 people with a gap.</li>
-        </ul>
-      </details>
+    <div class="tool">
+      <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/FromaCSVManagerListtoanOrgBloomSpansandLayersinTableauArcadiaHow-To/Level2Drawtheorgbloom" target="_blank" rel="noopener">
+        <img src="img/howto4_org_bloom.webp" width="1183" height="716" loading="lazy" alt="How-To 4 on Tableau Public: the org bloom drawn in Tableau from the sample CSV.">
+      </a>
+      <h3>Build the bloom yourself</h3>
+      <p class="sub">The same look as this page, built from the sample CSV.</p>
+      <p>How-To #4 starts from the same org_roster.csv. Level 1 turns the person and manager list into a hierarchy with team size, span and layers. Level 2 draws this bloom, and a click puts any leader at the center. The workbook downloads.</p>
+      <div class="acts">
+        <a class="btn" href="https://public.tableau.com/app/profile/thialp/viz/FromaCSVManagerListtoanOrgBloomSpansandLayersinTableauArcadiaHow-To/Level2Drawtheorgbloom" target="_blank" rel="noopener">Open the How-To</a>
+        <a class="ghlink" href="https://github.com/thialp/tableau-how-to/tree/main/04-org-bloom" target="_blank" rel="noopener" aria-label="Lesson guide and files on GitHub, repository tableau-how-to"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span><u>Guide and files</u><code>tableau-how-to</code></span></a>
+      </div>
+    </div>
+    <div class="tool">
+      <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/WhoLeadsWhereArcadiaSystems/WhoLeadsWhere" target="_blank" rel="noopener">
+        <img src="img/who_leads_where.webp" width="1183" height="722" loading="lazy" alt="Who Leads Where, the Tableau dashboard built on the same Arcadia roster.">
+      </a>
+      <h3>The finished dashboard</h3>
+      <p class="sub">A different style, on the same Arcadia data.</p>
+      <p>Who Leads Where adds the matrix line, role assignments, the Team pulse of who is at work and the animated tree.</p>
+      <div class="acts">
+        <a class="btn" href="https://public.tableau.com/app/profile/thialp/viz/WhoLeadsWhereArcadiaSystems/WhoLeadsWhere" target="_blank" rel="noopener">Open Who Leads Where</a>
+        <a class="ghlink" href="https://github.com/thialp/people-analytics-warehouse#case-study-7-who-leads-where" target="_blank" rel="noopener" aria-label="Dashboard SQL and notes on GitHub, repository people-analytics-warehouse"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span><u>SQL and notes</u><code>people-analytics-warehouse</code></span></a>
+      </div>
     </div>
   </div>
+  <details class="method">
+    <summary>How the numbers are counted</summary>
+    <ul>
+      <li>For Arcadia, People counts everyone below the CEO, with the 9 executive officers, the CEO among them, left out. For your file it counts everyone in the drawn tree, the top person included. When the worker type column holds Executive officer, those rows stay out, a top person too, as in the Arcadia view.</li>
+      <li>A leader is anyone with at least one direct report. Span is a manager's number of direct reports, and the median span is taken over every manager in the org, the top person included.</li>
+      <li>Layers count the longest chain of managers from the top down.</li>
+      <li>People in a reporting loop, and anyone below them, stay out of the picture and the counts. The notes on your file list them.</li>
+      <li>The department signal here is simplified: it compares each person's department with their manager's. The dashboard checks seven signals on three lines and finds 2,057 people with a gap.</li>
+    </ul>
+  </details>
 </section>
 
 <style>
