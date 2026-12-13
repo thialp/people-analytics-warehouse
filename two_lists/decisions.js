@@ -113,7 +113,7 @@
       out.push('   - keep: true for every row, except the extra row of a repeated id whose "Same id twice" line is accepted, which gets false');
       out.push('   - duplicate_of: for that extra row, the match_key of the row it repeats');
       out.push('   The person filters on keep. No row is deleted.');
-      out.push('2. Write discrepancy_report.md: a count per case and decision, every flagged record with its key and the values on both sides, the not_sure records as questions for the data owner, and any difference that fits no case below.');
+      out.push('2. Write discrepancy_report.md: a count per case and decision, every flagged difference with its key and the values on both sides, the not_sure differences as questions for the data owner, and any difference that fits no case below.');
       out.push('3. Check that combined.csv has ' + (haveRows ? o.rowsA + ' rows from List A and ' + o.rowsB + ' rows from List B' : 'every row of List A and of List B') + ', then report the totals.');
       out.push('');
       out.push('## Files');

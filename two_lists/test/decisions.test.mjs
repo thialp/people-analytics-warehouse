@@ -151,11 +151,18 @@ test('empty key on one side and on both sides', () => {
   const p = pairColumns(A.header, B.header);
   const r = compare(A, B, { keyA: 'id', keyB: 'id', pairs: p, asOf: null });
   const md = createDecisions(r).markdown({ fileA: 'a.csv', fileB: 'b.csv', keyA: 'id', keyB: 'id', pairs: p, date: 'd', a: A, b: B });
-  assert.ok(md.includes('row 2 in List B (name "Cy Roe", start 2026-03-01, no key)'));
-  assert.ok(md.includes('row 2 in List A') === false || md.includes('X2'));
-  const none = md.split('\n').filter((l) => /no key\)/.test(l));
-  assert.ok(none.length >= 1);
+  assert.ok(md.includes('- row 2 in List B (name "Cy Roe", start 2026-03-01, no key)'));
+  assert.ok(md.split('\n').includes('- row 1 in List A (name "Ann Lee", start 2026-01-05, no key), row 1 in List B (name "Ann Lee", start 2026-01-05, no key): blank'));
+  assert.ok(md.split('\n').includes('- X2: blank'));
   // without the parsed files the line still names the row
   const md2 = createDecisions(r).markdown({ fileA: 'a.csv', fileB: 'b.csv', keyA: 'id', keyB: 'id', pairs: p, date: 'd' });
   assert.ok(md2.includes('row 2 in List B (no key)'));
+});
+
+test('unit is differences in the prompt and the Still blank note', () => {
+  const md = createDecisions(res).markdown(meta);
+  assert.ok(md.includes('every flagged difference'));
+  assert.ok(md.includes('292 differences have no decision') === false);
+  assert.ok(/\d+ differences have no decision/.test(md));
+  assert.equal(md.includes('flagged record'), false);
 });
