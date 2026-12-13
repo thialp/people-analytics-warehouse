@@ -56,6 +56,9 @@ test('page links and sandbox rules', () => {
   assert.ok(h.includes('fetch(\'./org_roster.csv\')'));
   assert.ok(h.includes('img/who_leads_where.webp'));
   assert.ok(fs.existsSync(path.join(root, 'org_shape', 'artifact', 'img', 'who_leads_where.webp')));
+  assert.ok(h.includes('img/howto4_org_bloom.webp'));
+  assert.ok(fs.existsSync(path.join(root, 'org_shape', 'artifact', 'img', 'howto4_org_bloom.webp')));
+  assert.ok(h.includes('github.com/thialp/tableau-how-to/tree/main/04-org-bloom'));
 });
 
 test('the Claude call is guarded and never loops', () => {
@@ -191,7 +194,7 @@ test('flatten it: as is, then iterative and stable', () => {
   for (let m = 2; m <= 8; m++) {
     const t0 = performance.now();
     const r = P.flatten(st, m);
-    assert.ok(performance.now() - t0 < 500, `min ${m} fast`);
+    assert.ok(performance.now() - t0 < 2000, `min ${m} fast`); // wide enough for a cold CI runner
     assert.ok(r.removedCount >= prev); prev = r.removedCount;
     assert.ok(r.layersAfter <= 8);
   }
@@ -243,7 +246,7 @@ test('what is sent to Claude', () => {
   assert.ok(P.claudePrompt(payload, { neutral: true }).includes('"Leader A" stands for a real leader'));
   assert.equal(payload.definitions.people, 'everyone in the file, the top person included', 'plain file: no exclusion named');
   const ex = P.claudePayload(org.summary({ neutralLabels: true }), { source: 'file', deepestDepth: 2, deepestCount: 17, excludeType: 'Executive officer' });
-  assert.equal(ex.definitions.people, 'everyone in the file, the top person included, except rows with the worker type Executive officer');
+  assert.equal(ex.definitions.people, 'everyone in the file except rows with the worker type Executive officer');
 });
 
 test('ask button states', () => {

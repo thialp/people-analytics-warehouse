@@ -84,10 +84,11 @@ Edit `artifact/template.html`, `engine.js` or `page_logic.js`, never `artifact/i
 
 ### Publishing files
 
-The page is published from files. These are the four it needs, beside each other:
+The page is published from files. These are the five it needs, beside each other:
 
 - `artifact/index.html`
 - `artifact/org_roster.csv` (copied from `org_roster.csv` by the build; it is not committed twice)
+- `artifact/img/howto4_org_bloom.webp` (How-To #4 on Tableau Public)
 - `artifact/img/who_leads_where.webp`
 - `artifact/thumb.png` (1200 x 630), the listing thumbnail linked from the page head
 
