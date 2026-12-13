@@ -164,6 +164,13 @@ class RepeatedKeyTests(unittest.TestCase):
         self.assertEqual(reference_match.parse_date("6/30/2026"), reference_match.parse_date("2026-06-30"))
         self.assertIsNone(reference_match.parse_date("30.06.2026"))
 
+    def test_padded_key_and_initial_names(self):
+        a = [{"id": "W1", "name": "Dara Quist", "cc": "x"}, {"id": "W2", "name": "Bo Kim", "cc": "x"}]
+        b = [{"id": " W1", "name": "D. Quist", "cc": "x"}, {"id": "W2", "name": "Kim, Bo", "cc": "x"}]
+        diffs = reference_match.compare(a, b, [("name", "name"), ("cc", "cc")], "id", "id")
+        self.assertEqual(sorted(d["case"] for d in diffs),
+                         ["id_written_differently", "name_written_differently", "name_written_differently"])
+
 
 if __name__ == "__main__":
     unittest.main()

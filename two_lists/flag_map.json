@@ -21,7 +21,7 @@
     "date_off_small": "A paired date column differs by 1 to 3 days",
     "date_off_large": "A paired date column differs by more than 3 days",
     "field_differs:<column>": "Any other paired column differs, or is blank on one side",
-    "name_written_differently": "A name column equal once case, dots and spaces are ignored",
+    "name_written_differently": "A name column that reads as the same name: equal once case, dots and spaces are ignored, Last, First turned round, or a letter for a word that starts with it",
     "same_person_two_ids": "One person under two keys: in a list with start and end dates, two rows with the same name and different keys, one ending the day before the other starts",
     "same_row:open_after_end": "A paired record whose row says active (Active, Working, Open, Current) with an end date before the as-of date; checked on paired records only"
   }

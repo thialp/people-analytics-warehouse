@@ -11,9 +11,9 @@ Each difference is a dict: case, record (the match key the record is known by), 
 in A), b (row indexes in B). A record can carry several differences.
 
 How rows are matched, in order:
-  1. Exact key. A pair whose names disagree (every paired column with "name" in it, compared
-     after case, dots and spaces) is not a match: the row goes on to step 3.
-  2. Key written differently: equal after trimming, removing spaces, upper-casing and dropping
+  1. Exact key. A pair whose names disagree (every paired column with "name" in it, read as the
+     same name as described under name_written_differently) is not a match: the row goes on to step 3.
+  2. Key written differently (also an exact match whose keys differ only by a space at either end): equal after trimming, removing spaces, upper-casing and dropping
      leading zeros in each run of digits ("0012" and "12", " w10158" and "W10158").
   3. Name and start date: rows still alone, or with a blank key, pair when their names and start
      date match exactly one row on the other side.
@@ -28,7 +28,10 @@ The cases (ids fixed by ruling R1):
   status_differs              the paired status column differs (case and spaces ignored)
   date_off_small              a paired date column differs by 1 to 3 days
   date_off_large              ... by more than 3 days
-  name_written_differently    a name column equal once case, dots and spaces are ignored
+  name_written_differently    a name column that reads as the same name: equal once case, dots and
+                              spaces are ignored, "Last, First" turned round, or a letter for a word
+                              that starts with it ("D. Quist", "Dara Quist"). The same test decides
+                              whether two rows with one key are one record.
   field_differs:<column>      any other paired column differs, or is blank on one side
   same_person_two_ids         one person under two keys: in a list with a start and an end date
                               column, two rows with the same name and different keys, one ending
@@ -82,6 +85,25 @@ def parse_date(v):
         return None
 
 
+def name_tokens(value: str):
+    """Words of a name: lower case, dots as spaces, "Last, First" turned round."""
+    s = str(value or "").strip().lower().replace(".", " ")
+    if "," in s:
+        parts = s.split(",")
+        s = " ".join(parts[1:]) + " " + parts[0]
+    return s.split()
+
+
+def name_compatible(a: str, b: str) -> bool:
+    """Same words once case, dots and spaces are ignored, "Last, First" is turned round and a
+    single letter stands for a word that starts with it ("D. Quist" and "Dara Quist")."""
+    x, y = name_tokens(a), name_tokens(b)
+    if len(x) != len(y):
+        return False
+    return all(p == q or (len(p) == 1 and q.startswith(p)) or (len(q) == 1 and p.startswith(q))
+               for p, q in zip(x, y))
+
+
 def _is_date(v: str) -> bool:
     return parse_date(v) is not None
 
@@ -133,6 +155,9 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
     def name_of(row, side):
         return tuple(norm_name(row[c[side]]) for c in names)
 
+    def same_name(ia, ib):
+        return all(name_compatible(a_rows[ia][ca], b_rows[ib][cb]) for ca, cb in names)
+
     def agree(ia, ib):
         return sum(loose(a_rows[ia][ca]) == loose(b_rows[ib][cb]) for ca, cb in pairs)
 
@@ -157,7 +182,7 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
                 if parse_date(va) == parse_date(vb):
                     continue
                 add("date_off_small" if _days(va, vb) <= 3 else "date_off_large", record, [ia], [ib])
-            elif (ca, cb) in names and va and vb and norm_name(va) == norm_name(vb):
+            elif (ca, cb) in names and va and vb and name_compatible(va, vb):
                 add("name_written_differently", record, [ia], [ib])
             elif loose(va) != loose(vb):
                 add(f"field_differs:{ca}", record, [ia], [ib])
@@ -175,6 +200,8 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
 
             ia, ib = max(((i, j) for i in a_idx for j in b_idx),
                          key=lambda p: (latest(a_rows, p[0], 0), latest(b_rows, p[1], 1), agree(*p), -p[0], -p[1]))
+            if not how and str(a_rows[ia][key_a]) != str(b_rows[ib][key_b]):
+                how = "id_written_differently"  # equal after trimming, written differently (a stray space)
             if how:
                 add(how, record, [ia], [ib])
             field_diffs(record, ia, ib)
@@ -201,15 +228,13 @@ def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
     for k in sorted(set(ga) | set(gb)):
         a_idx, b_idx = ga.get(k, []), gb.get(k, [])
         if a_idx and b_idx and names:
-            a_names = {name_of(a_rows[i], 0) for i in a_idx}
-            keep_b = [j for j in b_idx if name_of(b_rows[j], 1) in a_names]
+            keep_b = [j for j in b_idx if any(same_name(i, j) for i in a_idx)]
             pool_b += [j for j in b_idx if j not in keep_b]
             b_idx = keep_b
             if not b_idx:
                 left_a[k] = a_idx
                 continue
-            b_names = {name_of(b_rows[j], 1) for j in b_idx}
-            keep_a = [i for i in a_idx if name_of(a_rows[i], 0) in b_names]
+            keep_a = [i for i in a_idx if any(same_name(i, j) for j in b_idx)]
             pool_a += [i for i in a_idx if i not in keep_a]
             a_idx = keep_a
         if a_idx and b_idx:

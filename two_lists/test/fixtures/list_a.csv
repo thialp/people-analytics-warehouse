@@ -1,0 +1,625 @@
+id,name,team,location,start_date,end_date,status
+W10001,Mara Ueda,Platform,Austin,2024-11-27,,Active
+W10002,Ben Quist,Support,Austin,2025-07-02,2026-06-25,Ended
+W10003,Chen Hale,Data,Dublin,2024-03-29,,Active
+W10004,Dara Hale,Platform,Dublin,2025-03-10,2026-02-22,Ended
+W10005,Hana Bauer,Finance Ops,Lisbon,2025-08-22,,Active
+W10006,Sami Jensen,Finance Ops,Austin,2025-03-05,2025-07-03,Ended
+W10007,Gus Lund,Data,Dublin,2025-08-18,,Active
+W10384,Tara Evans,Design,Lisbon,2026-02-24,,Active
+W10008,Tara Garcia,Security,Manila,2025-12-30,2026-03-30,Ended
+W10009,Kai Okafor,Security,Lisbon,2025-06-28,,Active
+W10010,Wren Zeller,Support,Austin,2024-11-02,2025-04-03,Ended
+W10011,Pia Kowalski,Security,Lisbon,2025-08-11,,Active
+W10012,Dara Quist,Sales East,Toronto,2025-09-15,,Active
+W10013,Noemi Pereira,Sales East,Austin,2026-02-14,,Active
+W10014,Sami Muller,Sales West,Lisbon,2025-11-15,,Active
+W10015,Pia Silva,Security,Austin,2025-12-12,,Active
+W10016,Pia Weber,Data,Austin,2024-04-05,,Active
+W10017,Uma Silva,Security,Lisbon,2026-01-18,,Active
+W10018,Vic Lund,Platform,Pune,2026-01-03,,Active
+W10019,Pia Bauer,Support,Lisbon,2024-12-29,2025-04-27,Ended
+W10020,Mara Moreau,Security,Austin,2024-05-12,,Active
+W10021,Rosa Ito,Finance Ops,Pune,2024-06-19,,Active
+W10022,Lena Vargas,Sales East,Toronto,2025-07-17,2026-04-15,Ended
+W10023,Hana Vargas,Support,Austin,2024-06-03,2024-10-18,Ended
+W10024,Farah Ito,Design,Austin,2025-05-11,,Active
+W10025,Lena Tanaka,Sales West,Toronto,2024-05-29,,Active
+W10026,Tara Ueda,Platform,Pune,2025-12-08,,Active
+W10027,Vic Muller,Sales East,Pune,2026-03-09,,Active
+W10028,Pia Ueda,Sales East,Austin,2025-02-12,,Active
+W10029,Omar Fischer,Data,Lisbon,2024-07-14,2024-12-27,Ended
+W10030,Sami Evans,Data,Lisbon,2025-09-07,2025-11-06,Ended
+W10031,Tara Moreau,Finance Ops,Manila,2025-09-20,2026-03-05,Ended
+W10032,Tara Lund,Security,Austin,2024-09-15,,Active
+W10033,Omar Pereira,Security,Lisbon,2024-04-28,,Active
+W10034,Kai Young,Design,Pune,2024-03-28,2025-06-14,Ended
+W10035,Gus Quist,Sales West,Toronto,2025-12-09,2026-02-18,Ended
+W10036,Ana Zeller,Design,Manila,2025-12-07,,Active
+W10037,Ivo Quist,Sales West,Toronto,2024-04-03,,Active
+W10038,Rosa Rossi,Sales West,Manila,2024-12-30,,Active
+W10039,Joao Zeller,Support,Toronto,2024-08-16,,Active
+W10040,Hana Garcia,Security,Lisbon,2025-02-14,,Active
+W10041,Joao Ito,Security,Lisbon,2026-01-18,2026-04-02,Ended
+W10042,Lena Okafor,Sales West,Lisbon,2024-07-17,,Active
+W10043,Pia Garcia,Sales West,Toronto,2024-03-23,2024-09-15,Ended
+W10044,Andre Tanaka,Platform,Pune,2025-05-09,,Active
+W10045,Uma Costa,Data,Pune,2025-10-30,,Active
+W10046,Pia Fischer,Sales East,Manila,2025-12-29,,Active
+W10047,Mara Okafor,Sales East,Manila,2024-12-06,2026-02-08,Ended
+W10048,Farah Evans,Platform,Toronto,2024-03-27,,Active
+W10049,Joao Ueda,Finance Ops,Dublin,2025-08-27,,Active
+W10050,Vic Lund,Finance Ops,Dublin,2025-09-02,,Active
+W10051,Joao Young,Data,Dublin,2025-07-15,2025-09-20,Ended
+W10052,Nils Lopez,Support,Toronto,2026-02-06,,Active
+W10053,Quinn Hale,Sales West,Lisbon,2024-01-29,2024-08-25,Ended
+W10054,Eli Bauer,Sales West,Pune,2025-07-11,,Active
+W10055,Andre Quist,Sales East,Dublin,2025-11-09,,Active
+W10056,Quinn Quist,Platform,Pune,2024-05-13,,Active
+W10057,Zoe Muller,Finance Ops,Toronto,2026-03-06,2026-05-07,Ended
+W10058,Yara Diaz,Platform,Lisbon,2024-05-24,,Active
+W10059,Rosa Pereira,Data,Dublin,2025-11-29,,Active
+W10060,Ben Zeller,Data,Dublin,2024-02-28,2024-09-16,Ended
+W10061,Zoe Costa,Security,Lisbon,2025-04-08,,Active
+W10062,Tara Quist,Support,Manila,2025-09-19,,Active
+W10063,Rosa Muller,Security,Dublin,2024-10-10,,Active
+W10064,Andre Ito,Support,Pune,2024-09-10,,Active
+W10065,Mara Okafor,Sales West,Austin,2024-05-20,,Active
+W10066,Gus Vargas,Design,Austin,2025-11-18,2026-02-23,Ended
+W10067,Uma Vargas,Sales West,Toronto,2026-03-06,,Active
+W10068,Omar Hale,Data,Pune,2024-09-16,,Active
+W10069,Lucia Hale,Finance Ops,Manila,2025-05-13,2026-06-18,Ended
+W10070,Mara Kowalski,Sales East,Toronto,2025-03-17,,Active
+W10071,Yara Lund,Platform,Lisbon,2024-12-31,,Active
+W10072,Wren Abbott,Sales East,Lisbon,2025-07-21,,Active
+W10073,Quinn Costa,Data,Toronto,2025-06-13,,Active
+W10074,Ben Zeller,Finance Ops,Lisbon,2024-04-17,2024-11-02,Ended
+W10075,Renee Vargas,Design,Pune,2026-02-12,,Active
+W10076,Quinn Silva,Security,Manila,2024-06-01,,Active
+W10077,Joao Weber,Finance Ops,Pune,2024-11-30,2025-02-27,Ended
+W10078,Uma Costa,Design,Austin,2024-03-15,2024-05-22,Ended
+W10079,Chen Ito,Data,Pune,2025-09-14,,Active
+W10080,Rosa Nakamura,Design,Dublin,2024-01-12,,Active
+W10081,Hana Diaz,Finance Ops,Lisbon,2024-05-12,2025-07-09,Ended
+W10082,Uma Jensen,Support,Lisbon,2024-02-21,2024-09-27,Ended
+W10083,Farah Ito,Sales West,Austin,2025-04-01,,Active
+W10084,Yara Quist,Support,Dublin,2024-09-13,2024-11-21,Ended
+W10085,Dara Vargas,Sales East,Manila,2025-05-01,2026-02-13,Ended
+W10086,Andre Moreau,Design,Manila,2025-05-21,,Active
+W10087,Kai Garcia,Finance Ops,Pune,2024-08-08,,Active
+W10088,Lucia Evans,Platform,Austin,2024-12-21,,Active
+W10089,Ivo Nakamura,Finance Ops,Austin,2025-10-02,,Active
+W10090,Mara Lopez,Design,Dublin,2024-03-27,,Active
+W10091,Ben Okafor,Finance Ops,Toronto,2024-09-05,,Active
+W10092,Ivo Lund,Sales West,Dublin,2024-10-02,,Active
+W10093,Gus Lund,Finance Ops,Austin,2024-11-27,2025-07-03,Ended
+W10094,Pia Ito,Support,Toronto,2024-12-09,,Active
+W10095,Chen Ito,Data,Toronto,2025-05-31,,Active
+W10096,Mara Abbott,Design,Lisbon,2025-02-13,,Active
+W10097,Quinn Lopez,Finance Ops,Manila,2025-10-06,,Active
+W10098,Tara Moreau,Sales West,Manila,2026-01-03,,Active
+W10099,Tara Ueda,Finance Ops,Austin,2025-05-21,,Active
+W10100,Uma Nakamura,Finance Ops,Dublin,2026-01-02,,Active
+W10101,Lucia Nunez,Platform,Manila,2026-02-09,,Active
+W10102,Wren Vargas,Support,Austin,2025-08-21,,Active
+W10103,Lena Diaz,Sales East,Pune,2024-02-01,2025-02-21,Ended
+W10104,Uma Rossi,Support,Pune,2025-07-25,2025-10-02,Ended
+W10105,Chen Young,Data,Manila,2024-09-27,2026-01-08,Ended
+W10106,Pia Ito,Data,Lisbon,2025-06-22,,Active
+W10107,Gus Hale,Security,Pune,2024-08-28,,Active
+W10108,Jun Zeller,Platform,Dublin,2025-01-26,2026-03-12,Ended
+W10109,Chen Tanaka,Finance Ops,Lisbon,2025-10-09,,Active
+W10110,Wren Jensen,Finance Ops,Austin,2024-09-17,,Active
+W10111,Vic Diaz,Support,Manila,2025-05-08,2025-11-21,Ended
+W10112,Quinn Jensen,Security,Pune,2025-05-16,,Active
+W10113,Andre Rossi,Support,Lisbon,2025-04-22,,Active
+W10114,Ana Jensen,Security,Austin,2024-03-28,,Active
+W10115,Omar Ito,Sales East,Toronto,2025-06-02,,Active
+W10116,Eli Young,Design,Lisbon,2024-08-03,2024-11-17,Ended
+W10117,Uma Quist,Design,Austin,2024-05-15,,Active
+W10118,Pia Pereira,Sales East,Austin,2025-12-21,,Active
+W10119,Vic Okafor,Sales East,Lisbon,2024-06-11,2025-04-18,Ended
+W10120,Mara Kowalski,Data,Lisbon,2026-01-14,,Active
+W10121,Kai Nunez,Sales East,Austin,2024-01-02,,Active
+W10122,Andre Young,Design,Lisbon,2024-07-19,,Active
+W10123,Renee Silva,Data,Lisbon,2025-01-16,2025-10-02,Ended
+W10124,Renee Bauer,Design,Austin,2025-03-14,,Active
+W10125,Jun Ueda,Finance Ops,Toronto,2024-02-22,,Active
+W10126,Kai Garcia,Sales West,Pune,2024-09-29,,Active
+W10127,Uma Moreau,Support,Manila,2024-01-30,,Active
+W10128,Nils Okafor,Finance Ops,Manila,2024-03-23,2025-05-31,Ended
+W10129,Noemi Rossi,Finance Ops,Toronto,2024-10-20,,Active
+W10130,Jun Jensen,Design,Manila,2025-04-28,,Active
+W10131,Ivo Moreau,Support,Lisbon,2026-01-26,,Active
+W10132,Mara Diaz,Finance Ops,Manila,2025-05-09,,Active
+W10133,Andre Muller,Security,Dublin,2024-06-14,2025-04-26,Ended
+W10134,Kai Zeller,Security,Pune,2024-08-13,,Active
+W10135,Hana Costa,Finance Ops,Lisbon,2024-05-22,,Active
+W10136,Lena Ito,Support,Austin,2025-07-23,2026-01-21,Ended
+W10137,Mara Nakamura,Support,Pune,2026-02-06,,Active
+W10138,Ben Pereira,Design,Dublin,2024-10-03,,Active
+W10139,Quinn Ueda,Support,Austin,2025-01-03,2025-11-16,Ended
+W10140,Mara Moreau,Security,Pune,2024-10-04,,Active
+W10141,Renee Abbott,Finance Ops,Austin,2024-11-15,,Active
+W10142,Andre Muller,Security,Dublin,2025-03-11,,Active
+W10143,Noemi Nunez,Security,Pune,2025-05-16,2026-01-31,Ended
+W10144,Hana Evans,Finance Ops,Dublin,2024-09-11,,Active
+W10145,Yara Weber,Security,Austin,2025-11-29,,Active
+W10146,Ana Muller,Finance Ops,Toronto,2025-07-18,,Active
+W10147,Uma Weber,Design,Toronto,2025-08-06,,Active
+W10148,Nils Weber,Data,Austin,2025-10-03,,Active
+W10149,Sami Garcia,Sales East,Lisbon,2024-03-13,,Active
+W10150,Ana Abbott,Design,Pune,2024-08-16,,Active
+W10151,Uma Nunez,Support,Pune,2024-10-12,,Active
+W10152,Ana Nakamura,Design,Austin,2025-06-22,2025-12-25,Ended
+W10153,Uma Nakamura,Data,Lisbon,2024-01-23,2025-03-03,Ended
+W10154,Noemi Lund,Support,Pune,2024-08-21,,Active
+W10155,Wren Nakamura,Sales West,Manila,2024-02-04,,Active
+W10156,Jun Young,Data,Toronto,2025-02-09,2026-05-23,Ended
+W10157,Jun Zeller,Support,Toronto,2025-05-22,,Active
+W10158,Andre Jensen,Data,Dublin,2025-04-21,,Active
+W10159,Andre Hale,Security,Pune,2025-05-22,,Active
+W10160,Eli Moreau,Platform,Toronto,2025-11-12,,Active
+W10161,Eli Nakamura,Platform,Manila,2024-01-25,,Active
+W10162,Andre Weber,Sales West,Manila,2024-03-02,2024-12-17,Ended
+W10163,Noemi Fischer,Sales West,Toronto,2024-04-25,,Active
+W10164,Quinn Young,Security,Austin,2024-07-08,,Active
+W10165,Mara Nunez,Sales West,Lisbon,2024-11-15,,Active
+W10166,Chen Ito,Data,Lisbon,2025-03-29,2025-05-29,Ended
+W10167,Dara Rossi,Support,Pune,2025-03-06,,Active
+W10168,Jun Nunez,Sales East,Austin,2024-12-31,,Active
+W10169,Gus Lund,Security,Toronto,2024-02-20,,Active
+W10170,Andre Pereira,Platform,Manila,2024-11-27,,Active
+W10171,Zoe Moreau,Platform,Pune,2025-02-24,2026-03-11,Ended
+W10172,Joao Bauer,Design,Toronto,2024-02-05,,Active
+W10173,Kai Lund,Design,Lisbon,2026-02-04,,Active
+W10174,Wren Weber,Sales West,Lisbon,2025-09-23,,Active
+W10175,Tara Muller,Data,Austin,2024-10-31,2026-01-20,Ended
+W10176,Omar Zeller,Sales East,Lisbon,2024-08-27,2025-10-27,Ended
+W10177,Eli Pereira,Finance Ops,Austin,2025-03-16,,Active
+W10178,Wren Zeller,Finance Ops,Dublin,2026-01-26,,Active
+W10179,Kai Okafor,Sales West,Dublin,2024-08-29,,Active
+W10180,Mara Zeller,Finance Ops,Toronto,2024-03-21,,Active
+W10181,Pia Rossi,Sales West,Toronto,2025-02-21,2025-05-09,Ended
+W10182,Chen Ito,Data,Toronto,2025-03-12,,Active
+W10183,Wren Okafor,Finance Ops,Toronto,2024-04-08,,Active
+W10184,Tara Vargas,Support,Manila,2024-05-16,,Active
+W10185,Vic Zeller,Data,Lisbon,2025-07-05,,Active
+W10186,Lena Ito,Design,Toronto,2024-10-27,2025-05-12,Ended
+W10187,Hana Evans,Design,Dublin,2025-03-25,2025-09-26,Ended
+W10188,Mara Ito,Support,Dublin,2024-07-11,,Active
+W10189,Dara Ueda,Security,Austin,2025-06-22,,Active
+W10190,Hana Nunez,Security,Lisbon,2024-04-14,2025-08-06,Ended
+W10191,Hana Diaz,Platform,Toronto,2024-02-11,,Active
+W10192,Sami Garcia,Data,Lisbon,2025-09-06,,Active
+W10193,Omar Tanaka,Design,Manila,2025-06-08,,Active
+W10194,Wren Tanaka,Sales West,Toronto,2024-01-07,2025-01-06,Ended
+W10195,Eli Bauer,Support,Lisbon,2024-02-08,,Active
+W10196,Uma Garcia,Platform,Lisbon,2024-02-09,,Active
+W10197,Farah Tanaka,Design,Austin,2025-02-22,,Active
+W10198,Rosa Pereira,Data,Pune,2024-07-27,2025-06-05,Ended
+W10199,Vic Rossi,Finance Ops,Manila,2024-04-13,,Active
+W10200,Mara Weber,Design,Pune,2025-06-30,2025-11-20,Ended
+W10201,Nils Bauer,Design,Manila,2024-10-17,,Active
+W10202,Nils Nakamura,Platform,Lisbon,2025-08-03,,Active
+W10203,Mara Garcia,Platform,Pune,2025-10-21,,Active
+W10204,Lucia Costa,Sales East,Dublin,2024-06-09,,Active
+W10205,Farah Evans,Platform,Austin,2025-01-08,,Active
+W10206,Noemi Moreau,Data,Dublin,2025-07-18,,Active
+W10207,Yara Quist,Finance Ops,Toronto,2025-09-29,,Active
+W10208,Quinn Fischer,Data,Austin,2024-12-22,,Active
+W10110,Wren Jensen,Finance Ops,Lisbon,2024-09-17,,Active
+W10209,Joao Muller,Support,Lisbon,2025-01-27,,Active
+W10210,Ben Pereira,Sales West,Austin,2024-05-09,,Active
+W10211,Mara Costa,Finance Ops,Manila,2025-09-14,,Active
+W10212,Tara Lopez,Support,Pune,2024-08-15,,Active
+W10213,Ben Moreau,Finance Ops,Pune,2024-07-06,,Active
+W10214,Yara Nunez,Support,Austin,2025-01-02,2025-07-07,Ended
+W10215,Vic Bauer,Sales West,Austin,2025-07-29,,Active
+W10216,Rosa Lopez,Design,Manila,2025-02-03,,Active
+W10217,Hana Nakamura,Sales East,Manila,2025-03-06,,Active
+W10218,Omar Fischer,Platform,Austin,2025-01-11,,Active
+W10219,Omar Hale,Security,Dublin,2025-09-25,,Active
+W10220,Lucia Fischer,Security,Pune,2026-03-09,,Active
+W10221,Nils Lund,Data,Pune,2024-04-19,2024-12-18,Ended
+W10222,Ben Bauer,Finance Ops,Austin,2025-05-31,,Active
+W10223,Yara Quist,Data,Austin,2026-01-21,,Active
+W10224,Mara Ueda,Finance Ops,Austin,2026-02-09,,Active
+W10225,Yara Weber,Data,Toronto,2024-03-08,,Active
+W10226,Pia Jensen,Finance Ops,Manila,2024-05-14,,Active
+W10227,Chen Nunez,Sales West,Dublin,2026-01-08,,Active
+W10228,Andre Tanaka,Design,Pune,2026-02-13,,Active
+W10229,Gus Silva,Design,Dublin,2024-05-27,2025-03-28,Ended
+W10230,Ben Garcia,Finance Ops,Pune,2025-06-02,2026-02-07,Ended
+W10231,Ivo Vargas,Sales West,Pune,2024-06-14,,Active
+W10232,Ivo Diaz,Platform,Manila,2024-06-21,,Active
+W10233,Omar Rossi,Data,Lisbon,2025-01-03,,Active
+W10234,Mara Young,Sales West,Lisbon,2025-07-02,,Active
+W10235,Sami Evans,Sales West,Lisbon,2025-01-19,,Active
+W10236,Farah Tanaka,Platform,Lisbon,2026-02-21,,Active
+W10237,Renee Silva,Sales West,Manila,2025-06-12,,Active
+W10238,Hana Evans,Design,Dublin,2024-01-02,,Active
+W10239,Quinn Lund,Platform,Toronto,2025-10-02,,Active
+W10240,Ben Abbott,Platform,Austin,2025-05-15,2026-06-13,Ended
+W10241,Dara Quist,Sales West,Dublin,2025-08-03,,Active
+W10242,Jun Silva,Finance Ops,Toronto,2024-08-17,,Active
+W10243,Pia Fischer,Finance Ops,Austin,2025-01-10,,Active
+W10244,Omar Diaz,Data,Manila,2024-09-06,,Active
+W10245,Joao Ito,Sales East,Lisbon,2024-05-28,,Active
+W10246,Rosa Lund,Security,Dublin,2024-01-12,2025-05-06,Ended
+W10247,Hana Fischer,Platform,Austin,2025-06-14,,Active
+W10248,Mara Fischer,Support,Toronto,2024-03-04,,Active
+W10249,Dara Abbott,Support,Toronto,2024-02-29,,Active
+W10250,Uma Quist,Sales East,Dublin,2025-02-27,2026-03-05,Ended
+W10251,Chen Jensen,Platform,Manila,2024-06-27,,Active
+W10252,Ana Moreau,Sales East,Manila,2025-05-04,,Active
+W10253,Omar Fischer,Support,Austin,2025-04-21,2026-05-21,Ended
+W10254,Dara Kowalski,Design,Manila,2024-09-24,2024-12-12,Ended
+W10255,Vic Nakamura,Design,Lisbon,2024-02-23,2025-01-31,Ended
+W10256,Andre Garcia,Data,Dublin,2025-10-19,,Active
+W10257,Lucia Young,Support,Toronto,2024-01-16,2024-07-14,Ended
+W10258,Gus Moreau,Sales West,Dublin,2026-02-03,,Active
+W10259,Renee Ueda,Security,Pune,2024-09-01,,Active
+W10260,Renee Abbott,Sales East,Manila,2025-06-27,,Active
+W10261,Jun Muller,Support,Pune,2024-08-27,,Active
+W10262,Sami Fischer,Finance Ops,Austin,2025-09-29,,Active
+W10263,Noemi Fischer,Sales West,Toronto,2024-01-28,2025-02-09,Ended
+W10264,Eli Weber,Platform,Manila,2025-12-18,2026-03-09,Ended
+W10265,Chen Lopez,Sales West,Toronto,2024-03-10,,Active
+W10266,Chen Lopez,Sales East,Austin,2025-06-30,,Active
+W10267,Ben Bauer,Data,Manila,2024-09-09,2025-01-04,Ended
+W10268,Dara Evans,Data,Manila,2025-10-09,,Active
+W10269,Kai Nakamura,Design,Austin,2024-07-28,,Active
+W10270,Ben Weber,Sales West,Lisbon,2024-12-25,2025-07-17,Ended
+W10271,Quinn Pereira,Design,Dublin,2026-02-26,,Active
+W10272,Ana Nakamura,Data,Lisbon,2026-02-02,,Active
+W10273,Rosa Silva,Support,Manila,2025-04-25,,Active
+W10274,Jun Fischer,Sales East,Austin,2024-04-03,,Active
+W10275,Zoe Bauer,Platform,Lisbon,2025-06-20,,Active
+W10276,Joao Nunez,Finance Ops,Pune,2025-05-17,,Active
+W10277,Lucia Quist,Design,Dublin,2025-08-29,,Active
+W10278,Gus Weber,Support,Pune,2024-06-11,,Active
+W10279,Zoe Costa,Security,Manila,2024-06-18,2025-07-08,Ended
+W10280,Uma Kowalski,Sales West,Austin,2025-07-28,,Active
+W10281,Andre Young,Data,Pune,2025-02-14,,Active
+W10282,Jun Ito,Sales East,Dublin,2025-10-23,2026-04-06,Ended
+W10283,Hana Okafor,Finance Ops,Dublin,2025-05-28,2026-06-14,Ended
+W10284,Zoe Tanaka,Platform,Lisbon,2025-08-31,,Active
+W10285,Eli Lopez,Security,Manila,2025-08-18,,Active
+W10286,Farah Okafor,Security,Manila,2025-07-21,,Active
+W10287,Eli Kowalski,Security,Manila,2026-03-02,,Active
+W10288,Ivo Jensen,Finance Ops,Manila,2025-12-14,2026-05-21,Ended
+W10289,Yara Kowalski,Sales West,Toronto,2024-06-08,,Active
+W10290,Gus Ito,Data,Toronto,2024-08-29,,Active
+W10291,Eli Evans,Design,Manila,2025-11-04,,Active
+W10292,Gus Diaz,Data,Lisbon,2024-10-31,,Active
+W10293,Omar Bauer,Platform,Pune,2024-07-30,,Active
+W10294,Quinn Ueda,Design,Pune,2025-03-23,,Active
+W10295,Yara Moreau,Platform,Manila,2024-01-23,2025-01-26,Ended
+W10296,Nils Weber,Sales East,Toronto,2024-09-05,,Active
+W10297,Andre Zeller,Support,Manila,2025-11-14,,Active
+W10298,Omar Nakamura,Sales West,Lisbon,2024-07-04,,Active
+W10299,Andre Nakamura,Support,Pune,2025-10-05,,Active
+W10300,Farah Ito,Sales East,Pune,2025-12-31,,Active
+W10301,Nils Quist,Finance Ops,Manila,2025-04-11,,Active
+W10302,Mara Nunez,Security,Austin,2024-12-01,,Active
+W10303,Farah Weber,Support,Dublin,2024-02-09,2024-07-29,Ended
+W10304,Omar Rossi,Support,Manila,2024-12-22,2025-12-11,Ended
+W10305,Uma Muller,Sales West,Dublin,2025-05-02,,Active
+W10306,Omar Garcia,Finance Ops,Pune,2024-12-17,,Active
+W10307,Dara Young,Sales West,Manila,2025-06-10,,Active
+W10308,Mara Bauer,Platform,Austin,2024-02-27,2024-11-08,Ended
+W10309,Uma Weber,Sales West,Dublin,2025-03-04,,Active
+W10310,Yara Moreau,Support,Pune,2024-09-28,2025-05-01,Ended
+W10311,Noemi Zeller,Data,Manila,2025-04-18,2025-08-22,Ended
+W10312,Rosa Young,Support,Toronto,2024-07-16,,Active
+W10313,Lucia Nunez,Sales East,Pune,2024-12-27,,Active
+W10314,Uma Evans,Security,Lisbon,2024-10-28,,Active
+W10315,Vic Ito,Sales East,Manila,2024-08-23,2025-05-02,Ended
+W10316,Joao Young,Design,Lisbon,2024-07-09,,Active
+W10317,Kai Pereira,Security,Pune,2024-09-07,,Active
+W10318,Vic Lund,Finance Ops,Lisbon,2025-09-30,,Active
+W10319,Sami Kowalski,Finance Ops,Dublin,2025-01-29,2026-05-27,Ended
+W10320,Ana Vargas,Platform,Toronto,2024-12-19,,Active
+W10321,Ivo Tanaka,Data,Dublin,2024-03-14,,Active
+W10322,Farah Zeller,Security,Lisbon,2024-05-26,,Active
+W10323,Joao Rossi,Finance Ops,Dublin,2024-06-05,2025-02-26,Ended
+W10324,Joao Costa,Design,Toronto,2025-12-05,,Active
+W10325,Quinn Costa,Security,Manila,2025-05-21,,Active
+W10326,Ivo Nakamura,Support,Toronto,2024-04-29,,Active
+W10327,Ben Pereira,Security,Toronto,2025-04-29,,Active
+W10328,Pia Fischer,Platform,Toronto,2025-12-18,,Active
+W10329,Sami Pereira,Design,Pune,2024-11-24,,Active
+W10330,Vic Costa,Finance Ops,Manila,2025-01-18,,Active
+W10331,Ana Abbott,Platform,Manila,2025-01-04,,Active
+W10332,Kai Muller,Data,Dublin,2026-01-24,,Active
+W10333,Andre Evans,Platform,Toronto,2025-05-10,,Active
+W10334,Eli Kowalski,Data,Manila,2026-01-05,,Active
+W10335,Zoe Quist,Support,Lisbon,2025-01-09,,Active
+W10336,Ivo Rossi,Platform,Lisbon,2025-03-21,,Active
+W10337,Pia Moreau,Sales West,Dublin,2024-10-26,,Active
+W10338,Lena Garcia,Security,Austin,2024-10-05,,Active
+W10339,Jun Evans,Data,Austin,2024-12-04,2026-02-02,Ended
+W10340,Andre Moreau,Platform,Pune,2025-02-12,,Active
+W10341,Gus Nunez,Security,Dublin,2024-11-03,2025-01-25,Ended
+W10342,Joao Quist,Sales East,Dublin,2026-02-23,,Active
+W10343,Wren Weber,Data,Toronto,2024-05-30,,Active
+W10344,Omar Ueda,Finance Ops,Austin,2024-02-10,,Active
+W10345,Nils Zeller,Data,Manila,2025-11-10,2026-01-27,Ended
+W10346,Lucia Evans,Design,Dublin,2024-01-14,,Active
+W10347,Farah Nakamura,Platform,Lisbon,2025-12-28,,Active
+W10348,Uma Silva,Platform,Pune,2024-01-21,,Active
+W10349,Lucia Diaz,Sales East,Dublin,2025-08-04,,Active
+W10350,Omar Costa,Platform,Manila,2025-12-13,,Active
+W10351,Vic Evans,Security,Pune,2025-01-31,,Active
+W10352,Pia Garcia,Finance Ops,Manila,2025-07-15,,Active
+W10353,Ana Vargas,Data,Austin,2024-01-16,,Active
+W10354,Eli Pereira,Platform,Lisbon,2024-08-11,,Active
+W10355,Omar Young,Finance Ops,Austin,2026-01-06,,Active
+W10356,Wren Weber,Finance Ops,Manila,2025-01-09,,Active
+W10357,Rosa Weber,Security,Pune,2026-02-16,,Active
+W10358,Ivo Bauer,Platform,Austin,2025-11-16,,Active
+W10359,Vic Nunez,Data,Pune,2024-03-03,2025-03-31,Ended
+W10360,Tara Fischer,Security,Dublin,2024-11-14,,Active
+W10361,Sami Young,Security,Pune,2024-03-02,,Active
+W10362,Dara Lund,Finance Ops,Manila,2025-11-24,,Active
+W10363,Zoe Muller,Security,Lisbon,2025-03-03,,Active
+W10364,Jun Ito,Platform,Dublin,2026-02-11,,Active
+W10365,Lucia Tanaka,Sales West,Dublin,2025-10-28,,Active
+W10366,Lucia Evans,Design,Dublin,2026-01-13,,Active
+W10367,Hana Moreau,Sales East,Manila,2025-03-14,,Active
+W10368,Andre Hale,Security,Lisbon,2025-01-20,,Active
+W10369,Ivo Nakamura,Finance Ops,Dublin,2025-12-06,2026-06-18,Ended
+W10370,Ben Jensen,Finance Ops,Dublin,2026-02-20,,Active
+W10371,Joao Muller,Security,Lisbon,2024-05-30,2025-10-07,Ended
+W10372,Pia Muller,Sales East,Toronto,2025-07-01,2026-06-09,Ended
+W10373,Hana Jensen,Platform,Manila,2026-02-07,,Active
+W10374,Gus Ito,Platform,Pune,2025-02-08,,Active
+W10375,Rosa Muller,Sales West,Austin,2025-04-15,,Active
+W10376,Quinn Ito,Sales West,Pune,2024-08-26,,Active
+W10377,Gus Garcia,Support,Austin,2025-06-02,,Active
+W10378,Jun Lund,Sales West,Pune,2024-07-04,,Active
+W10379,Eli Hale,Platform,Pune,2026-03-09,,Active
+W10380,Lena Ueda,Security,Austin,2025-01-18,,Active
+W10381,Ana Lund,Design,Dublin,2024-06-08,,Active
+W10382,Gus Lopez,Security,Dublin,2025-09-13,2025-11-29,Ended
+W10383,Ivo Nakamura,Data,Pune,2025-08-03,,Active
+W10384,Tara Evans,Design,Austin,2026-02-24,,Active
+W10385,Mara Costa,Platform,Austin,2024-12-12,2025-05-13,Ended
+W10386,Renee Weber,Security,Pune,2024-02-05,,Active
+W10387,Uma Moreau,Data,Manila,2024-03-06,,Active
+W10388,Hana Ueda,Data,Manila,2024-04-02,2025-03-17,Ended
+W10389,Omar Lopez,Finance Ops,Lisbon,2025-06-02,,Active
+W10390,Hana Fischer,Platform,Lisbon,2024-08-28,,Active
+W10391,Andre Abbott,Platform,Lisbon,2024-12-26,2025-12-04,Ended
+W10392,Uma Zeller,Security,Austin,2025-06-09,,Active
+W10393,Ana Garcia,Design,Dublin,2024-04-13,2025-07-03,Ended
+W10394,Uma Diaz,Security,Lisbon,2025-08-28,,Active
+W10395,Lena Pereira,Sales East,Toronto,2025-01-15,2025-05-18,Ended
+W10396,Noemi Vargas,Platform,Pune,2025-03-27,2025-08-07,Ended
+W10397,Joao Bauer,Finance Ops,Toronto,2026-01-04,,Active
+W10398,Renee Lund,Finance Ops,Pune,2024-03-20,,Active
+W10399,Mara Nunez,Platform,Manila,2024-04-09,,Active
+W10400,Kai Kowalski,Support,Pune,2024-03-17,,Active
+W10401,Eli Kowalski,Support,Manila,2024-04-28,,Active
+W10402,Rosa Evans,Security,Toronto,2024-02-28,2024-12-15,Ended
+W10403,Hana Evans,Platform,Lisbon,2024-09-29,,Active
+W10404,Kai Muller,Finance Ops,Lisbon,2025-08-07,,Active
+W10405,Andre Pereira,Data,Toronto,2025-05-17,2026-03-06,Ended
+W10406,Vic Garcia,Security,Lisbon,2025-06-09,,Active
+W10407,Lena Nakamura,Design,Toronto,2024-05-02,2024-10-12,Ended
+W10408,Nils Fischer,Platform,Manila,2024-08-31,2025-03-27,Ended
+W10409,Ana Okafor,Sales West,Dublin,2024-10-27,2025-11-18,Ended
+W10410,Joao Nunez,Design,Toronto,2024-05-23,,Active
+W10411,Noemi Nakamura,Support,Lisbon,2025-01-03,,Active
+W10412,Farah Quist,Support,Manila,2025-08-08,,Active
+W10413,Lucia Costa,Security,Lisbon,2024-06-28,2024-10-06,Ended
+W10414,Vic Weber,Support,Dublin,2024-06-28,2025-07-06,Ended
+W10415,Wren Young,Sales East,Manila,2024-11-11,2025-02-12,Ended
+W10416,Lena Kowalski,Design,Manila,2024-02-26,,Active
+W10417,Noemi Zeller,Security,Toronto,2025-05-19,2026-02-12,Ended
+W10418,Sami Nunez,Sales West,Austin,2025-11-12,2026-04-16,Ended
+W10419,Sami Tanaka,Platform,Lisbon,2024-06-16,,Active
+W10420,Quinn Costa,Data,Lisbon,2025-06-16,,Active
+W10421,Renee Kowalski,Sales East,Dublin,2026-01-01,,Active
+W10422,Jun Lopez,Data,Manila,2026-02-08,,Active
+W10423,Ana Quist,Finance Ops,Austin,2025-05-21,,Active
+W10424,Hana Tanaka,Finance Ops,Toronto,2024-09-06,,Active
+W10425,Rosa Nunez,Platform,Austin,2024-04-15,,Active
+W10426,Yara Garcia,Design,Austin,2024-04-08,,Active
+W10427,Omar Quist,Support,Manila,2025-09-05,,Active
+W10428,Wren Fischer,Platform,Lisbon,2025-03-30,2025-07-16,Ended
+W10429,Sami Quist,Design,Austin,2024-05-06,,Active
+W10430,Rosa Silva,Support,Toronto,2024-05-04,2024-09-11,Ended
+W10431,Omar Young,Sales East,Toronto,2024-05-30,,Active
+W10432,Mara Weber,Sales East,Dublin,2024-01-19,,Active
+W10433,Mara Bauer,Sales West,Lisbon,2025-09-09,,Active
+W10434,Wren Nakamura,Sales West,Pune,2025-02-14,2025-10-03,Ended
+W10435,Eli Vargas,Sales West,Toronto,2025-07-28,2026-06-17,Ended
+W10436,Ana Lund,Data,Dublin,2025-03-08,,Active
+W10437,Gus Quist,Platform,Toronto,2024-07-10,2025-04-17,Ended
+W10438,Mara Zeller,Security,Manila,2024-05-22,,Active
+W10439,Andre Bauer,Platform,Manila,2024-02-17,,Active
+W10440,Tara Ito,Platform,Dublin,2025-09-27,,Active
+W10441,Ana Nakamura,Support,Austin,2024-04-12,2025-03-04,Ended
+W10442,Uma Fischer,Data,Austin,2024-10-21,2025-06-15,Ended
+W10443,Noemi Quist,Design,Austin,2025-08-31,,Active
+W10444,Noemi Evans,Security,Austin,2025-04-22,,Active
+W10445,Noemi Nakamura,Design,Lisbon,2025-06-07,2026-01-03,Ended
+W10446,Yara Rossi,Design,Pune,2024-09-06,,Active
+W10447,Hana Ueda,Sales East,Toronto,2025-09-16,,Active
+W10448,Omar Rossi,Design,Dublin,2025-07-15,,Active
+W10449,Jun Abbott,Support,Lisbon,2025-05-04,,Active
+W10450,Mara Silva,Sales East,Austin,2024-08-14,2025-07-19,Ended
+W10451,Kai Rossi,Sales West,Pune,2024-12-27,2025-06-27,Ended
+W10452,Gus Jensen,Platform,Austin,2024-10-03,,Active
+W10453,Tara Lopez,Sales West,Pune,2024-06-11,,Active
+W10454,Lucia Okafor,Sales West,Manila,2025-11-04,,Active
+W10455,Vic Young,Finance Ops,Pune,2026-02-20,,Active
+W10456,Eli Vargas,Support,Dublin,2024-12-11,,Active
+W10457,Lucia Nunez,Data,Manila,2025-09-17,,Active
+W10458,Pia Ito,Finance Ops,Pune,2026-01-31,,Active
+W10459,Rosa Silva,Data,Pune,2024-04-15,2025-07-11,Ended
+W10460,Sami Evans,Sales East,Lisbon,2025-02-11,,Active
+W10461,Mara Lopez,Security,Manila,2025-09-28,,Active
+W10462,Lena Jensen,Sales West,Pune,2025-04-13,,Active
+W10463,Mara Ueda,Sales West,Austin,2025-06-22,,Active
+W10464,Pia Moreau,Security,Lisbon,2026-02-02,,Active
+W10465,Joao Evans,Sales East,Dublin,2024-07-07,,Active
+W10466,Chen Nunez,Sales West,Lisbon,2025-01-21,,Active
+W10467,Kai Garcia,Sales East,Austin,2025-09-14,,Active
+W10468,Andre Pereira,Design,Dublin,2024-01-27,2025-01-10,Ended
+W10469,Tara Nakamura,Sales East,Pune,2026-03-03,,Active
+W10470,Tara Vargas,Sales West,Pune,2025-04-20,,Active
+W10471,Quinn Hale,Data,Pune,2024-01-11,,Active
+W10472,Uma Rossi,Finance Ops,Toronto,2025-01-18,,Active
+W10473,Omar Zeller,Sales West,Manila,2025-03-07,,Active
+W10474,Chen Fischer,Sales West,Lisbon,2025-06-26,,Active
+W10475,Lucia Jensen,Finance Ops,Austin,2025-01-10,,Active
+W10476,Wren Kowalski,Sales East,Manila,2025-11-02,,Active
+W10477,Lucia Quist,Support,Dublin,2024-06-09,,Active
+W10478,Ben Ueda,Data,Lisbon,2024-07-11,,Active
+W10479,Uma Young,Platform,Manila,2025-08-06,,Active
+W10480,Jun Weber,Platform,Lisbon,2025-02-25,2025-04-27,Ended
+W10481,Sami Abbott,Platform,Toronto,2025-02-11,,Active
+W10482,Rosa Silva,Design,Manila,2024-06-28,,Active
+W10483,Eli Silva,Support,Pune,2025-06-28,,Active
+W10484,Quinn Zeller,Data,Austin,2025-09-08,2026-01-26,Ended
+W10485,Pia Nunez,Security,Dublin,2024-04-12,2025-03-05,Ended
+W10486,Ben Ueda,Platform,Manila,2025-03-16,,Active
+W10487,Eli Weber,Support,Lisbon,2026-02-28,,Active
+W10488,Uma Diaz,Data,Lisbon,2024-10-09,2025-04-23,Ended
+W10489,Mara Abbott,Platform,Toronto,2024-07-15,,Active
+W10490,Ben Okafor,Platform,Dublin,2025-02-09,,Active
+W10491,Farah Silva,Finance Ops,Lisbon,2024-09-01,2024-11-22,Ended
+W10492,Lucia Okafor,Design,Pune,2024-01-07,,Active
+W10493,Chen Hale,Sales East,Manila,2025-09-09,,Active
+W10494,Nils Jensen,Sales East,Manila,2026-01-05,,Active
+W10495,Chen Fischer,Finance Ops,Lisbon,2025-05-11,2025-11-11,Ended
+W10496,Mara Rossi,Sales West,Austin,2025-01-23,2025-08-19,Ended
+W10320,Ana Vargas,Platform,Dublin,2024-12-19,,Active
+W10497,Mara Kowalski,Sales East,Manila,2024-12-09,,Active
+W10498,Nils Nunez,Sales West,Dublin,2024-03-08,,Active
+W10499,Omar Jensen,Sales West,Toronto,2024-09-07,,Active
+W10500,Ana Kowalski,Finance Ops,Toronto,2025-03-22,2026-04-26,Ended
+W10501,Ivo Rossi,Finance Ops,Dublin,2025-12-23,2026-06-01,Ended
+W10502,Joao Muller,Support,Toronto,2025-03-29,,Active
+W10503,Yara Moreau,Sales East,Manila,2025-01-11,,Active
+W10504,Quinn Garcia,Support,Pune,2025-08-17,2026-06-16,Ended
+W10505,Ivo Tanaka,Security,Dublin,2025-11-22,,Active
+W10506,Mara Tanaka,Support,Toronto,2025-01-11,,Active
+W10507,Chen Rossi,Design,Manila,2026-02-07,,Active
+W10508,Ana Vargas,Finance Ops,Lisbon,2026-03-01,,Active
+W10509,Chen Weber,Finance Ops,Toronto,2024-01-16,,Active
+W10510,Chen Rossi,Sales West,Dublin,2024-11-24,2025-03-19,Ended
+W10511,Chen Weber,Design,Austin,2026-02-15,,Active
+W10512,Lucia Weber,Sales East,Lisbon,2024-08-19,,Active
+W10513,Noemi Okafor,Finance Ops,Lisbon,2024-12-30,,Active
+W10514,Joao Vargas,Sales West,Pune,2024-06-29,2025-08-10,Ended
+W10515,Wren Okafor,Support,Pune,2024-01-26,,Active
+W10516,Dara Fischer,Design,Austin,2024-12-26,,Active
+W10517,Yara Hale,Platform,Pune,2024-10-04,,Active
+W10518,Nils Garcia,Design,Toronto,2024-02-10,,Active
+W10519,Rosa Jensen,Finance Ops,Dublin,2025-01-24,,Active
+W10520,Wren Quist,Design,Pune,2024-08-21,,Active
+W10521,Lena Abbott,Data,Manila,2025-11-17,,Active
+W10522,Andre Lopez,Platform,Toronto,2024-10-20,,Active
+W10523,Kai Garcia,Sales West,Manila,2025-11-28,,Active
+W10524,Yara Moreau,Support,Lisbon,2024-03-29,,Active
+W10525,Omar Kowalski,Security,Dublin,2025-06-23,2026-03-27,Ended
+W10526,Gus Nakamura,Finance Ops,Pune,2024-02-25,,Active
+W10527,Lucia Muller,Design,Toronto,2026-02-19,,Active
+W10528,Uma Hale,Design,Toronto,2025-07-13,,Active
+W10529,Nils Costa,Support,Manila,2024-03-01,2024-10-24,Ended
+W10530,Wren Pereira,Security,Toronto,2024-11-14,2025-12-30,Ended
+W10531,Wren Okafor,Finance Ops,Manila,2025-12-23,,Active
+W10532,Eli Weber,Finance Ops,Dublin,2024-12-25,,Active
+W10533,Lucia Diaz,Sales East,Toronto,2025-07-30,,Active
+W10534,Tara Okafor,Sales East,Toronto,2025-11-24,,Active
+W10535,Ana Lund,Security,Toronto,2024-04-27,,Active
+W10536,Jun Garcia,Data,Manila,2024-02-14,2024-09-04,Ended
+W10537,Dara Fischer,Sales West,Pune,2024-11-12,,Active
+W10538,Jun Fischer,Data,Austin,2025-04-24,,Active
+W10539,Zoe Pereira,Data,Manila,2024-01-12,,Active
+W10540,Yara Silva,Design,Austin,2026-01-04,,Active
+W10541,Nils Pereira,Support,Dublin,2025-10-22,,Active
+W10542,Uma Jensen,Design,Manila,2024-11-25,2025-03-11,Ended
+W10543,Ana Abbott,Sales East,Toronto,2024-09-08,2025-11-24,Ended
+W10544,Uma Quist,Finance Ops,Austin,2024-10-30,,Active
+W10545,Yara Tanaka,Sales West,Pune,2026-01-06,,Active
+W10546,Lena Kowalski,Support,Lisbon,2024-07-07,,Active
+W10547,Lena Nunez,Design,Toronto,2024-05-19,,Active
+W10548,Joao Ueda,Sales East,Austin,2024-02-29,2025-02-13,Ended
+W10549,Pia Young,Finance Ops,Lisbon,2024-08-09,,Active
+W10550,Chen Evans,Support,Toronto,2025-09-09,,Active
+W10551,Mara Costa,Platform,Pune,2024-05-21,,Active
+W10552,Lena Abbott,Platform,Dublin,2025-05-05,,Active
+W10553,Jun Costa,Platform,Dublin,2025-06-07,,Active
+W10554,Kai Costa,Security,Austin,2025-12-28,,Active
+W10555,Farah Young,Finance Ops,Pune,2025-11-13,,Active
+W10556,Sami Vargas,Sales West,Dublin,2024-10-29,2026-02-12,Ended
+W10557,Rosa Kowalski,Security,Pune,2024-07-19,,Active
+W10558,Renee Evans,Sales East,Dublin,2025-07-01,,Active
+W10559,Ben Young,Sales West,Dublin,2025-09-26,,Active
+W10560,Sami Nakamura,Sales West,Pune,2025-11-05,,Active
+W10561,Jun Lopez,Sales West,Dublin,2025-11-03,,Active
+W10562,Hana Vargas,Security,Manila,2025-10-10,2026-03-15,Ended
+W10563,Lena Rossi,Sales East,Lisbon,2024-03-28,2025-03-19,Ended
+W10564,Mara Ito,Data,Toronto,2025-06-26,2026-04-07,Ended
+W10565,Gus Rossi,Data,Toronto,2024-07-03,,Active
+W10566,Gus Quist,Design,Manila,2024-09-16,,Active
+W10567,Hana Rossi,Data,Manila,2025-05-16,2026-03-06,Ended
+W10568,Sami Costa,Sales East,Manila,2025-06-09,,Active
+W10569,Eli Lopez,Data,Manila,2024-03-16,,Active
+W10570,Omar Nunez,Sales East,Dublin,2026-01-08,,Active
+W10571,Gus Silva,Security,Austin,2024-06-24,,Active
+W10572,Tara Bauer,Sales East,Toronto,2024-05-20,,Active
+W10573,Ana Weber,Support,Pune,2024-02-18,,Active
+W10544,Uma Quist,Finance Ops,Manila,2024-10-30,,Active
+W10574,Nils Costa,Support,Dublin,2024-11-03,2025-03-12,Ended
+W10575,Renee Lund,Finance Ops,Lisbon,2024-04-27,,Active
+W10576,Joao Zeller,Platform,Lisbon,2026-02-02,,Active
+W10577,Yara Quist,Sales West,Manila,2024-05-05,2025-03-23,Ended
+W10578,Lena Diaz,Sales West,Dublin,2025-05-15,2026-05-19,Ended
+W10579,Dara Bauer,Support,Lisbon,2024-12-01,,Active
+W10580,Ana Nunez,Security,Austin,2024-12-28,2025-10-12,Ended
+W10581,Chen Muller,Design,Toronto,2024-01-22,,Active
+W10582,Jun Lopez,Sales East,Toronto,2024-06-02,,Active
+W10583,Rosa Weber,Design,Pune,2025-08-25,,Active
+W10584,Pia Quist,Security,Austin,2024-01-15,2024-05-31,Ended
+W10585,Lucia Ueda,Sales East,Pune,2024-02-06,2025-02-17,Ended
+W10586,Omar Moreau,Support,Dublin,2024-06-11,,Active
+W10587,Quinn Garcia,Design,Toronto,2025-06-13,2026-01-27,Ended
+W10588,Gus Fischer,Sales West,Manila,2025-08-26,,Active
+W10589,Omar Moreau,Sales West,Lisbon,2025-04-23,,Active
+W10590,Pia Kowalski,Support,Austin,2024-01-07,,Active
+W10591,Tara Bauer,Finance Ops,Manila,2024-09-11,,Active
+W10592,Ivo Costa,Design,Lisbon,2025-11-18,,Active
+W10593,Sami Evans,Platform,Dublin,2025-08-05,,Active
+W10594,Zoe Nakamura,Data,Lisbon,2026-02-28,,Active
+W10595,Hana Lopez,Finance Ops,Manila,2024-10-15,,Active
+W10596,Zoe Kowalski,Sales West,Dublin,2024-03-14,,Active
+W10597,Wren Moreau,Sales West,Austin,2025-10-12,,Active
+W10598,Kai Muller,Security,Dublin,2025-12-22,,Active
+W10599,Joao Hale,Sales West,Toronto,2025-01-11,,Active
+W10600,Omar Moreau,Security,Pune,2024-05-18,2025-06-25,Ended
+W10601,Noemi Fischer,Data,Toronto,2025-08-05,,Active
+W10602,Ivo Young,Sales West,Austin,2024-11-04,,Active
+W10603,Chen Silva,Finance Ops,Lisbon,2024-07-13,,Active
+W10604,Omar Lund,Sales East,Manila,2025-08-17,,Active
+W10605,Kai Fischer,Design,Lisbon,2024-03-10,,Active
+W10606,Uma Ito,Support,Manila,2025-07-13,2025-12-04,Ended
+W10607,Omar Garcia,Design,Dublin,2024-01-21,2024-10-11,Ended
+W10608,Yara Bauer,Finance Ops,Dublin,2025-10-25,2026-04-26,Ended
+W10609,Lucia Silva,Sales West,Manila,2024-02-19,2025-06-07,Ended
+W10610,Rosa Ueda,Platform,Manila,2024-05-19,2024-12-03,Ended
+W10611,Gus Kowalski,Sales West,Manila,2024-11-26,,Active
+W10612,Mara Tanaka,Sales West,Toronto,2024-01-28,,Active
+W10613,Joao Bauer,Data,Manila,2024-02-28,,Active
+W10614,Pia Tanaka,Sales East,Lisbon,2025-09-19,,Active
+W10615,Ana Kowalski,Sales West,Austin,2025-04-19,,Active
+W10616,Yara Nunez,Sales West,Toronto,2025-03-01,,Active
+W10617,Eli Quist,Data,Lisbon,2024-04-05,2024-09-19,Ended
+W10618,Rosa Vargas,Finance Ops,Manila,2025-01-05,,Active
+W10619,Hana Young,Design,Manila,2025-09-08,,Active
+W10620,Zoe Ueda,Design,Manila,2025-05-04,,Active
