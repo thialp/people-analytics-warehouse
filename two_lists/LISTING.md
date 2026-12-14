@@ -6,7 +6,7 @@ Do your two lists agree?
 
 ## Description (one line)
 
-Drop in two exports that should match. See every difference sorted into a case, decide each one, and copy a file for Claude Code.
+Decide each difference between two exports and get one file for Claude Code. Sample: Arcadia Systems, a fictional company I built with synthetic data.
 
 ## claude:search text (as in the page head)
 
