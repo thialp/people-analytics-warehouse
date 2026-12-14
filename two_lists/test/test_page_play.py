@@ -183,6 +183,23 @@ class Page(unittest.TestCase):
             late = page.evaluate("document.querySelector('.files').getBoundingClientRect().top + scrollY")
             self.assertEqual(early, late)
 
+    def test_no_layout_jump_before_the_script_runs(self):
+        """The first paint can come before the inline scripts run. Serve the page with its scripts removed,
+        measure the file boxes, then compare with the full page once the zip is done."""
+        for view in ("phone", "desk"):
+            w, h = VIEWS[view]
+            ctx = self.browser.new_context(viewport={"width": w, "height": h})
+            self.addCleanup(ctx.close)
+            bare = ctx.new_page()
+            html = (ART / "index.html").read_text(encoding="utf-8")
+            stripped = re.sub(r"<script>[\s\S]*?</script>", "", html)
+            bare.route("**/index.html", lambda route: route.fulfill(status=200, content_type="text/html", body=stripped))
+            bare.goto(self.url)
+            early = bare.evaluate("document.querySelector('.files').getBoundingClientRect().top + scrollY")
+            page, _ = self.open(view)
+            late = page.evaluate("document.querySelector('.files').getBoundingClientRect().top + scrollY")
+            self.assertLessEqual(abs(early - late), 4, (view, early, late))
+
     def test_compare_disabled_with_one_file(self):
         page, _ = self.open()
         self.assertTrue(page.is_enabled("#runBtn"))
@@ -294,6 +311,15 @@ class Page(unittest.TestCase):
         self.assert_panel_fits(page)
         page.click("#copyBtn")
         page.wait_for_function("document.getElementById('copyMsg').textContent.length > 0")
+        self.assert_panel_fits(page)
+        share = page.evaluate("document.querySelector('#panel .term').getBoundingClientRect().height / document.getElementById('panel').getBoundingClientRect().height")
+        self.assertGreaterEqual(share, 0.4, "the terminal keeps at least 40% of the sheet with the Copy message shown")
+        page.click("#mtoggle")
+        self.assertTrue(page.evaluate("(()=>{const m=document.getElementById('mbarTxt');return m.scrollWidth<=m.clientWidth})()"), "collapsed bar text fits")
+        self.assertIn(" open", page.inner_text("#mbarTxt"))
+        for fid in ("#fnA", "#fnB"):
+            self.assertTrue(page.inner_text(fid).endswith("06-30.csv"), page.inner_text(fid))
+            self.assertTrue(page.evaluate(f"(()=>{{const m=document.querySelector('{fid}');return m.scrollWidth<=m.clientWidth}})()"))
 
     def assert_panel_fits(self, page):
         box = page.locator("#panel").bounding_box()

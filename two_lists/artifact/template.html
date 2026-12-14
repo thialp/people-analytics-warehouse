@@ -73,7 +73,7 @@ button,input,select{font:inherit;color:inherit}
 .drop.over{border-color:var(--accent);border-style:solid}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .drop .lbl{font-size:13px;color:var(--soft)}
-.drop .fn{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop .fn{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden}
 .drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .foot{font-size:13px;color:var(--soft);margin:10px 0 0;max-width:46ch}
 .foot a{text-underline-offset:3px}
@@ -98,7 +98,8 @@ button,input,select{font:inherit;color:inherit}
 .zipcol{position:relative}
 .zhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-4px;position:relative;z-index:1}
 .zagain{font-size:14px;min-height:32px}
-.stage{position:relative}
+.stage{position:relative;min-height:clamp(484px,calc(100vh - 146px),624px)}
+@media (max-width:590px){.stage{min-height:444px}}
 .stage canvas{display:block;width:100%}
 @media (min-width:900px){
   .hero{grid-template-columns:4.6fr 7.4fr;grid-template-areas:"t z" "s z";grid-template-rows:auto 1fr;column-gap:clamp(56px,6vw,96px);row-gap:24px;align-items:start;padding-top:28px}
@@ -202,8 +203,13 @@ button,input,select{font:inherit;color:inherit}
   .panel.open .legend{display:flex}
   .panel.open .pbody{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
   .panel.open .why{display:none}
-  .panel.open .term{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
-  .panel.open pre{max-height:none;min-height:84px;flex:1 1 auto}
+  .panel.open .ph{display:none}
+  .panel.open .term{display:flex;flex-direction:column;min-height:24vh;flex:1 1 auto}
+  .panel.open pre{max-height:none;min-height:0;flex:1 1 auto}
+  .panel.open .pacts{flex-wrap:wrap;gap:4px 10px}
+  .panel.open .pacts .btn{flex:0 0 auto}
+  .panel.open .pacts .prog{flex:1 1 0;font-size:13px;line-height:1.3}
+  .panel.open .paste{flex-basis:100%}
   .panel.open .pacts{flex:0 0 auto}
   .mtoggle{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-size:15px}
   .mtoggle .lbl{text-decoration:underline;text-underline-offset:3px;white-space:nowrap;flex:0 0 auto}
@@ -396,6 +402,19 @@ button,input,select{font:inherit;color:inherit}
     F.a.parsed.header.forEach((h) => { const x = pairChoice.get(h); if (x && h !== keyA && x !== keyB) out.push({ a: h, b: x }); });
     return out;
   }
+  // A long file name is cut in the middle, so its end (date and extension) stays visible.
+  function setFileName(node, name) {
+    node.dataset.full = name; node.title = name; node.textContent = name;
+    if (node.scrollWidth <= node.clientWidth) return;
+    let tail = Math.min(name.length - 1, Math.max(8, name.length - name.lastIndexOf('_'))), head = name.length - tail - 1;
+    const fits = () => { node.textContent = name.slice(0, head) + '…' + name.slice(-tail); return node.scrollWidth <= node.clientWidth; };
+    while (head > 2) { if (fits()) return; head--; }
+    while (tail > 4) { if (fits()) return; tail--; }
+  }
+  function fitFileNames() { ['fnA', 'fnB'].forEach((id) => setFileName($(id), $(id).dataset.full || $(id).textContent)); }
+  fitFileNames();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFileNames);
+  window.addEventListener('resize', fitFileNames);
   function updateRun() {
     const ready = !!(F.a && F.b) && F.a.user === F.b.user;
     $('runBtn').disabled = !ready;
@@ -418,8 +437,7 @@ button,input,select{font:inherit;color:inherit}
       const parsed = T.parseCsv(text);
       if (!parsed.header.length || !parsed.rows.length) { hint.textContent = file.name + ' has no rows to compare.'; return; }
       F[which] = { name: file.name, parsed, user: true };
-      $(which === 'a' ? 'fnA' : 'fnB').textContent = file.name;
-      $(which === 'a' ? 'fnA' : 'fnB').title = file.name;
+      setFileName($(which === 'a' ? 'fnA' : 'fnB'), file.name);
       $('asOf').value = todayIso();
       guessAll();
       pending = true; updateRun();
@@ -764,7 +782,7 @@ button,input,select{font:inherit;color:inherit}
     $('prog').textContent = fmt(t.total - t.blank) + ' of ' + fmt(t.total) + ' differences decided';
     $('bar').setAttribute('aria-label', fmt(t.flag) + ' flagged, ' + fmt(t.accepted) + ' accepted, ' + fmt(t.not_sure) + ' not sure, ' + fmt(t.blank) + ' unanswered');
     const m = $('mbarTxt'); m.textContent = '';
-    m.append(el('span', 'k', fmt(t.flag)), ' flagged, ', el('span', 'k', fmt(t.blank)), ' unanswered');
+    m.append(el('span', 'k', fmt(t.flag)), ' flagged · ', el('span', 'k', fmt(t.blank)), ' open');
   }
   $('copyBtn').addEventListener('click', async () => {
     if (!S) return;
