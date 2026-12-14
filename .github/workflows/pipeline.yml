@@ -63,3 +63,18 @@ jobs:
 
       - name: Check the built page matches its sources
         run: python org_shape/build_artifact.py --check
+
+      - name: Export the two lists sample (two lists page)
+        run: python two_lists/export_sample.py
+
+      - name: Test the two lists export
+        run: python two_lists/test_export_sample.py
+
+      - name: Check committed sample files match the warehouse
+        run: git diff --stat --exit-code two_lists/bridgeway_2026-06-30.csv two_lists/keystone_2026-06-30.csv two_lists/flag_map.json
+
+      - name: Test the two lists engine and page
+        run: node --test "two_lists/test/*.test.mjs"
+
+      - name: Check the two lists page matches its sources
+        run: python two_lists/build_artifact.py --check
