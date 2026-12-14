@@ -1,18 +1,18 @@
 # Do your two lists agree?
 
-A small web page that compares two exports that should match, such as an HR list and a vendor list. It zips the two lists together, sorts every difference into a case, lets you decide each record, and writes one `reconciliation.md` to hand to Claude Code. It opens on two exports of Arcadia Systems, the fictional company in this repository, and it accepts your own two files.
+A small web page that compares two exports that should match, such as an HR list and a vendor list. It zips the two lists together, sorts every difference into a case, lets you decide each difference, and writes one `reconciliation.md` to hand to Claude Code. It opens on two exports of Arcadia Systems, the fictional company in this repository, and it accepts your own two files.
 
 The page is published as a Claude artifact on [Thiago Alpoin's Claude profile](https://claude.ai/u/thiagoalpoin). The link goes in here once the page is public.
 
 ## In plain language
 
-What the page does. Each list is one side of a zipper with one tooth per row. Rows that pair up close the zipper, and rows with a difference drop into a bin, one bin per kind of difference. Below the picture, each case lists its records. For every record you choose "Flag it", "Accepted" or "Not sure", and you can set a whole case at once. Choosing the same answer again clears it.
+What the page does. Each list is one side of a zipper with one tooth per row. Rows that pair up close the zipper, and rows with a difference drop into a bin, one bin per kind of difference. Below the picture, each case lists its differences. For every difference you choose "Flag it", "Accepted" or "Not sure", and you can set a whole case at once. Choosing the same answer again clears it.
 
 Using your own files. Save each list as CSV and click the List A and List B boxes, or drop the files on them. Pick the column that holds the id in each file. The page pairs columns by name, ignoring case, spaces and punctuation, and it knows common alternative names (`contract_end_date` pairs with `end_date`, `Cost Centre` with `cost_center`). You can change any pair or leave a column out. Columns that appear in only one file are ignored. The page reads any of the usual delimiters and files saved from Excel as CSV. Excel files (.xlsx) are not read; save the sheet as CSV first.
 
 What stays private. Your files are read and compared in your browser. The page has no upload and no server, and nothing is stored. The only way out is the optional "Ask Claude to review this page" button. It sends summary counts and masked examples, never rows, and it is hidden where Claude is not available to the page.
 
-What the md does in Claude Code. Click Copy, then paste the text into Claude Code in a folder that holds your two files. The text opens with a prompt that asks Claude Code to build `combined.csv` (a full outer join that keeps every row), `discrepancy_report.md` and a row-count check. Below the prompt come the file names and how the lists are matched. After that, every record id appears with your decision, grouped by case. The copied text holds the real ids; the page shows them masked.
+What the md does in Claude Code. Click Copy, then paste the text into Claude Code in a folder that holds your two files. The text opens with a prompt that asks Claude Code to build `combined.csv` (a full outer join that keeps every row), `discrepancy_report.md` and a row-count check. Below the prompt come the file names and how the lists are matched. After that, every difference appears with its record id and your decision, grouped by case. The copied text holds the real ids; the page shows them masked.
 
 What is not real. Arcadia Systems, Bridgeway VMS and Keystone HR are fictional, and all the data is synthetic.
 
@@ -29,7 +29,7 @@ What is not real. Arcadia Systems, Bridgeway VMS and Keystone HR are fictional, 
 
 ### Case rules
 
-`engine.js` runs in the browser and in Node. It pairs columns, matches records and returns differences. `decisions.js` holds the per-record answers and writes the md.
+`engine.js` runs in the browser and in Node. It pairs columns, matches records and returns differences. `decisions.js` holds the per-difference answers and writes the md.
 
 | Case | Rule |
 | --- | --- |

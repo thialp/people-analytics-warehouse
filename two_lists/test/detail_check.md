@@ -1,6 +1,6 @@
 # Detail check: "Do your two lists agree?" (build stage, 2026-12-13)
 
-Checked against `docs/superpowers/plans/2026-12-13-two-lists-design.md` ("The page, top to bottom" and "Build notes from the final review") and prototype option I (`recon_proto/i_mix/`). The page was served from `two_lists/artifact/` and driven with Playwright at 1280x800, 1440x900 and 390x844, light and dark (color scheme emulated and `data-theme` set). Screenshots are in `two_lists/test/shots/detail/`. The two test files for the visitor flow are a 9-row List A and an 8-row List B with an `id` column, a stray space, leading zeros, a blank id, a repeated id, a status change, an end date two days apart, a team change and an initial ("D." for "Dara").
+Checked against the approved design ("The page, top to bottom" and "Build notes from the final review") and the approved prototype (option I). The page was served from `two_lists/artifact/` and driven with Playwright at 1280x800, 1440x900 and 390x844, light and dark (color scheme emulated and `data-theme` set). Local screenshots were kept outside the repository. The two test files for the visitor flow are a 9-row List A and an 8-row List B with an `id` column, a stray space, leading zeros, a blank id, a repeated id, a status change, an end date two days apart, a team change and an initial ("D." for "Dara").
 
 ## What passed
 - Sample counts: tally reads "11,766 pairs close / 407 differences on 383 records"; bins, cards, bar ("407 open, of 407 differences") and md agree. Bins sum to 407.
@@ -94,7 +94,7 @@ Checked against `docs/superpowers/plans/2026-12-13-two-lists-design.md` ("The pa
 
 ## Round 2 (after 8f2b090 and c87b8c6)
 
-Rebuilt with `two_lists/build_artifact.py` and checked again at 1280x800, 1440x900 and 390x844, light and dark. The screenshots are in `two_lists/test/shots/detail/round2/`. #9 and #14 were ruled no change and were skipped. Sample counts still read 407 differences on 383 records. No console errors, and no horizontal overflow at 390. The key guess picks `id`/`id` on the test files and `id`/`person_id` with one visitor file. The phone sheet is 506px tall with Copy on screen at 757 to 801px. Compare ends at 727px at 1280x800. The three bar colours are distinct in both themes.
+Rebuilt with `two_lists/build_artifact.py` and checked again at 1280x800, 1440x900 and 390x844, light and dark. Local screenshots were kept outside the repository. #9 and #14 were ruled no change and were skipped. Sample counts still read 407 differences on 383 records. No console errors, and no horizontal overflow at 390. The key guess picks `id`/`id` on the test files and `id`/`person_id` with one visitor file. The phone sheet is 506px tall with Copy on screen at 757 to 801px. Compare ends at 727px at 1280x800. The three bar colours are distinct in both themes.
 
 New findings:
 
