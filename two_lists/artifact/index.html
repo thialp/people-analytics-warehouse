@@ -504,6 +504,24 @@ button,input,select{font:inherit;color:inherit}
     return CANON[n] || n;
   }
 
+  // Column roles are read from the whole name, never from a part of it. A person's name is one of these columns
+  // (after lower case and removing everything but letters and digits); "manager_name", "supplier_name" and
+  // "department_name" are ordinary columns.
+  var PERSON_NAMES = { name: 1, fullname: 1, firstname: 1, lastname: 1, workername: 1, employeename: 1, personname: 1 };
+  function isPersonName(col) {
+    var c = canon(col);
+    return c !== '' && PERSON_NAMES[c] === 1;
+  }
+  function words(col) {
+    return str(col).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  // A status column: a status synonym ("status", "WorkerStatus") or "status" as a whole word ("Contract Status").
+  // "state" and "work_state" are places, not statuses.
+  function isStatusName(col) {
+    return canon(col) === 'status' || words(col).indexOf('status') >= 0;
+  }
+
   // Shared columns, in List A order. Each B column pairs once. Columns with no partner are left out.
   function pairColumns(headerA, headerB) {
     var free = {}, pairs = [];
@@ -519,20 +537,24 @@ button,input,select{font:inherit;color:inherit}
   // "Employee Number").
   var KEY_WORDS = { id: 1, key: 1, number: 1, num: 1, no: 1, code: 1, ref: 1 };
   function isKeyName(col) {
-    var words = str(col).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-    return words.length > 0 && KEY_WORDS[words[words.length - 1]] === 1;
+    var w = words(col);
+    return w.length > 0 && KEY_WORDS[w[w.length - 1]] === 1;
   }
 
   // The column pair to match on. A column holding names or mostly dates is never a key. Among the rest, the
   // score is the share of values the two columns have in common times how rarely a value repeats; a pair of
   // key-like names ("id", "*_id", "key", "number") adds 1, and the same key-like name on both sides adds 1 more,
   // so two files with an id column match on it even when a stray space or a repeat lowers its overlap.
+  // Built to stay fast on wide files: each column is read from its first SAMPLE non-blank values, a pair whose
+  // less unique column repeats more than half its values is skipped before the sets are compared (it is only
+  // tried when no other pair is left), and key-like pairs go first, so once one scores above 1 no other pair
+  // can beat it and the rest are not compared.
+  var KEY_SAMPLE = 2000;
   function guessKeys(headerA, rowsA, headerB, rowsB) {
     function stats(header, rows) {
       return header.map(function (h, c) {
         var s = new Set(), filled = 0, dates = 0;
-        for (var i = 0; i < rows.length; i++) {
+        for (var i = 0; i < rows.length && filled < KEY_SAMPLE; i++) {
           var raw = trim(rows[i][c]), v = normKey(raw);
           if (v === '') continue;
           s.add(v); filled++;
@@ -542,19 +564,36 @@ button,input,select{font:inherit;color:inherit}
         return { set: s, uniq: filled ? s.size / filled : 0, excluded: excluded, keyName: isKeyName(h), canon: canon(h) };
       });
     }
-    var sa = stats(headerA, rowsA), sb = stats(headerB, rowsB), best = null, bestScore = 0;
+    var sa = stats(headerA, rowsA), sb = stats(headerB, rowsB);
+    var keyPairs = [], others = [], weak = [];
     for (var i = 0; i < sa.length; i++) {
       for (var j = 0; j < sb.length; j++) {
         var x = sa[i], y = sb[j];
         if (!x.set.size || !y.set.size || x.excluded || y.excluded) continue;
-        var small = x.set.size <= y.set.size ? x.set : y.set, big = small === x.set ? y.set : x.set, shared = 0;
-        small.forEach(function (v) { if (big.has(v)) shared++; });
-        var score = (shared / Math.max(x.set.size, y.set.size)) * Math.min(x.uniq, y.uniq);
-        if (x.keyName && y.keyName) score += 1 + (x.canon === y.canon ? 1 : 0);
-        if (Math.min(x.uniq, y.uniq) < 0.5) score *= 0.25;
-        if (score > bestScore + 1e-12) { bestScore = score; best = { keyA: headerA[i], keyB: headerB[j] }; }
+        var p = { i: i, j: j, x: x, y: y };
+        if (Math.min(x.uniq, y.uniq) < 0.5) weak.push(p);
+        else if (x.keyName && y.keyName) keyPairs.push(p);
+        else others.push(p);
       }
     }
+    // same key-like name first, then other key-like pairs, each in file order
+    keyPairs.sort(function (p, q) {
+      return ((q.x.canon === q.y.canon) - (p.x.canon === p.y.canon)) || (p.i - q.i) || (p.j - q.j);
+    });
+    var best = null, bestScore = 0;
+    function score(p) {
+      var x = p.x, y = p.y;
+      var small = x.set.size <= y.set.size ? x.set : y.set, big = small === x.set ? y.set : x.set, shared = 0;
+      small.forEach(function (v) { if (big.has(v)) shared++; });
+      var sc = (shared / Math.max(x.set.size, y.set.size)) * Math.min(x.uniq, y.uniq);
+      if (x.keyName && y.keyName) sc += 1 + (x.canon === y.canon ? 1 : 0);
+      if (Math.min(x.uniq, y.uniq) < 0.5) sc *= 0.25;
+      if (sc > bestScore + 1e-12) { bestScore = sc; best = { keyA: headerA[p.i], keyB: headerB[p.j] }; }
+    }
+    keyPairs.forEach(score);
+    // a pair without key-like names scores at most 1
+    if (bestScore <= 1 + 1e-12) others.forEach(score);
+    if (!best) weak.forEach(score);
     return best || { keyA: null, keyB: null };
   }
 
@@ -610,6 +649,16 @@ button,input,select{font:inherit;color:inherit}
     return i;
   }
 
+  // The end column of a file: the first column whose name has end or finish as a whole word and that holds a
+  // date in any row, or -1. The page uses it too, so both read the same column.
+  function endColumn(header, rows) {
+    for (var c = 0; c < header.length; c++) {
+      if (!isEndName(header[c])) continue;
+      for (var i = 0; i < rows.length; i++) if (parseDate(rows[i][c]) !== null) return c;
+    }
+    return -1;
+  }
+
   // a, b: parseCsv results. opts: {keyA, keyB, pairs: [{a, b}], asOf: 'yyyy-mm-dd' | m/d/yyyy | null}
   function compare(a, b, opts) {
     var keyAi = findColumn(a.header, opts.keyA), keyBi = findColumn(b.header, opts.keyB);
@@ -621,17 +670,10 @@ button,input,select{font:inherit;color:inherit}
     });
     function cellA(i, c) { return str(aRows[i][c]); }
     function cellB(j, c) { return str(bRows[j][c]); }
-    var names = pairs.filter(function (p) { return p.name.toLowerCase().indexOf('name') >= 0; });
+    var names = pairs.filter(function (p) { return isPersonName(p.name); });
     var starts = pairs.filter(function (p) { return /start|begin|hire/i.test(p.name); });
-    var statuses = pairs.filter(function (p) { return /status|state/i.test(p.name); });
+    var statuses = pairs.filter(function (p) { return isStatusName(p.name); });
 
-    function endColumn(header, rows) {
-      for (var c = 0; c < header.length; c++) {
-        if (!isEndName(header[c])) continue;
-        for (var i = 0; i < rows.length; i++) if (parseDate(rows[i][c]) !== null) return c;
-      }
-      return -1;
-    }
     var endA = endColumn(a.header, aRows), endB = endColumn(b.header, bRows);
     var asOfDay = parseDate(opts.asOf);
     var statusP = statuses.length ? statuses[0] : null;
@@ -876,20 +918,29 @@ button,input,select{font:inherit;color:inherit}
   }
 
   var API = { parseCsv: parseCsv, pairColumns: pairColumns, guessKeys: guessKeys, compare: compare, maskKey: maskKey,
-    normKey: normKey, parseDate: parseDate };
+    normKey: normKey, parseDate: parseDate, isPersonName: isPersonName, isStatusName: isStatusName,
+    isEndName: isEndName, endColumn: endColumn };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   globalThis.TwoLists = API;
 })();
 </script>
 <script>
 /* TwoLists decisions: one answer per difference (flag, accepted, not_sure or blank) and the
-   reconciliation.md that carries them to Claude Code. No dependencies; runs in the browser and in Node.
-   Input is the Result that TwoLists.compare returns. */
+   reconciliation.md that carries them to Claude Code. Runs in the browser and in Node. Input is the Result
+   that TwoLists.compare returns; the person-name rule is read from engine.js (TwoLists.isPersonName), so the
+   md names a row with the same columns the engine matched on. */
 (function () {
   'use strict';
 
   var VALUES = { flag: 1, accepted: 1, not_sure: 1 };
   var COLUMNS = ['match_key', 'in_a', 'in_b', 'case', 'decision', '<col>_a', '<col>_b', '<col>_resolved', 'keep', 'duplicate_of'];
+
+  function engine() {
+    if (globalThis.TwoLists) return globalThis.TwoLists;
+    return require('./engine.js'); // Node: engine.js sits beside this file
+  }
+  // Keys and values go on one md line: a line break or tab inside a cell becomes a space.
+  function oneLine(v) { return String(v).replace(/[\r\n\t]/g, ' '); }
 
   function unansweredText(n) {
     if (!n || n < 1) return '';
@@ -943,16 +994,17 @@ button,input,select{font:inherit;color:inherit}
       }
       var nameParts = [];
       for (var k = 0; k < all.length; k++) {
-        if (/name/i.test(all[k].a)) { var c = f.header.indexOf(cols[k]); if (c >= 0 && f.rows[idx][c]) nameParts.push(String(f.rows[idx][c]).trim()); }
+        if (engine().isPersonName(all[k].a)) { var c = f.header.indexOf(cols[k]); if (c >= 0 && f.rows[idx][c]) nameParts.push(String(f.rows[idx][c]).trim()); }
       }
       var bits = [];
-      if (nameParts.length) bits.push('name "' + nameParts.join(' ') + '"');
+      if (nameParts.length) bits.push('name "' + oneLine(nameParts.join(' ')) + '"');
       var st = val(/start|begin|hire/i);
-      if (st) bits.push('start ' + st);
+      if (st) bits.push('start ' + oneLine(st));
       bits.push('no key');
       return t + ' (' + bits.join(', ') + ')';
     }
-    function label(d, o) {
+    function label(d, o) { return oneLine(rawLabel(d, o)); }
+    function rawLabel(d, o) {
       if (d.caseId === 'same_person_two_ids') return (d.keyA || d.keyB) + ' -> ' + d.record;
       var hasA = d.rowA !== null && d.rowA !== undefined, hasB = d.rowB !== null && d.rowB !== undefined;
       var a = d.keyA, b = d.keyB;
@@ -968,10 +1020,10 @@ button,input,select{font:inherit;color:inherit}
     }
     function detail(d) {
       if (d.field === null || d.field === undefined) return '';
-      var s = ' [' + d.field + ']';
+      var s = ' [' + oneLine(d.field) + ']';
       var sides = [];
-      if (d.valueA !== null) sides.push('List A "' + d.valueA + '"');
-      if (d.valueB !== null) sides.push('List B "' + d.valueB + '"');
+      if (d.valueA !== null) sides.push('List A "' + oneLine(d.valueA) + '"');
+      if (d.valueB !== null) sides.push('List B "' + oneLine(d.valueB) + '"');
       if (sides.length) s += ' ' + sides.join(', ');
       return s;
     }
@@ -1011,7 +1063,7 @@ button,input,select{font:inherit;color:inherit}
       out.push('## How to match');
       out.push('Rows are matched in this order, and every rule below applies exactly as written.');
       out.push('1. Key: rows with the same key column value match.');
-      out.push('2. Normalised key: trim spaces, ignore case and drop leading zeros after the letters. Pairs that match only this way are cases of "Id written differently".');
+      out.push('2. Normalised key: remove every space, ignore case, drop leading zeros in each run of digits. Pairs that match only this way are cases of "Id written differently".');
       out.push('3. Name plus start date: a row with a blank or mistyped key, or no partner, is matched on the name and the start date as a second try.');
       out.push('4. Repeated keys: when a key repeats in one list, the row with the latest end date is compared with the other list. The other rows are "Same id twice". A blank end date is open, which counts as the latest.');
       out.push('5. As of date: ' + (o.asOf ? 'a row that says active and has an end date before ' + o.asOf + ' is "Open after its end date".' : 'not set, so the open-after-end check is skipped.'));
@@ -1184,12 +1236,12 @@ button,input,select{font:inherit;color:inherit}
     res.cases.forEach((c) => { if (COPY[c.id]) c.description = COPY[c.id]; });
     const byCase = new Map();
     res.differences.forEach((d) => { if (!byCase.has(d.caseId)) byCase.set(d.caseId, []); byCase.get(d.caseId).push(d); });
-    const endCol = (h) => h.findIndex((x) => /(^|[^a-z])(end|finish)/i.test(x));
-    const nameCols = pairs.filter((p) => /name/i.test(p.a));
+    // column roles come from the engine, so the page reads the same name, status and end columns it matched on
+    const nameCols = pairs.filter((p) => T.isPersonName(p.a));
     const startPair = pairs.find((p) => /start|begin|hire/i.test(p.a));
-    const statusPair = pairs.find((p) => /status|state/i.test(p.a));
+    const statusPair = pairs.find((p) => T.isStatusName(p.a));
     S = { a, b, keyA, keyB, pairs, asOf, res, byCase, dec: D.createDecisions(res), nameA: F.a.name, nameB: F.b.name,
-      nA: a.rows.length, nB: b.rows.length, endA: endCol(a.header), endB: endCol(b.header), nameCols, startPair, statusPair, prevMd: '', open: new Map() };
+      nA: a.rows.length, nB: b.rows.length, endA: T.endColumn(a.header, a.rows), endB: T.endColumn(b.header, b.rows), nameCols, startPair, statusPair, prevMd: '', open: new Map() };
     hook.compares++;
     abortReview();
     selected = null;
@@ -1227,8 +1279,20 @@ button,input,select{font:inherit;color:inherit}
     return d.rowA !== null ? rowLabel('a', d.rowA) : rowLabel('b', d.rowB);
   }
   function isNameCol(col) { return S.nameCols.some((p) => p.a === col || p.b === col); }
-  function view(d) {
+  // A raw cell value for Claude: a date keeps its year, any other value keeps its first and last two characters.
+  function maskRaw(x) {
+    const t = String(x);
+    if (t === '' || t === '?' || t === 'blank') return t;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)) return t.slice(0, 4) + '-••-••';
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)) return '••/••/' + t.slice(-4);
+    return T.maskKey(t);
+  }
+  // forClaude: every value is masked by where it came from. Keys go through showKey and names through maskName
+  // on the page too; cell values (dates, statuses, any other column) are masked only for Claude. Labels the page
+  // writes itself ("row 12 in List A", "ends", "?") are not data and stay as they are.
+  function view(d, forClaude) {
     const v = { field: '', a: null, b: null, note: '' }, id = d.caseId;
+    const raw = forClaude ? maskRaw : (x) => x;
     const one = (side, text) => { if (side === 'a') v.a = text; else v.b = text; };
     if (id === 'in_a_only' || id === 'in_b_only') {
       const side = id === 'in_a_only' ? 'a' : 'b', rows = side === 'a' ? d.rowsA : d.rowsB;
@@ -1246,7 +1310,7 @@ button,input,select{font:inherit;color:inherit}
       }
       if (col >= 0) {
         v.field = f.header[col].replace(/[_-]+/g, ' ') + ' of each row';
-        one(side, rows.map((r) => String(f.rows[r][col] || '').trim() || 'blank').join(', '));
+        one(side, rows.map((r) => raw(String(f.rows[r][col] || '').trim() || 'blank')).join(', '));
       } else {
         v.field = 'Rows';
         one(side, rows.map((r) => rowLabel(side, r)).join(', '));
@@ -1259,17 +1323,17 @@ button,input,select{font:inherit;color:inherit}
       const side = d.rowsA.length ? 'a' : 'b', rows = side === 'a' ? d.rowsA : d.rowsB;
       const sp = S.startPair, start = sp ? cell(side, rows[1], side === 'a' ? sp.a : sp.b) : '';
       v.field = 'Two ids, same name';
-      one(side, showKey(d.keyA || d.keyB) + ' ends ' + (endOf(side, rows[0]) || '?') + ', ' + showKey(d.record) + ' starts ' + (start || '?'));
+      one(side, showKey(d.keyA || d.keyB) + ' ends ' + raw(endOf(side, rows[0]) || '?') + ', ' + showKey(d.record) + ' starts ' + raw(start || '?'));
     } else if (id === 'same_row:open_after_end') {
       const side = d.side === 'b' ? 'b' : 'a', idx = side === 'a' ? d.rowA : d.rowB, st = S.statusPair;
       v.field = 'Status and ' + String(d.field).replace(/[_-]+/g, ' ');
-      one(side, (st ? cell(side, idx, side === 'a' ? st.a : st.b) + ', ' : '') + 'ends ' + (side === 'a' ? d.valueA : d.valueB));
+      one(side, (st ? raw(cell(side, idx, side === 'a' ? st.a : st.b)) + ', ' : '') + 'ends ' + raw(side === 'a' ? d.valueA : d.valueB));
       v.note = 'as of ' + S.asOf;
     } else {
       v.field = String(d.field || '').replace(/[_-]+/g, ' ');
       const nm = isNameCol(d.field);
-      v.a = d.valueA === null ? null : (nm ? maskName(d.valueA) : d.valueA);
-      v.b = d.valueB === null ? null : (nm ? maskName(d.valueB) : d.valueB);
+      v.a = d.valueA === null ? null : (nm ? maskName(d.valueA) : raw(d.valueA));
+      v.b = d.valueB === null ? null : (nm ? maskName(d.valueB) : raw(d.valueB));
       if (id === 'date_off_small' || id === 'date_off_large') {
         const gap = Math.abs(T.parseDate(d.valueA) - T.parseDate(d.valueB));
         v.note = gap + (gap === 1 ? ' day' : ' days') + ' apart';
@@ -1278,20 +1342,10 @@ button,input,select{font:inherit;color:inherit}
     v.field = v.field.charAt(0).toUpperCase() + v.field.slice(1);
     return v;
   }
-  // Every value masked, for Claude: keys and text keep a few characters, dates keep the year.
-  function maskAll(v) {
-    if (v === null || v === undefined || v === '') return v === '' ? '' : null;
-    return String(v).split(/(, | ends | starts | and )/).map((part) => {
-      if (/^(, | ends | starts | and )$/.test(part)) return part;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(part)) return part.slice(0, 4) + '-••-••';
-      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(part)) return '••/••/' + part.slice(-4);
-      return part.indexOf('••') >= 0 || /x{2,}/i.test(part) ? part : T.maskKey(part);
-    }).join('');
-  }
   function maskedExample(d) {
-    const v = view(d);
+    const v = view(d, true);
     return { key: d.caseId === 'same_person_two_ids' || d.keyA || d.keyB ? keyLabel(d) : 'no key', field: v.field,
-      list_a: maskAll(v.a), list_b: maskAll(v.b), note: v.note.replace(/as of .*/, 'as of the chosen date'), decision: S.dec.get(d.id) || 'blank' };
+      list_a: v.a, list_b: v.b, note: v.note.replace(/as of .*/, 'as of the chosen date'), decision: S.dec.get(d.id) || 'blank' };
   }
 
   function hiParts(a, b) {

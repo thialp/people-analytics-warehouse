@@ -55,7 +55,7 @@ const sample = () => {
   return { a, b, keys, res: compare(a, b, { ...keys, pairs: pairColumns(a.header, b.header), asOf: flagMap.as_of }) };
 };
 
-test('ties to dashboard 4: 407 differences on 383 records, same cases as the Python reference', () => {
+test('ties to dashboard 4: 407 differences on 383 records with the pinned per-case tally that test_tie checks in Python', () => {
   const { keys, res } = sample();
   assert.deepEqual(keys, { keyA: 'bw_worker_id', keyB: 'bw_worker_id' });
   assert.equal(res.differences.length, 407);
@@ -304,4 +304,63 @@ test('guessKeys: key-like names', () => {
   const a = parseCsv('Employee Number,Name,Hired\n1,Ana,2026-01-01\n2,Bo,2026-01-02\n');
   const b = parseCsv('EmployeeID,Full Name,Hired\n1,Ana,2026-01-01\n2,Bo,2026-01-02\n');
   assert.deepEqual(guessKeys(a.header, a.rows, b.header, b.rows), { keyA: 'Employee Number', keyB: 'EmployeeID' });
+});
+
+// ---- column roles come from whole column names
+
+const csv = (rows) => rows.map((r) => r.join(',')).join('\n') + '\n';
+
+test('roles: a changed manager_name is a field difference, never in A only plus in B only', () => {
+  const head = ['id', 'first_name', 'last_name', 'manager_name', 'start_date'];
+  const ta = csv([head, ['W1', 'Ana', 'Lee', 'Rui Diaz', '2024-01-08'], ['W2', 'Bo', 'Kim', 'Rui Diaz', '2024-02-05']]);
+  const tb = csv([head, ['W1', 'Ana', 'Lee', 'Rui Diaz', '2024-01-08'], ['W2', 'Bo', 'Kim', 'Mo Saleh', '2024-02-05']]);
+  const res = run(ta, tb, 'id', 'id');
+  assert.deepEqual(res.differences.map((d) => d.caseId), ['field_differs:manager_name']);
+  assert.equal(res.pairsClean, 1);
+});
+
+test('roles: id, name, supplier_name: a changed supplier is a field difference; the person name still matches', () => {
+  const head = ['id', 'name', 'supplier_name'];
+  const ta = csv([head, ['W1', 'Ana Lee', 'Foxx Staffing'], ['W2', 'Bo Kim', 'Acme']]);
+  const tb = csv([head, ['W1', 'Ana Lee', 'Northwind'], ['W2', 'B. Kim', 'Acme']]);
+  const res = run(ta, tb, 'id', 'id');
+  assert.deepEqual(res.differences.map((d) => d.caseId).sort(), ['field_differs:supplier_name', 'name_written_differently']);
+});
+
+test('roles: a work_state column is a place, not a status', () => {
+  const head = ['id', 'name', 'work_state', 'end_date'];
+  const ta = csv([head, ['W1', 'Ana Lee', 'Active', '2025-01-31']]);
+  const tb = csv([head, ['W1', 'Ana Lee', 'TX', '2025-01-31']]);
+  const res = run(ta, tb, 'id', 'id', '2026-06-30');
+  assert.deepEqual(res.differences.map((d) => d.caseId), ['field_differs:work_state']);
+  const { isPersonName, isStatusName } = require('../engine.js');
+  assert.deepEqual(['name', 'Full Name', 'first_name', 'Surname', 'WorkerName', 'manager_name', 'supplier_name', 'job_name', 'department_name']
+    .filter(isPersonName), ['name', 'Full Name', 'first_name', 'Surname', 'WorkerName']);
+  assert.deepEqual(['status', 'Worker Status', 'employmentStatus', 'state', 'work_state', 'State Code'].filter(isStatusName),
+    ['status', 'Worker Status', 'employmentStatus']);
+});
+
+test('guessKeys: two 80-column 12,000-row files finish in under 500 ms and still pick the id pair', () => {
+  const head = [];
+  for (let c = 0; c < 80; c++) head.push(c === 37 ? 'worker_id' : 'col' + c);
+  const make = (shift) => {
+    const rows = [];
+    for (let i = 0; i < 12000; i++) {
+      const r = [];
+      for (let c = 0; c < 80; c++) {
+        if (c === 37) r.push('W' + String(100000 + ((i + shift) % 12000)));
+        else if (c % 2) r.push('v' + c + '_' + ((i * 7919 + c) % 100003)); // unique-ish text
+        else r.push('g' + (i % 9)); // repeats: skipped before the sets are compared
+      }
+      rows.push(r);
+    }
+    return rows;
+  };
+  const rowsA = make(0), rowsB = make(5000);
+  const t0 = performance.now();
+  const g = guessKeys(head, rowsA, head, rowsB);
+  const ms = performance.now() - t0;
+  console.log(`guessKeys: 80 x 12,000 against 80 x 12,000 in ${ms.toFixed(0)} ms`);
+  assert.deepEqual(g, { keyA: 'worker_id', keyB: 'worker_id' });
+  assert.ok(ms < 500, `took ${ms} ms`);
 });

@@ -449,6 +449,31 @@ class Page(unittest.TestCase):
         leaked += [d for d in dates if d in payload]
         self.assertEqual(leaked, [])
 
+    def test_review_payload_masks_values_by_source_not_content(self):
+        """A value that already looks masked ("Foxx Staffing" has xx, "Ann••Co" has dots) is still masked: the
+        page masks by where a value came from, not by what it looks like."""
+        page = self.open_stub("ok")
+        a = (b"id,first_name,last_name,supplier,start_date,status\n"
+             b"W1001,Ann,Lee,Foxx Staffing,2024-01-08,Active\n"
+             b"W1002,Bo,Kim,Ann\xe2\x80\xa2\xe2\x80\xa2Co,2024-02-05,Active\n"
+             b"W1003,Cy,Day,Acme,2024-03-04,Active\n")
+        b = (b"id,first_name,last_name,supplier,start_date,status\n"
+             b"W1001,Ann,Lee,Foxx Staffing Group,2024-01-08,Active\n"
+             b"W1002,Bo,Kim,Ann\xe2\x80\xa2\xe2\x80\xa2Co Ltd,2024-02-05,Active\n"
+             b"W1003,Cy,Day,Acme,2024-03-04,Active\n")
+        page.set_input_files("#fileA", files=[{"name": "a.csv", "mimeType": "text/csv", "buffer": a}])
+        page.set_input_files("#fileB", files=[{"name": "b.csv", "mimeType": "text/csv", "buffer": b}])
+        page.wait_for_function("!document.getElementById('runBtn').disabled")
+        page.click("#runBtn")
+        page.wait_for_function("window.__twoLists.compares > 1", timeout=20000)
+        page.click("#reviewBtn")
+        page.wait_for_function("document.getElementById('reviewOut').textContent === 'Stub read.'")
+        st = self.stub(page)
+        payload = "\n".join(st["outputs"])
+        self.assertIn("field_differs:supplier", payload)
+        for raw in ("Foxx", "Staffing", "Ann\u2022\u2022Co", "Group", "Ltd"):
+            self.assertNotIn(raw, payload)
+
     # ---------------------------------------------------------------- screenshots
 
     def test_screenshots(self):

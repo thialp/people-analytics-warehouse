@@ -166,3 +166,15 @@ test('unit is differences in the prompt and the Still blank note', () => {
   assert.ok(/\d+ differences have no decision/.test(md));
   assert.equal(md.includes('flagged record'), false);
 });
+
+test('md: line breaks and tabs inside keys and values become spaces, one difference per line', () => {
+  const ta = 'id,name,note\n"W\n1","Ana\tLee","two\r\nlines"\n';
+  const tb = 'id,name,note\n"W\n1","Ana\tLee","one\tline"\n';
+  const pa = parseCsv(ta), pb = parseCsv(tb), pr = pairColumns(pa.header, pb.header);
+  const r = compare(pa, pb, { keyA: 'id', keyB: 'id', pairs: pr, asOf: null });
+  assert.equal(r.differences.length, 1);
+  const md = createDecisions(r).markdown({ keyA: 'id', keyB: 'id', pairs: pr, a: pa, b: pb });
+  const line = md.split('\n').find((l) => l.startsWith('- W'));
+  assert.equal(line, '- W 1 [note] List A "two  lines", List B "one line": blank');
+  assert.equal(/[\r\t]/.test(md), false);
+});

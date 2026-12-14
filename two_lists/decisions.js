@@ -1,11 +1,19 @@
 /* TwoLists decisions: one answer per difference (flag, accepted, not_sure or blank) and the
-   reconciliation.md that carries them to Claude Code. No dependencies; runs in the browser and in Node.
-   Input is the Result that TwoLists.compare returns. */
+   reconciliation.md that carries them to Claude Code. Runs in the browser and in Node. Input is the Result
+   that TwoLists.compare returns; the person-name rule is read from engine.js (TwoLists.isPersonName), so the
+   md names a row with the same columns the engine matched on. */
 (function () {
   'use strict';
 
   var VALUES = { flag: 1, accepted: 1, not_sure: 1 };
   var COLUMNS = ['match_key', 'in_a', 'in_b', 'case', 'decision', '<col>_a', '<col>_b', '<col>_resolved', 'keep', 'duplicate_of'];
+
+  function engine() {
+    if (globalThis.TwoLists) return globalThis.TwoLists;
+    return require('./engine.js'); // Node: engine.js sits beside this file
+  }
+  // Keys and values go on one md line: a line break or tab inside a cell becomes a space.
+  function oneLine(v) { return String(v).replace(/[\r\n\t]/g, ' '); }
 
   function unansweredText(n) {
     if (!n || n < 1) return '';
@@ -59,16 +67,17 @@
       }
       var nameParts = [];
       for (var k = 0; k < all.length; k++) {
-        if (/name/i.test(all[k].a)) { var c = f.header.indexOf(cols[k]); if (c >= 0 && f.rows[idx][c]) nameParts.push(String(f.rows[idx][c]).trim()); }
+        if (engine().isPersonName(all[k].a)) { var c = f.header.indexOf(cols[k]); if (c >= 0 && f.rows[idx][c]) nameParts.push(String(f.rows[idx][c]).trim()); }
       }
       var bits = [];
-      if (nameParts.length) bits.push('name "' + nameParts.join(' ') + '"');
+      if (nameParts.length) bits.push('name "' + oneLine(nameParts.join(' ')) + '"');
       var st = val(/start|begin|hire/i);
-      if (st) bits.push('start ' + st);
+      if (st) bits.push('start ' + oneLine(st));
       bits.push('no key');
       return t + ' (' + bits.join(', ') + ')';
     }
-    function label(d, o) {
+    function label(d, o) { return oneLine(rawLabel(d, o)); }
+    function rawLabel(d, o) {
       if (d.caseId === 'same_person_two_ids') return (d.keyA || d.keyB) + ' -> ' + d.record;
       var hasA = d.rowA !== null && d.rowA !== undefined, hasB = d.rowB !== null && d.rowB !== undefined;
       var a = d.keyA, b = d.keyB;
@@ -84,10 +93,10 @@
     }
     function detail(d) {
       if (d.field === null || d.field === undefined) return '';
-      var s = ' [' + d.field + ']';
+      var s = ' [' + oneLine(d.field) + ']';
       var sides = [];
-      if (d.valueA !== null) sides.push('List A "' + d.valueA + '"');
-      if (d.valueB !== null) sides.push('List B "' + d.valueB + '"');
+      if (d.valueA !== null) sides.push('List A "' + oneLine(d.valueA) + '"');
+      if (d.valueB !== null) sides.push('List B "' + oneLine(d.valueB) + '"');
       if (sides.length) s += ' ' + sides.join(', ');
       return s;
     }
@@ -127,7 +136,7 @@
       out.push('## How to match');
       out.push('Rows are matched in this order, and every rule below applies exactly as written.');
       out.push('1. Key: rows with the same key column value match.');
-      out.push('2. Normalised key: trim spaces, ignore case and drop leading zeros after the letters. Pairs that match only this way are cases of "Id written differently".');
+      out.push('2. Normalised key: remove every space, ignore case, drop leading zeros in each run of digits. Pairs that match only this way are cases of "Id written differently".');
       out.push('3. Name plus start date: a row with a blank or mistyped key, or no partner, is matched on the name and the start date as a second try.');
       out.push('4. Repeated keys: when a key repeats in one list, the row with the latest end date is compared with the other list. The other rows are "Same id twice". A blank end date is open, which counts as the latest.');
       out.push('5. As of date: ' + (o.asOf ? 'a row that says active and has an end date before ' + o.asOf + ' is "Open after its end date".' : 'not set, so the open-after-end check is skipped.'));

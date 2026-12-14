@@ -11,7 +11,7 @@ Each difference is a dict: case, record (the match key the record is known by), 
 in A), b (row indexes in B). A record can carry several differences.
 
 How rows are matched, in order:
-  1. Exact key. A pair whose names disagree (every paired column with "name" in it, read as the
+  1. Exact key. A pair whose names disagree (every paired person-name column, see is_person_name, read as the
      same name as described under name_written_differently) is not a match: the row goes on to step 3.
   2. Key written differently (also an exact match whose keys differ only by a space at either end): equal after trimming, removing spaces, upper-casing and dropping
      leading zeros in each run of digits ("0012" and "12", " w10158" and "W10158").
@@ -149,10 +149,40 @@ def _end_column(rows):
     return None
 
 
+# Column roles come from the whole column name, as in engine.js (isPersonName, isStatusName). Names are compared
+# after lower case and removing everything but letters and digits; synonyms map to the first name in their group.
+_NAME_SYNONYMS = {"givenname": "firstname", "forename": "firstname", "first": "firstname",
+                  "surname": "lastname", "familyname": "lastname", "last": "lastname",
+                  "workerstatus": "status", "employmentstatus": "status", "assignmentstatus": "status"}
+_PERSON_NAMES = {"name", "fullname", "firstname", "lastname", "workername", "employeename", "personname"}
+
+
+def _canon(col: str) -> str:
+    n = re.sub(r"[^a-z0-9]", "", str(col).lower())
+    return _NAME_SYNONYMS.get(n, n)
+
+
+def _words(col: str) -> list:
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", str(col))
+    spaced = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", spaced)
+    return [w for w in re.split(r"[^a-z0-9]+", spaced.lower()) if w]
+
+
+def is_person_name(col: str) -> bool:
+    """A person's name column: name, full_name, first_name, last_name (and synonyms), worker/employee/person name.
+    manager_name, supplier_name and department_name are ordinary columns."""
+    return _canon(col) in _PERSON_NAMES
+
+
+def is_status_name(col: str) -> bool:
+    """A status column: a status synonym or "status" as a whole word. state and work_state are not statuses."""
+    return _canon(col) == "status" or "status" in _words(col)
+
+
 def compare(a_rows, b_rows, pairs, key_a, key_b, as_of=None):
-    names = [(ca, cb) for ca, cb in pairs if "name" in ca.lower()]
+    names = [(ca, cb) for ca, cb in pairs if is_person_name(ca)]
     starts = [(ca, cb) for ca, cb in pairs if re.search(r"start|begin|hire", ca, re.I)]
-    status = [(ca, cb) for ca, cb in pairs if re.search(r"status|state", ca, re.I)]
+    status = [(ca, cb) for ca, cb in pairs if is_status_name(ca)]
 
     def name_of(row, side):
         return tuple(norm_name(row[c[side]]) for c in names)

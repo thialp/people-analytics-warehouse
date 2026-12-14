@@ -464,12 +464,12 @@ button,input,select{font:inherit;color:inherit}
     res.cases.forEach((c) => { if (COPY[c.id]) c.description = COPY[c.id]; });
     const byCase = new Map();
     res.differences.forEach((d) => { if (!byCase.has(d.caseId)) byCase.set(d.caseId, []); byCase.get(d.caseId).push(d); });
-    const endCol = (h) => h.findIndex((x) => /(^|[^a-z])(end|finish)/i.test(x));
-    const nameCols = pairs.filter((p) => /name/i.test(p.a));
+    // column roles come from the engine, so the page reads the same name, status and end columns it matched on
+    const nameCols = pairs.filter((p) => T.isPersonName(p.a));
     const startPair = pairs.find((p) => /start|begin|hire/i.test(p.a));
-    const statusPair = pairs.find((p) => /status|state/i.test(p.a));
+    const statusPair = pairs.find((p) => T.isStatusName(p.a));
     S = { a, b, keyA, keyB, pairs, asOf, res, byCase, dec: D.createDecisions(res), nameA: F.a.name, nameB: F.b.name,
-      nA: a.rows.length, nB: b.rows.length, endA: endCol(a.header), endB: endCol(b.header), nameCols, startPair, statusPair, prevMd: '', open: new Map() };
+      nA: a.rows.length, nB: b.rows.length, endA: T.endColumn(a.header, a.rows), endB: T.endColumn(b.header, b.rows), nameCols, startPair, statusPair, prevMd: '', open: new Map() };
     hook.compares++;
     abortReview();
     selected = null;
@@ -507,8 +507,20 @@ button,input,select{font:inherit;color:inherit}
     return d.rowA !== null ? rowLabel('a', d.rowA) : rowLabel('b', d.rowB);
   }
   function isNameCol(col) { return S.nameCols.some((p) => p.a === col || p.b === col); }
-  function view(d) {
+  // A raw cell value for Claude: a date keeps its year, any other value keeps its first and last two characters.
+  function maskRaw(x) {
+    const t = String(x);
+    if (t === '' || t === '?' || t === 'blank') return t;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)) return t.slice(0, 4) + '-••-••';
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)) return '••/••/' + t.slice(-4);
+    return T.maskKey(t);
+  }
+  // forClaude: every value is masked by where it came from. Keys go through showKey and names through maskName
+  // on the page too; cell values (dates, statuses, any other column) are masked only for Claude. Labels the page
+  // writes itself ("row 12 in List A", "ends", "?") are not data and stay as they are.
+  function view(d, forClaude) {
     const v = { field: '', a: null, b: null, note: '' }, id = d.caseId;
+    const raw = forClaude ? maskRaw : (x) => x;
     const one = (side, text) => { if (side === 'a') v.a = text; else v.b = text; };
     if (id === 'in_a_only' || id === 'in_b_only') {
       const side = id === 'in_a_only' ? 'a' : 'b', rows = side === 'a' ? d.rowsA : d.rowsB;
@@ -526,7 +538,7 @@ button,input,select{font:inherit;color:inherit}
       }
       if (col >= 0) {
         v.field = f.header[col].replace(/[_-]+/g, ' ') + ' of each row';
-        one(side, rows.map((r) => String(f.rows[r][col] || '').trim() || 'blank').join(', '));
+        one(side, rows.map((r) => raw(String(f.rows[r][col] || '').trim() || 'blank')).join(', '));
       } else {
         v.field = 'Rows';
         one(side, rows.map((r) => rowLabel(side, r)).join(', '));
@@ -539,17 +551,17 @@ button,input,select{font:inherit;color:inherit}
       const side = d.rowsA.length ? 'a' : 'b', rows = side === 'a' ? d.rowsA : d.rowsB;
       const sp = S.startPair, start = sp ? cell(side, rows[1], side === 'a' ? sp.a : sp.b) : '';
       v.field = 'Two ids, same name';
-      one(side, showKey(d.keyA || d.keyB) + ' ends ' + (endOf(side, rows[0]) || '?') + ', ' + showKey(d.record) + ' starts ' + (start || '?'));
+      one(side, showKey(d.keyA || d.keyB) + ' ends ' + raw(endOf(side, rows[0]) || '?') + ', ' + showKey(d.record) + ' starts ' + raw(start || '?'));
     } else if (id === 'same_row:open_after_end') {
       const side = d.side === 'b' ? 'b' : 'a', idx = side === 'a' ? d.rowA : d.rowB, st = S.statusPair;
       v.field = 'Status and ' + String(d.field).replace(/[_-]+/g, ' ');
-      one(side, (st ? cell(side, idx, side === 'a' ? st.a : st.b) + ', ' : '') + 'ends ' + (side === 'a' ? d.valueA : d.valueB));
+      one(side, (st ? raw(cell(side, idx, side === 'a' ? st.a : st.b)) + ', ' : '') + 'ends ' + raw(side === 'a' ? d.valueA : d.valueB));
       v.note = 'as of ' + S.asOf;
     } else {
       v.field = String(d.field || '').replace(/[_-]+/g, ' ');
       const nm = isNameCol(d.field);
-      v.a = d.valueA === null ? null : (nm ? maskName(d.valueA) : d.valueA);
-      v.b = d.valueB === null ? null : (nm ? maskName(d.valueB) : d.valueB);
+      v.a = d.valueA === null ? null : (nm ? maskName(d.valueA) : raw(d.valueA));
+      v.b = d.valueB === null ? null : (nm ? maskName(d.valueB) : raw(d.valueB));
       if (id === 'date_off_small' || id === 'date_off_large') {
         const gap = Math.abs(T.parseDate(d.valueA) - T.parseDate(d.valueB));
         v.note = gap + (gap === 1 ? ' day' : ' days') + ' apart';
@@ -558,20 +570,10 @@ button,input,select{font:inherit;color:inherit}
     v.field = v.field.charAt(0).toUpperCase() + v.field.slice(1);
     return v;
   }
-  // Every value masked, for Claude: keys and text keep a few characters, dates keep the year.
-  function maskAll(v) {
-    if (v === null || v === undefined || v === '') return v === '' ? '' : null;
-    return String(v).split(/(, | ends | starts | and )/).map((part) => {
-      if (/^(, | ends | starts | and )$/.test(part)) return part;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(part)) return part.slice(0, 4) + '-••-••';
-      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(part)) return '••/••/' + part.slice(-4);
-      return part.indexOf('••') >= 0 || /x{2,}/i.test(part) ? part : T.maskKey(part);
-    }).join('');
-  }
   function maskedExample(d) {
-    const v = view(d);
+    const v = view(d, true);
     return { key: d.caseId === 'same_person_two_ids' || d.keyA || d.keyB ? keyLabel(d) : 'no key', field: v.field,
-      list_a: maskAll(v.a), list_b: maskAll(v.b), note: v.note.replace(/as of .*/, 'as of the chosen date'), decision: S.dec.get(d.id) || 'blank' };
+      list_a: v.a, list_b: v.b, note: v.note.replace(/as of .*/, 'as of the chosen date'), decision: S.dec.get(d.id) || 'blank' };
   }
 
   function hiParts(a, b) {

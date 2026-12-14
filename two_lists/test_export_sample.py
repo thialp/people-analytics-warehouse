@@ -181,6 +181,23 @@ class RepeatedKeyTests(unittest.TestCase):
         diffs = reference_match.compare(a, b, PAIRS, "bw_worker_id", "bw_worker_id")
         self.assertEqual([d["a"] for d in diffs if d["case"] == "same_person_two_ids"], [[0, 2], [1, 3]])
 
+    def test_roles_come_from_whole_column_names(self):
+        """Mirrors the engine tests: manager_name is not a person name, work_state is not a status."""
+        cols = ["first_name", "last_name", "manager_name", "start_date"]
+        a = [{"id": "W1", "first_name": "Ana", "last_name": "Lee", "manager_name": "Rui Diaz", "start_date": "2024-01-08"},
+             {"id": "W2", "first_name": "Bo", "last_name": "Kim", "manager_name": "Rui Diaz", "start_date": "2024-02-05"}]
+        b = [dict(a[0]), dict(a[1], manager_name="Mo Saleh")]
+        diffs = reference_match.compare(a, b, [(c, c) for c in cols], "id", "id")
+        self.assertEqual([d["case"] for d in diffs], ["field_differs:manager_name"])
+        a = [{"id": "W1", "name": "Ana Lee", "work_state": "Active", "end_date": "2025-01-31"}]
+        b = [dict(a[0], work_state="TX")]
+        diffs = reference_match.compare(a, b, [("name", "name"), ("work_state", "work_state")], "id", "id",
+                                        as_of="2026-06-30")
+        self.assertEqual([d["case"] for d in diffs], ["field_differs:work_state"])
+        self.assertTrue(all(map(reference_match.is_person_name, ["name", "Full Name", "first_name", "Surname"])))
+        self.assertFalse(any(map(reference_match.is_person_name, ["supplier_name", "job_name", "department_name"])))
+        self.assertFalse(any(map(reference_match.is_status_name, ["state", "work_state"])))
+
 
 if __name__ == "__main__":
     unittest.main()

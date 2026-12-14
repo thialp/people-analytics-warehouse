@@ -155,6 +155,24 @@
     return CANON[n] || n;
   }
 
+  // Column roles are read from the whole name, never from a part of it. A person's name is one of these columns
+  // (after lower case and removing everything but letters and digits); "manager_name", "supplier_name" and
+  // "department_name" are ordinary columns.
+  var PERSON_NAMES = { name: 1, fullname: 1, firstname: 1, lastname: 1, workername: 1, employeename: 1, personname: 1 };
+  function isPersonName(col) {
+    var c = canon(col);
+    return c !== '' && PERSON_NAMES[c] === 1;
+  }
+  function words(col) {
+    return str(col).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  // A status column: a status synonym ("status", "WorkerStatus") or "status" as a whole word ("Contract Status").
+  // "state" and "work_state" are places, not statuses.
+  function isStatusName(col) {
+    return canon(col) === 'status' || words(col).indexOf('status') >= 0;
+  }
+
   // Shared columns, in List A order. Each B column pairs once. Columns with no partner are left out.
   function pairColumns(headerA, headerB) {
     var free = {}, pairs = [];
@@ -170,20 +188,24 @@
   // "Employee Number").
   var KEY_WORDS = { id: 1, key: 1, number: 1, num: 1, no: 1, code: 1, ref: 1 };
   function isKeyName(col) {
-    var words = str(col).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-    return words.length > 0 && KEY_WORDS[words[words.length - 1]] === 1;
+    var w = words(col);
+    return w.length > 0 && KEY_WORDS[w[w.length - 1]] === 1;
   }
 
   // The column pair to match on. A column holding names or mostly dates is never a key. Among the rest, the
   // score is the share of values the two columns have in common times how rarely a value repeats; a pair of
   // key-like names ("id", "*_id", "key", "number") adds 1, and the same key-like name on both sides adds 1 more,
   // so two files with an id column match on it even when a stray space or a repeat lowers its overlap.
+  // Built to stay fast on wide files: each column is read from its first SAMPLE non-blank values, a pair whose
+  // less unique column repeats more than half its values is skipped before the sets are compared (it is only
+  // tried when no other pair is left), and key-like pairs go first, so once one scores above 1 no other pair
+  // can beat it and the rest are not compared.
+  var KEY_SAMPLE = 2000;
   function guessKeys(headerA, rowsA, headerB, rowsB) {
     function stats(header, rows) {
       return header.map(function (h, c) {
         var s = new Set(), filled = 0, dates = 0;
-        for (var i = 0; i < rows.length; i++) {
+        for (var i = 0; i < rows.length && filled < KEY_SAMPLE; i++) {
           var raw = trim(rows[i][c]), v = normKey(raw);
           if (v === '') continue;
           s.add(v); filled++;
@@ -193,19 +215,36 @@
         return { set: s, uniq: filled ? s.size / filled : 0, excluded: excluded, keyName: isKeyName(h), canon: canon(h) };
       });
     }
-    var sa = stats(headerA, rowsA), sb = stats(headerB, rowsB), best = null, bestScore = 0;
+    var sa = stats(headerA, rowsA), sb = stats(headerB, rowsB);
+    var keyPairs = [], others = [], weak = [];
     for (var i = 0; i < sa.length; i++) {
       for (var j = 0; j < sb.length; j++) {
         var x = sa[i], y = sb[j];
         if (!x.set.size || !y.set.size || x.excluded || y.excluded) continue;
-        var small = x.set.size <= y.set.size ? x.set : y.set, big = small === x.set ? y.set : x.set, shared = 0;
-        small.forEach(function (v) { if (big.has(v)) shared++; });
-        var score = (shared / Math.max(x.set.size, y.set.size)) * Math.min(x.uniq, y.uniq);
-        if (x.keyName && y.keyName) score += 1 + (x.canon === y.canon ? 1 : 0);
-        if (Math.min(x.uniq, y.uniq) < 0.5) score *= 0.25;
-        if (score > bestScore + 1e-12) { bestScore = score; best = { keyA: headerA[i], keyB: headerB[j] }; }
+        var p = { i: i, j: j, x: x, y: y };
+        if (Math.min(x.uniq, y.uniq) < 0.5) weak.push(p);
+        else if (x.keyName && y.keyName) keyPairs.push(p);
+        else others.push(p);
       }
     }
+    // same key-like name first, then other key-like pairs, each in file order
+    keyPairs.sort(function (p, q) {
+      return ((q.x.canon === q.y.canon) - (p.x.canon === p.y.canon)) || (p.i - q.i) || (p.j - q.j);
+    });
+    var best = null, bestScore = 0;
+    function score(p) {
+      var x = p.x, y = p.y;
+      var small = x.set.size <= y.set.size ? x.set : y.set, big = small === x.set ? y.set : x.set, shared = 0;
+      small.forEach(function (v) { if (big.has(v)) shared++; });
+      var sc = (shared / Math.max(x.set.size, y.set.size)) * Math.min(x.uniq, y.uniq);
+      if (x.keyName && y.keyName) sc += 1 + (x.canon === y.canon ? 1 : 0);
+      if (Math.min(x.uniq, y.uniq) < 0.5) sc *= 0.25;
+      if (sc > bestScore + 1e-12) { bestScore = sc; best = { keyA: headerA[p.i], keyB: headerB[p.j] }; }
+    }
+    keyPairs.forEach(score);
+    // a pair without key-like names scores at most 1
+    if (bestScore <= 1 + 1e-12) others.forEach(score);
+    if (!best) weak.forEach(score);
     return best || { keyA: null, keyB: null };
   }
 
@@ -261,6 +300,16 @@
     return i;
   }
 
+  // The end column of a file: the first column whose name has end or finish as a whole word and that holds a
+  // date in any row, or -1. The page uses it too, so both read the same column.
+  function endColumn(header, rows) {
+    for (var c = 0; c < header.length; c++) {
+      if (!isEndName(header[c])) continue;
+      for (var i = 0; i < rows.length; i++) if (parseDate(rows[i][c]) !== null) return c;
+    }
+    return -1;
+  }
+
   // a, b: parseCsv results. opts: {keyA, keyB, pairs: [{a, b}], asOf: 'yyyy-mm-dd' | m/d/yyyy | null}
   function compare(a, b, opts) {
     var keyAi = findColumn(a.header, opts.keyA), keyBi = findColumn(b.header, opts.keyB);
@@ -272,17 +321,10 @@
     });
     function cellA(i, c) { return str(aRows[i][c]); }
     function cellB(j, c) { return str(bRows[j][c]); }
-    var names = pairs.filter(function (p) { return p.name.toLowerCase().indexOf('name') >= 0; });
+    var names = pairs.filter(function (p) { return isPersonName(p.name); });
     var starts = pairs.filter(function (p) { return /start|begin|hire/i.test(p.name); });
-    var statuses = pairs.filter(function (p) { return /status|state/i.test(p.name); });
+    var statuses = pairs.filter(function (p) { return isStatusName(p.name); });
 
-    function endColumn(header, rows) {
-      for (var c = 0; c < header.length; c++) {
-        if (!isEndName(header[c])) continue;
-        for (var i = 0; i < rows.length; i++) if (parseDate(rows[i][c]) !== null) return c;
-      }
-      return -1;
-    }
     var endA = endColumn(a.header, aRows), endB = endColumn(b.header, bRows);
     var asOfDay = parseDate(opts.asOf);
     var statusP = statuses.length ? statuses[0] : null;
@@ -527,7 +569,8 @@
   }
 
   var API = { parseCsv: parseCsv, pairColumns: pairColumns, guessKeys: guessKeys, compare: compare, maskKey: maskKey,
-    normKey: normKey, parseDate: parseDate };
+    normKey: normKey, parseDate: parseDate, isPersonName: isPersonName, isStatusName: isStatusName,
+    isEndName: isEndName, endColumn: endColumn };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   globalThis.TwoLists = API;
 })();
