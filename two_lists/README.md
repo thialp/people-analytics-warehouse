@@ -2,7 +2,7 @@
 
 A small web page that compares two exports that should match, such as an HR list and a vendor list. It zips the two lists together, sorts every difference into a case, lets you decide each difference, and writes one `reconciliation.md` to hand to Claude Code. It opens on two exports of Arcadia Systems, the fictional company in this repository, and it accepts your own two files.
 
-The page is published as a Claude artifact on [Thiago Alpoin's Claude profile](https://claude.ai/u/thiagoalpoin). The link goes in here once the page is public.
+**[Open the page on Claude](https://claude.ai/artifact/BmMAU2u2EgzABNgz2gr5Fo)**, on [Thiago Alpoin's Claude profile](https://claude.ai/u/thiagoalpoin).
 
 ## In plain language
 
