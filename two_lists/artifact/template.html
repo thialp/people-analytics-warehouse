@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do your two lists agree?</title>
+<meta name="claude:search" content="A page that compares two CSV files that should match. The two lists close like a zipper, and the records that do not pair drop into bins, one per kind of difference. The visitor marks each difference as flag it, accepted or not sure, and the page writes one reconciliation.md that tells Claude Code how to match the lists and build one combined CSV that keeps every row. It opens on a synthetic sample: two exports of a fictional company's contractors that differ in 407 places on 383 records, the same gaps as a Tableau dashboard.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Young+Serif&display=swap">
+<style>
+/* Option I: periwinkle field, Young Serif with Figtree */
+:root{
+  --field:#ECEDF7; --paper:#F6F6FC; --head:#232A63; --ink:#3B4277; --soft:#5A6194; --support:#9AA2D8;
+  --accent:#4352C4; --accent-ink:#ffffff; --tint:rgba(67,82,196,.13);
+  --za:#4B5293; --zb:#8E97D2;
+  --line:rgba(35,42,99,.14); --hole:rgba(35,42,99,.16);
+  --dec-flag:#4352C4; --dec-ns:#C3C8EE; --dec-acc:#232A63; --door-frame:#9AA2D8; --door-leaf:#3B4277;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --field:#1D1D29; --paper:#23232F; --head:#DCDDF7; --ink:#BFC1E3; --soft:#A4A7D0; --support:#7880B8;
+    --accent:#9AA6FF; --accent-ink:#17172A; --tint:rgba(154,166,255,.16);
+    --za:#C9CDF3; --zb:#666DA5;
+    --line:rgba(220,221,247,.13); --hole:rgba(220,221,247,.16); color-scheme:dark;
+    --dec-flag:#9AA6FF; --dec-ns:#454B86; --dec-acc:#E4E6FB; --door-frame:#2B2B3A; --door-leaf:#7880B8;
+  }
+}
+:root[data-theme="dark"]{
+  --field:#1D1D29; --paper:#23232F; --head:#DCDDF7; --ink:#BFC1E3; --soft:#A4A7D0; --support:#7880B8;
+  --accent:#9AA6FF; --accent-ink:#17172A; --tint:rgba(154,166,255,.16);
+  --za:#C9CDF3; --zb:#666DA5;
+  --line:rgba(220,221,247,.13); --hole:rgba(220,221,247,.16); color-scheme:dark;
+  --dec-flag:#9AA6FF; --dec-ns:#454B86; --dec-acc:#E4E6FB; --door-frame:#2B2B3A; --door-leaf:#7880B8;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--field);color:var(--ink)}
+body{font-family:Figtree,system-ui,sans-serif;font-size:16px;line-height:1.55;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.12;margin:0;color:var(--head)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(20px,6vw,96px)}
+.lede{color:var(--soft);max-width:40em;margin:8px 0 0}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.solid{background:var(--head);border-color:var(--head);color:var(--field)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
+.eyebrow{font-size:13px;color:var(--soft)}
+.sel select,.sel input[type=date]{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background-color:var(--paper);color:var(--ink)}
+.sel select{padding:0 36px 0 12px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239AA2D8' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none}
+.sel input[type=date]{padding:0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;height:64px;gap:12px}
+.mark{font-size:14px;color:var(--soft)}
+.door{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--ink)}
+.door .panel{transform-origin:5px 4px;transform-box:view-box;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.door:hover .panel,.door:focus-visible .panel{transform:perspective(60px) rotateY(58deg)}
+
+/* hero */
+.hero{display:grid;gap:22px;padding-block:8px}
+.hero h1{font-size:clamp(38px,5vw,62px);line-height:1.05}
+.hero .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--ink);max-width:28ch;margin-top:14px}
+.privacy{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;color:var(--soft)}
+.files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drop{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 12px;border:1.5px dashed var(--support);border-radius:14px;background:var(--paper);cursor:pointer}
+.drop.over{border-color:var(--accent);border-style:solid}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .lbl{font-size:13px;color:var(--soft)}
+.drop .fn{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden}
+.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.foot{font-size:13px;color:var(--soft);margin:10px 0 0;max-width:46ch}
+.foot a{text-underline-offset:3px}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
+.keys{flex-direction:column;align-items:flex-start;gap:6px}
+.krow{display:flex;align-items:center;gap:8px;width:100%}
+.krow select{flex:0 1 auto;max-width:calc(50% - 22px);text-overflow:ellipsis}
+.krow2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;width:100%}
+.asof{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.pairs[open]{flex-basis:100%}
+@media (max-width:520px){.krow{flex-wrap:wrap}.krow select{max-width:100%;flex:1 1 100%}}
+.pairs{font-size:15px}
+.pairs summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.pairs .plist{display:grid;gap:6px;padding:4px 0 6px;max-width:460px}
+.pairs .prow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.pairs .pa{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.pairs .arr{color:var(--soft)}
+.pairs select{width:100%;font-size:15px}
+.pairs .pnote{font-size:13px;color:var(--soft);margin:2px 0 0}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px}
+.run .hint{font-size:13px;color:var(--soft)}
+.zipcol{position:relative}
+.zhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-4px;position:relative;z-index:1}
+.zagain{font-size:14px;min-height:32px}
+.stage{position:relative;min-height:clamp(484px,calc(100vh - 146px),624px)}
+@media (max-width:590px){.stage{min-height:444px}}
+.stage canvas{display:block;width:100%}
+@media (min-width:900px){
+  .hero{grid-template-columns:4.6fr 7.4fr;grid-template-areas:"t z" "s z";grid-template-rows:auto 1fr;column-gap:clamp(56px,6vw,96px);row-gap:24px;align-items:start;padding-top:28px}
+  .htxt{grid-area:t;padding-top:28px}.sel{grid-area:s}.zipcol{grid-area:z}
+}
+
+/* tally and bins */
+.numbers{text-align:center;padding-block:56px 8px}
+#tally{min-height:48px}
+#bins{min-height:96px}
+@media (max-width:520px){#tally{min-height:96px}}
+.tally{font-size:17px;color:var(--soft);margin:0}
+.tally .big{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:34px;color:var(--ink);margin:0 4px 0 0;vertical-align:-3px}
+.tally .sep{display:inline-block;width:28px}
+.bins{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 6px;margin-top:26px}
+.bin{display:flex;flex-direction:column;align-items:center;gap:4px;width:118px;padding:8px 4px 6px;border:1.5px solid transparent;border-radius:12px;background:transparent;cursor:pointer;color:var(--ink)}
+.bin:hover{background:var(--paper)}
+.bin[aria-pressed="true"]{background:var(--paper);border-color:var(--accent)}
+.tray{display:grid;grid-template-columns:repeat(6,8px);gap:2px;align-content:end;justify-content:center;min-height:30px;padding:0 5px 3px;border:1.4px solid var(--soft);border-top:0;border-radius:0 0 4px 4px;min-width:62px}
+.tray i{width:8px;height:5px;border-radius:2px;background:var(--accent);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.tray i.on{opacity:1;transform:none}
+.bin .n{font-family:"Young Serif",Georgia,serif;font-size:24px;line-height:1}
+.bin .t{font-size:13px;line-height:1.25;color:var(--soft)}
+.bin .s{font-size:13px;line-height:1.2;color:var(--soft)}
+@media (max-width:520px){.bin{width:31%}.tally .sep{display:block;height:2px}}
+
+/* decide */
+.caseband{margin-top:88px}
+.caseband .lede{max-width:46em}
+.cases{padding-block:0 28px}
+.casegrid{display:grid;gap:28px;margin-top:28px}
+#cards{display:grid;gap:14px;align-content:start}
+.ccard{background:var(--field);border-radius:16px;padding:22px;border:1px solid var(--line);scroll-margin-top:16px}
+.ccard.flash{animation:flash 1.4s ease-out}
+@keyframes flash{from{border-color:var(--accent)}to{border-color:var(--line)}}
+.ctop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cn{font-size:14px;color:var(--soft)}
+.cn .big{font-family:"Young Serif",Georgia,serif;font-size:26px;color:var(--ink);margin-right:4px}
+.ccard h3{font-size:22px;margin-top:2px}
+.ccard > p{margin:6px 0 0}
+.csum{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.csum .k{color:var(--ink);font-weight:600}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.group .btn{min-height:40px;font-size:15px}
+.gmsg{font-size:13px;color:var(--soft);flex-basis:100%;min-height:1em;margin:0}
+.exs{display:grid;gap:8px;margin-top:12px}
+.rrow.ex > div{background:color-mix(in srgb,var(--accent) 6%,var(--field))}
+.recs{margin-top:14px;border-top:1px solid var(--line)}
+.recs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;list-style-position:inside}
+.rlist{display:grid;gap:8px;padding-bottom:4px}
+.lfoot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px}
+.lfoot .shown{font-size:13px;color:var(--soft)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;border-radius:10px;overflow:hidden;background:var(--line)}
+.rrow > div{background:var(--field);padding:6px 10px}
+.rrow .f{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--soft);padding:5px 10px}
+.rrow .f .key{font-family:var(--mono);color:var(--ink)}
+.rrow .side-l{font-size:13px;color:var(--soft)}
+.rrow .v{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.rrow .acts{grid-column:1/-1;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px}
+.rrow .acts .btn{min-height:40px;padding:0 13px;font-size:14px;border-width:1.2px}
+.v mark{background:var(--tint);color:var(--head);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px;padding:0 1px}
+.v .none{color:var(--soft);font-family:Figtree,sans-serif;font-style:italic}
+.choice[aria-pressed="true"],.gbtn[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:var(--field)}
+.choice[data-v="flag"][aria-pressed="true"],.gbtn[data-v="flag"][aria-pressed="true"]{background:var(--dec-flag);border-color:var(--dec-flag);color:var(--accent-ink)}
+.choice[data-v="not_sure"][aria-pressed="true"]{background:var(--dec-ns);border-color:var(--dec-ns);color:var(--head)}
+
+.panel{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fname{font-family:var(--mono);font-size:15px;font-weight:600}
+.prog{font-size:13px;color:var(--soft)}
+.bar{display:flex;gap:2px;height:14px;border-radius:999px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%;transition:width .4s ease}
+#seg-flag{background:var(--dec-flag)}#seg-not_sure{background:var(--dec-ns)}#seg-accepted{background:var(--dec-acc)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .k{color:var(--ink);font-weight:600}
+.term{border-radius:12px;overflow:hidden;background:#16182A;border:1px solid rgba(255,255,255,.06)}
+.tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#1F2236;color:#9A9EC4;font-family:var(--mono);font-size:13px}
+.tbar i{width:9px;height:9px;border-radius:50%;background:#3A3E5C}
+.tbar span{margin-left:8px}
+.term pre{position:relative;margin:0;max-height:min(52vh,480px);overflow:auto;background:#16182A;color:#D7D9F0;padding:14px 0;font-family:var(--mono);font-size:13px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#3A3E5C #16182A}
+.term pre span{display:block;min-height:21px;padding:0 16px}
+.term pre .h{font-weight:700;color:#FFFFFF}
+.term pre .dim{color:#9A9EC4}
+.term pre .fresh{background:#2C3052;color:#FFFFFF;box-shadow:inset 3px 0 0 #8E97D2}
+.term pre .typing{animation:type .6s steps(24,end)}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.pbody{display:grid;gap:16px}
+.pacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.why{font-size:14px;color:var(--soft);margin:0}
+.paste{font-size:13px;color:var(--soft);margin:0;flex-basis:100%}
+.mtoggle{display:none}
+@media (min-width:900px){
+  .casegrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .panel{position:sticky;top:16px}
+}
+@media (max-width:899px){
+  .panel{position:sticky;bottom:0;border-radius:16px;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:10px 16px 12px;gap:8px;z-index:2}
+  .panel .pbody,.panel .legend{display:none}
+  .panel.open{display:flex;flex-direction:column;max-height:60vh;max-height:60svh;position:fixed;left:clamp(20px,6vw,96px);right:clamp(20px,6vw,96px);bottom:0;border-radius:16px 16px 0 0}
+  .panel.open .legend{display:flex}
+  .panel.open .pbody{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
+  .panel.open .why{display:none}
+  .panel.open .ph{display:none}
+  .panel.open .term{display:flex;flex-direction:column;min-height:24vh;flex:1 1 auto}
+  .panel.open pre{max-height:none;min-height:0;flex:1 1 auto}
+  .panel.open .pacts{flex-wrap:wrap;gap:4px 10px}
+  .panel.open .pacts .btn{flex:0 0 auto}
+  .panel.open .pacts .prog{flex:1 1 0;font-size:13px;line-height:1.3}
+  .panel.open .paste{flex-basis:100%}
+  .panel.open .pacts{flex:0 0 auto}
+  .mtoggle{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-size:15px}
+  .mtoggle .lbl{text-decoration:underline;text-underline-offset:3px;white-space:nowrap;flex:0 0 auto}
+  .mtoggle #mbarTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* why and twin */
+.lower{display:grid;gap:48px;padding-top:96px;padding-bottom:48px}
+.note p{margin:10px 0 0;max-width:40em}
+.gh{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
+.twin a.shot{display:block;margin-top:28px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.twin img{display:block;width:100%;height:auto}
+.twin p{margin:10px 0 0}
+.twin .btn{margin-top:12px}
+.climbfig{margin:28px 0 24px;width:min(470px,100%)}
+.climbfig .climb{--peri:var(--support);--accent:initial;--rope:#B5651D;display:block}
+.climbfig svg{display:block;width:100%;height:auto}
+@media (min-width:900px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(56px,6vw,96px);align-items:start}}
+
+/* review */
+.review{padding-block:28px 32px;margin-top:24px}
+.review::before{content:"";display:block;border-top:1px solid var(--line);margin-bottom:28px}
+.review h3{font-family:Figtree,system-ui,sans-serif;font-weight:600;font-size:16px}
+.review p{margin:4px 0 0;font-size:14px;color:var(--soft);max-width:60ch}
+.review .racts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.review .rmsg{font-size:13px;color:var(--soft)}
+.review .rout{margin-top:12px;max-width:70ch;white-space:pre-wrap;font-size:15px;color:var(--ink)}
+.review .rlabel{font-size:13px;color:var(--soft);margin-top:12px}
+
+.pfoot{border-top:1px solid var(--line);padding:14px 0 26px;font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <span class="mark">Arcadia Systems (a fictional company)</span>
+  <a class="door" href="https://www.linkedin.com/in/thiagoalpoin" target="_blank" rel="noopener" aria-label="A door">
+    <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="3" y="2" width="14" height="20" rx="1" fill="var(--door-frame)" stroke="currentColor" stroke-width="1.6"/><g class="panel"><rect x="5" y="4" width="10" height="18" fill="var(--door-leaf)" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="1" fill="var(--field)"/></g></svg>
+  </a>
+</header>
+
+<main>
+<section class="wrap hero" aria-labelledby="title">
+  <div class="htxt">
+    <h1 id="title">Do your two lists agree?</h1>
+    <p class="lede">Drop in two exports that should match. The page zips them together and sorts every difference it finds into a case.</p>
+    <span class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Your files stay in your browser.</span>
+  </div>
+  <div class="zipcol">
+    <div class="zhead" id="zhead" style="visibility:hidden"><button class="linkbtn zagain" id="replay" type="button">Zip again</button></div>
+    <div class="stage" id="stage"><canvas id="zip" role="img" aria-label="List A and List B drawn as the two sides of a zipper, one tooth per row. Rows that pair close; rows with a difference drop out."></canvas></div>
+  </div>
+  <div class="sel">
+    <div class="files">
+      <label class="drop" id="dropA"><span class="lbl">List A</span><span class="fn" id="fnA" title="bridgeway_2026-06-30.csv">bridgeway_2026-06-30.csv</span><input type="file" accept=".csv,.txt,text/csv" id="fileA" aria-label="Choose the List A CSV file"></label>
+      <label class="drop" id="dropB"><span class="lbl">List B</span><span class="fn" id="fnB" title="keystone_2026-06-30.csv">keystone_2026-06-30.csv</span><input type="file" accept=".csv,.txt,text/csv" id="fileB" aria-label="Choose the List B CSV file"></label>
+    </div>
+    <p class="foot" id="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/two_lists" target="_blank" rel="noopener">Sample files</a> loaded. Click a box to choose your own file.</p>
+    <div class="keys">
+      <span>Match on</span>
+      <div class="krow"><select id="keyA" aria-label="Key column in List A"><option>bw_worker_id</option></select><span>and</span><select id="keyB" aria-label="Key column in List B"><option>bw_worker_id</option></select></div>
+      <div class="krow2">
+        <label class="asof"><span>As of</span><input type="date" id="asOf" aria-describedby="asOfNote"></label>
+        <span id="asOfNote" hidden>A row that says active with an end date before this date counts as a difference.</span>
+        <details class="pairs" id="pairs">
+          <summary id="pairsSum">Columns compared (5)</summary>
+          <div class="plist" id="plist"></div>
+          <p class="pnote">Each List A column is compared with the List B column beside it. Pick "Not compared" to leave one out.</p>
+        </details>
+      </div>
+    </div>
+    <div class="run"><button class="btn solid" id="runBtn" type="button">Compare the lists</button><span class="hint" id="runHint" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<section class="wrap numbers" id="numbers" aria-label="What the zipper found">
+  <p class="tally" id="tally" aria-live="polite"></p>
+  <div class="bins" id="bins" role="group" aria-label="Cases found. Each bin opens its card below."></div>
+</section>
+
+<section class="caseband" aria-labelledby="casesH"><div class="wrap cases">
+  <h2 id="casesH">Decide each record</h2>
+  <p class="lede">Every difference sits in its case. Mark each one, or set a whole case at once. Only you know what your business accepts.</p>
+  <div class="casegrid">
+    <div id="cards"></div>
+    <aside class="panel" id="panel" aria-labelledby="mdName">
+      <button class="mtoggle" id="mtoggle" type="button" aria-expanded="false" aria-controls="pbody"><span id="mbarTxt"></span><span class="lbl">Show the file</span></button>
+      <div class="bar" role="img" id="bar" aria-label="How the differences are decided"><span id="seg-flag"></span><span id="seg-not_sure"></span><span id="seg-accepted"></span></div>
+      <div class="legend"><span><i style="background:var(--dec-flag)"></i><span class="k" id="n-flag">0</span> flagged</span><span><i style="background:var(--dec-ns)"></i><span class="k" id="n-not_sure">0</span> not sure</span><span><i style="background:var(--dec-acc)"></i><span class="k" id="n-accepted">0</span> accepted</span><span><i style="background:var(--line)"></i><span class="k" id="n-open">0</span> unanswered, of <span id="n-tot">0</span> differences</span></div>
+      <div class="pbody" id="pbody">
+        <div class="ph"><span class="fname" id="mdName">reconciliation.md</span><span class="prog" id="prog"></span></div>
+        <p class="why">One file for Claude Code. It says how to match, what you decided for every difference, and asks for one combined CSV that keeps every row.</p>
+        <div class="term"><div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>reconciliation.md</span></div><pre id="rulesPre" tabindex="0" aria-label="reconciliation.md preview"></pre></div>
+        <div class="pacts"><button class="btn solid" id="copyBtn" type="button">Copy</button><span class="prog" id="copyMsg" aria-live="polite"></span><p class="paste">Paste it into Claude Code next to your two files.</p></div>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="wrap lower">
+  <div class="note">
+    <h2>Why I built this</h2>
+    <figure class="climbfig"><span class="climb"><!--@CLIMB@--></span></figure>
+    <p>I have built tools to compare data since the start of my career. The tools changed: lookups in a spreadsheet, then macros, then SQL, then Python, and now agents. The question stayed the same. How do we bring two sets of data together and trust the result?</p>
+    <p>I compare two files often, so I built a page I can open whenever I need it. The zipper finds the differences in seconds. Each one still needs a person to say what it means, and the reconciliation file carries those answers to Claude Code.</p>
+    <a class="gh" href="https://github.com/thialp/people-analytics-warehouse/tree/main/two_lists" rel="noopener" target="_blank"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>The code and the sample files are on GitHub</a>
+  </div>
+  <div class="twin">
+    <h2>The same idea at enterprise scale</h2>
+    <p>Contingent Workforce Reconciliation compares a vendor system with an HR system at every month-end close for Arcadia, a fictional company. Each gap gets one of 9 flags, belongs to one of 5 risks and points to one of 3 places to fix, so Finance knows how much of the report is at risk before it runs. On the sample above, this page finds the same 407 differences.</p>
+    <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/ContingentWorkforceReconciliationArcadiaSystems/Dashboard" target="_blank" rel="noopener"><img src="img/cw_dashboard.webp" alt="The Contingent Workforce Reconciliation dashboard: a flow from flags to risks to places to fix, a gap list and a ticket timeline." width="1400" height="847" loading="lazy"></a>
+    <a class="btn solid" href="https://public.tableau.com/app/profile/thialp/viz/ContingentWorkforceReconciliationArcadiaSystems/Dashboard" target="_blank" rel="noopener">Open it on Tableau Public</a>
+  </div>
+</section>
+
+<section class="wrap review" id="review" aria-labelledby="revH" hidden>
+  <h3 id="revH">Ask Claude to review this page</h3>
+  <p>Claude reads the counts per case and a few masked examples through two page tools, never a full row, and points out the differences worth a second look.</p>
+  <div class="racts"><button class="btn" id="reviewBtn" type="button">Ask Claude to review</button><span class="rmsg" id="reviewMsg" aria-live="polite"></span></div>
+  <p class="rlabel" id="reviewLabel" hidden></p>
+  <div class="rout" id="reviewOut" aria-live="polite"></div>
+</section>
+</main>
+<footer class="pfoot"><div class="wrap">The sample pair is synthetic. Arcadia Systems is a fictional company, and every name in it is made up.</div></footer>
+
+<script>
+/*@ENGINE@*/
+</script>
+<script>
+/*@DECISIONS@*/
+</script>
+<script>
+/* ---- page ---- */
+(() => {
+  'use strict';
+  const T = globalThis.TwoLists, D = globalThis.TwoListsDecisions;
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SAMPLE_AS_OF = '@SAMPLE_AS_OF@';
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const hook = window.__twoLists = { zipDone: false, firstFrame: 0, compares: 0 };
+
+  // ---- copy the engine leaves to the page
+  const COPY = {
+    same_person_two_ids: 'Two ids, same name. In one list, one id ends the day before the other starts.'
+  };
+  const LABEL = { flag: 'Flag it', accepted: 'Accepted', not_sure: 'Not sure' };
+
+  // ---- files
+  const F = { a: null, b: null };
+  let pending = false, S = null;
+  const pairChoice = new Map(); // List A column -> List B column, or '' for not compared
+
+  function fillSelect(sel, header, value) {
+    sel.textContent = '';
+    header.forEach((h) => { const o = el('option', '', h); o.value = h; sel.append(o); });
+    sel.value = header.includes(value) ? value : (header[0] || '');
+  }
+  function guessAll() {
+    const a = F.a.parsed, b = F.b.parsed;
+    const g = T.guessKeys(a.header, a.rows, b.header, b.rows);
+    fillSelect($('keyA'), a.header, g.keyA);
+    fillSelect($('keyB'), b.header, g.keyB);
+    pairChoice.clear();
+    T.pairColumns(a.header, b.header).forEach((p) => pairChoice.set(p.a, p.b));
+    renderPairs();
+  }
+  function renderPairs() {
+    const a = F.a.parsed, b = F.b.parsed, keyA = $('keyA').value, keyB = $('keyB').value, box = $('plist');
+    box.textContent = '';
+    let n = 0;
+    a.header.forEach((h) => {
+      if (h === keyA) return;
+      const row = el('div', 'prow'), sel = el('select');
+      sel.setAttribute('aria-label', 'List B column compared with ' + h);
+      const none = el('option', '', 'Not compared'); none.value = ''; sel.append(none);
+      b.header.forEach((x) => { if (x === keyB) return; const o = el('option', '', x); o.value = x; sel.append(o); });
+      const cur = pairChoice.get(h) || '';
+      sel.value = cur && cur !== keyB ? cur : '';
+      if (sel.value) n++;
+      sel.addEventListener('change', () => { pairChoice.set(h, sel.value); pending = true; renderPairs(); updateRun(); });
+      row.append(el('span', 'pa', h), el('span', 'arr', 'with'), sel);
+      box.append(row);
+    });
+    $('pairsSum').textContent = 'Columns compared (' + n + ')';
+  }
+  function readPairs() {
+    const keyA = $('keyA').value, keyB = $('keyB').value, out = [];
+    F.a.parsed.header.forEach((h) => { const x = pairChoice.get(h); if (x && h !== keyA && x !== keyB) out.push({ a: h, b: x }); });
+    return out;
+  }
+  // A long file name is cut in the middle, so its end (date and extension) stays visible.
+  function setFileName(node, name) {
+    node.dataset.full = name; node.title = name; node.textContent = name;
+    if (node.scrollWidth <= node.clientWidth) return;
+    let tail = Math.min(name.length - 1, Math.max(8, name.length - name.lastIndexOf('_'))), head = name.length - tail - 1;
+    const fits = () => { node.textContent = name.slice(0, head) + '…' + name.slice(-tail); return node.scrollWidth <= node.clientWidth; };
+    while (head > 2) { if (fits()) return; head--; }
+    while (tail > 4) { if (fits()) return; tail--; }
+  }
+  function fitFileNames() { ['fnA', 'fnB'].forEach((id) => setFileName($(id), $(id).dataset.full || $(id).textContent)); }
+  fitFileNames();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFileNames);
+  window.addEventListener('resize', fitFileNames);
+  function updateRun() {
+    const ready = !!(F.a && F.b) && F.a.user === F.b.user;
+    $('runBtn').disabled = !ready;
+    let hint = '';
+    if (!F.a || !F.b) hint = 'Pick both files first.';
+    else if (!ready) hint = 'Pick both files first. Choose your List ' + (F.a.user ? 'B' : 'A') + ' file too.';
+    else if (pending) hint = 'Ready. The page reads the lists when you compare.';
+    $('runHint').textContent = hint;
+    const foot = $('foot');
+    if (F.a && F.b && (F.a.user || F.b.user)) {
+      foot.textContent = F.a.user && F.b.user ? 'Your two files are loaded. They stay in this browser.'
+        : 'Your file is in List ' + (F.a.user ? 'A' : 'B') + '. The other box still holds a sample file.';
+    }
+  }
+  function take(which, file) {
+    if (!file) return;
+    const hint = $('runHint');
+    if (/\.(xlsx|xlsm|xls|numbers|ods)$/i.test(file.name)) { hint.textContent = 'Save your sheet as CSV first.'; return; }
+    file.text().then((text) => {
+      const parsed = T.parseCsv(text);
+      if (!parsed.header.length || !parsed.rows.length) { hint.textContent = file.name + ' has no rows to compare.'; return; }
+      F[which] = { name: file.name, parsed, user: true };
+      setFileName($(which === 'a' ? 'fnA' : 'fnB'), file.name);
+      $('asOf').value = todayIso();
+      guessAll();
+      pending = true; updateRun();
+    }, () => { hint.textContent = 'The browser could not read ' + file.name + '.'; });
+  }
+  [['a', 'fileA', 'dropA'], ['b', 'fileB', 'dropB']].forEach(([w, inp, drop]) => {
+    const input = $(inp), box = $(drop);
+    input.addEventListener('change', () => { take(w, input.files[0]); input.value = ''; });
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('over'));
+    box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('over'); take(w, e.dataTransfer.files[0]); });
+  });
+  $('keyA').addEventListener('change', () => { pending = true; renderPairs(); updateRun(); });
+  $('keyB').addEventListener('change', () => { pending = true; renderPairs(); updateRun(); });
+  $('asOf').addEventListener('change', () => { pending = true; updateRun(); });
+
+  // ---- compare
+  function compareNow() {
+    const a = F.a.parsed, b = F.b.parsed, keyA = $('keyA').value, keyB = $('keyB').value;
+    const pairs = readPairs(), asOf = $('asOf').value || null;
+    let res;
+    try { res = T.compare(a, b, { keyA, keyB, pairs, asOf }); } catch (e) { $('runHint').textContent = 'The lists could not be compared: ' + e.message; return false; }
+    res.cases.forEach((c) => { if (COPY[c.id]) c.description = COPY[c.id]; });
+    const byCase = new Map();
+    res.differences.forEach((d) => { if (!byCase.has(d.caseId)) byCase.set(d.caseId, []); byCase.get(d.caseId).push(d); });
+    // column roles come from the engine, so the page reads the same name, status and end columns it matched on
+    const nameCols = pairs.filter((p) => T.isPersonName(p.a));
+    const startPair = pairs.find((p) => /start|begin|hire/i.test(p.a));
+    const statusPair = pairs.find((p) => T.isStatusName(p.a));
+    S = { a, b, keyA, keyB, pairs, asOf, res, byCase, dec: D.createDecisions(res), nameA: F.a.name, nameB: F.b.name,
+      nA: a.rows.length, nB: b.rows.length, endA: T.endColumn(a.header, a.rows), endB: T.endColumn(b.header, b.rows), nameCols, startPair, statusPair, prevMd: '', open: new Map() };
+    hook.compares++;
+    abortReview();
+    selected = null;
+    buildBins(); renderCards(); renderMd(false); buildSlots();
+    return true;
+  }
+  $('runBtn').addEventListener('click', () => {
+    if ($('runBtn').disabled) return;
+    pending = false;
+    if (!compareNow()) return;
+    updateRun();
+    layout(); run();
+    if (!reduce) $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // ---- what a difference shows on the page (keys and names masked)
+  function cell(side, idx, col) {
+    const f = side === 'a' ? S.a : S.b, c = f.header.indexOf(col);
+    return c < 0 || idx === null || idx === undefined ? '' : String(f.rows[idx][c] === undefined ? '' : f.rows[idx][c]).trim();
+  }
+  const maskName = (v) => String(v).replace(/(\p{L})(\p{L}*)/gu, (m, f, r) => f + r.replace(/\p{Lu}/gu, 'X').replace(/\p{Ll}/gu, 'x'));
+  const showKey = (k) => (k === '' ? '' : T.maskKey(String(k).replace(/ /g, '␣')));
+  function nameOf(side, idx) {
+    return S.nameCols.map((p) => cell(side, idx, side === 'a' ? p.a : p.b)).filter(Boolean).join(' ');
+  }
+  function endOf(side, idx) {
+    const f = side === 'a' ? S.a : S.b, c = side === 'a' ? S.endA : S.endB;
+    return c < 0 ? '' : String(f.rows[idx][c] || '').trim();
+  }
+  function rowLabel(side, idx) { return 'row ' + fmt(idx + 1) + ' in List ' + side.toUpperCase(); }
+  function keyLabel(d) {
+    if (d.caseId === 'same_person_two_ids') return showKey(d.keyA || d.keyB) + ' and ' + showKey(d.record);
+    const k = d.keyA || d.keyB;
+    if (k) return showKey(k);
+    return d.rowA !== null ? rowLabel('a', d.rowA) : rowLabel('b', d.rowB);
+  }
+  function isNameCol(col) { return S.nameCols.some((p) => p.a === col || p.b === col); }
+  // A raw cell value for Claude: a date keeps its year, any other value keeps its first and last two characters.
+  function maskRaw(x) {
+    const t = String(x);
+    if (t === '' || t === '?' || t === 'blank') return t;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)) return t.slice(0, 4) + '-••-••';
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)) return '••/••/' + t.slice(-4);
+    return T.maskKey(t);
+  }
+  // forClaude: every value is masked by where it came from. Keys go through showKey and names through maskName
+  // on the page too; cell values (dates, statuses, any other column) are masked only for Claude. Labels the page
+  // writes itself ("row 12 in List A", "ends", "?") are not data and stay as they are.
+  function view(d, forClaude) {
+    const v = { field: '', a: null, b: null, note: '' }, id = d.caseId;
+    const raw = forClaude ? maskRaw : (x) => x;
+    const one = (side, text) => { if (side === 'a') v.a = text; else v.b = text; };
+    if (id === 'in_a_only' || id === 'in_b_only') {
+      const side = id === 'in_a_only' ? 'a' : 'b', rows = side === 'a' ? d.rowsA : d.rowsB;
+      v.field = S.nameCols.length ? 'Name' : 'Row';
+      one(side, S.nameCols.length ? maskName(nameOf(side, rows[0])) : rowLabel(side, rows[0]));
+      if (rows.length > 1) v.note = rows.length + ' rows';
+    } else if (id === 'same_id_twice') {
+      const side = d.side === 'b' ? 'b' : 'a', rows = side === 'a' ? d.rowsA : d.rowsB, f = side === 'a' ? S.a : S.b;
+      // show the first column that tells the rows apart: the end date, else any column whose values differ
+      let col = (side === 'a' ? S.endA : S.endB);
+      const differs = (c) => new Set(rows.map((r) => String(f.rows[r][c] || '').trim())).size > 1;
+      if (col < 0 || !differs(col)) {
+        const keyIx = f.header.indexOf(side === 'a' ? S.keyA : S.keyB);
+        col = f.header.findIndex((h, c) => c !== keyIx && !/name/i.test(h) && differs(c));
+      }
+      if (col >= 0) {
+        v.field = f.header[col].replace(/[_-]+/g, ' ') + ' of each row';
+        one(side, rows.map((r) => raw(String(f.rows[r][col] || '').trim() || 'blank')).join(', '));
+      } else {
+        v.field = 'Rows';
+        one(side, rows.map((r) => rowLabel(side, r)).join(', '));
+      }
+      v.note = rows.length + ' rows in List ' + side.toUpperCase();
+    } else if (id === 'id_written_differently' || id === 'id_blank_or_mistyped_name_match') {
+      v.field = 'Id'; v.a = showKey(d.keyA); v.b = showKey(d.keyB);
+      if (id !== 'id_written_differently') v.note = 'paired on name and start date';
+    } else if (id === 'same_person_two_ids') {
+      const side = d.rowsA.length ? 'a' : 'b', rows = side === 'a' ? d.rowsA : d.rowsB;
+      const sp = S.startPair, start = sp ? cell(side, rows[1], side === 'a' ? sp.a : sp.b) : '';
+      v.field = 'Two ids, same name';
+      one(side, showKey(d.keyA || d.keyB) + ' ends ' + raw(endOf(side, rows[0]) || '?') + ', ' + showKey(d.record) + ' starts ' + raw(start || '?'));
+    } else if (id === 'same_row:open_after_end') {
+      const side = d.side === 'b' ? 'b' : 'a', idx = side === 'a' ? d.rowA : d.rowB, st = S.statusPair;
+      v.field = 'Status and ' + String(d.field).replace(/[_-]+/g, ' ');
+      one(side, (st ? raw(cell(side, idx, side === 'a' ? st.a : st.b)) + ', ' : '') + 'ends ' + raw(side === 'a' ? d.valueA : d.valueB));
+      v.note = 'as of ' + S.asOf;
+    } else {
+      v.field = String(d.field || '').replace(/[_-]+/g, ' ');
+      const nm = isNameCol(d.field);
+      v.a = d.valueA === null ? null : (nm ? maskName(d.valueA) : raw(d.valueA));
+      v.b = d.valueB === null ? null : (nm ? maskName(d.valueB) : raw(d.valueB));
+      if (id === 'date_off_small' || id === 'date_off_large') {
+        const gap = Math.abs(T.parseDate(d.valueA) - T.parseDate(d.valueB));
+        v.note = gap + (gap === 1 ? ' day' : ' days') + ' apart';
+      }
+    }
+    v.field = v.field.charAt(0).toUpperCase() + v.field.slice(1);
+    return v;
+  }
+  function maskedExample(d) {
+    const v = view(d, true);
+    return { key: d.caseId === 'same_person_two_ids' || d.keyA || d.keyB ? keyLabel(d) : 'no key', field: v.field,
+      list_a: v.a, list_b: v.b, note: v.note.replace(/as of .*/, 'as of the chosen date'), decision: S.dec.get(d.id) || 'blank' };
+  }
+
+  function hiParts(a, b) {
+    if (/^\p{L}+$/u.test(a) && /^\p{L}+$/u.test(b)) return [['', a, ''], ['', b, '']];
+    let s = 0; while (s < a.length && s < b.length && a[s] === b[s]) s++;
+    let e = 0; while (e < a.length - s && e < b.length - s && a[a.length - 1 - e] === b[b.length - 1 - e]) e++;
+    return [[a.slice(0, s), a.slice(s, a.length - e), a.slice(a.length - e)], [b.slice(0, s), b.slice(s, b.length - e), b.slice(b.length - e)]];
+  }
+  function valBox(label, value, parts, otherSide) {
+    const box = el('div'), val = el('div', 'v');
+    box.append(el('div', 'side-l', label));
+    if (value === null) val.append(el('span', 'none', otherSide));
+    else if (value === '') val.append(el('span', 'none', 'empty'));
+    else if (parts) { val.append(parts[0]); if (parts[1]) val.append(el('mark', '', parts[1])); val.append(parts[2]); }
+    else val.textContent = value;
+    box.append(val);
+    return box;
+  }
+  function rowEl(c, d, example) {
+    const v = view(d), row = el('div', 'rrow' + (example ? ' ex' : ''));
+    const oneList = c.id === 'same_id_twice' || c.id === 'same_person_two_ids' || c.id === 'same_row:open_after_end';
+    const missing = oneList ? 'not part of this' : 'not found';
+    let pa = null, pb = null;
+    if (v.a && v.b) { const h = hiParts(v.a, v.b); pa = h[0]; pb = h[1]; }
+    const f = el('div', 'f');
+    f.append(el('span', 'key', keyLabel(d)), el('span', '', v.field + (v.note ? ' · ' + v.note : '')));
+    row.append(f, valBox('List A', v.a, pa, missing), valBox('List B', v.b, pb, missing));
+    if (example) return row;
+    row.dataset.diff = d.id;
+    const acts = el('div', 'acts');
+    acts.setAttribute('role', 'group'); acts.setAttribute('aria-label', 'Decision for ' + keyLabel(d));
+    ['flag', 'accepted', 'not_sure'].forEach((val) => {
+      const b = el('button', 'btn choice', LABEL[val]);
+      b.type = 'button'; b.dataset.v = val;
+      b.setAttribute('aria-pressed', S.dec.get(d.id) === val ? 'true' : 'false');
+      b.addEventListener('click', () => { S.dec.set(d.id, val); S.cardEls.get(c.id).msg.textContent = ''; refreshCard(c); renderMd(true); });
+      acts.append(b);
+    });
+    row.append(acts);
+    return row;
+  }
+
+  // ---- bins
+  let selected = null;
+  function sub(c) {
+    if (c.id !== 'same_id_twice' || c.countA === undefined) return '';
+    return [c.countA ? fmt(c.countA) + ' in A' : '', c.countB ? fmt(c.countB) + ' in B' : ''].filter(Boolean).join(', ');
+  }
+  function buildBins() {
+    const box = $('bins'); box.textContent = '';
+    S.binEls = new Map();
+    S.res.cases.forEach((c) => {
+      const btn = el('button', 'bin'); btn.type = 'button'; btn.dataset.case = c.id;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', c.title + ': ' + fmt(c.count) + ' differences' + (sub(c) ? ', ' + sub(c) : '') + '. Show this case.');
+      const tray = el('span', 'tray'); tray.setAttribute('aria-hidden', 'true');
+      const k = Math.min(24, c.count), sq = [];
+      for (let j = 0; j < k; j++) { const q = el('i'); tray.append(q); sq.push(q); }
+      const n = el('span', 'n', '0');
+      btn.append(tray, n, el('span', 't', c.title));
+      if (sub(c)) btn.append(el('span', 's', sub(c)));
+      btn.addEventListener('click', () => pickBin(c.id));
+      box.append(btn);
+      S.binEls.set(c.id, { btn, n, sq, c });
+    });
+  }
+  function setBins(landed) {
+    S.binEls.forEach((b, id) => {
+      const got = landed ? Math.min(b.c.count, landed[id] || 0) : b.c.count;
+      b.n.textContent = fmt(got);
+      const on = Math.ceil(got / b.c.count * b.sq.length);
+      b.sq.forEach((q, j) => q.classList.toggle('on', j < on));
+    });
+  }
+  function clearBin() {
+    selected = null;
+    if (S && S.binEls) S.binEls.forEach((b) => b.btn.setAttribute('aria-pressed', 'false'));
+  }
+  function pickBin(id) {
+    if (selected === id) { clearBin(); return; }
+    clearBin(); selected = id;
+    S.binEls.get(id).btn.setAttribute('aria-pressed', 'true');
+    const card = document.querySelector('.ccard[data-case="' + CSS.escape(id) + '"]');
+    if (card) {
+      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+    }
+  }
+  function setTally(closed, diffs, records) {
+    const t = $('tally'); t.textContent = '';
+    t.append(el('span', 'big', fmt(closed)), closed === 1 ? ' pair closes' : ' pairs close', el('span', 'sep'),
+      el('span', 'big', fmt(diffs)), diffs === 1 ? ' difference on ' : ' differences on ', el('span', 'big', fmt(records)), records === 1 ? ' record' : ' records');
+  }
+
+  // ---- cards
+  const PAGE = 25;
+  function renderCards() {
+    const box = $('cards'); box.textContent = '';
+    S.cardEls = new Map();
+    S.res.cases.forEach((c, i) => box.append(cardEl(c, i)));
+  }
+  function summaryText(c, p) {
+    const s = S.dec.caseState(c.id); p.textContent = '';
+    [['flag', 'flagged'], ['accepted', 'accepted'], ['not_sure', 'not sure'], ['blank', 'unanswered']].forEach(([k, lab], i, all) => {
+      p.append(el('span', 'k', fmt(s[k])), ' ' + lab + (i < all.length - 1 ? ', ' : '.'));
+    });
+  }
+  function cardEl(c, i) {
+    const art = el('article', 'ccard'); art.dataset.case = c.id;
+    const top = el('div', 'ctop');
+    top.append(el('span', 'eyebrow', 'Case ' + (i + 1) + ' of ' + S.res.cases.length + (sub(c) ? ' · ' + sub(c) : '')));
+    const n = el('span', 'cn'); n.append(el('span', 'big', fmt(c.count)), c.count === 1 ? 'difference' : 'differences');
+    top.append(n);
+    const list = S.byCase.get(c.id);
+    const ex = el('div', 'exs'); ex.append(rowEl(c, list[0], true));
+    const sum = el('p', 'csum'); summaryText(c, sum);
+    const g = el('div', 'group'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Shortcuts for ' + c.title);
+    const msg = el('p', 'gmsg'); msg.setAttribute('aria-live', 'polite');
+    [['flag', 'Flag all'], ['accepted', 'Accept all'], [null, 'Clear selection']].forEach(([val, lab]) => {
+      const b = el('button', 'btn ' + (val ? 'gbtn' : 'gclear'), lab); b.type = 'button';
+      if (val) { b.dataset.v = val; b.setAttribute('aria-pressed', 'false'); }
+      b.addEventListener('click', () => {
+        S.dec.setCase(c.id, val);
+        msg.textContent = val ? 'All ' + fmt(c.count) + ' set to ' + LABEL[val] + '.' : 'All ' + fmt(c.count) + ' cleared.';
+        refreshCard(c); renderMd(true);
+      });
+      g.append(b);
+    });
+    g.append(msg);
+    const det = el('details', 'recs'), s = el('summary'), rl = el('div', 'rlist'), foot = el('div', 'lfoot');
+    const shown = el('span', 'shown'), more = el('button', 'linkbtn more', 'Show more'), hide = el('button', 'linkbtn hideb', 'Hide the list');
+    more.type = 'button'; hide.type = 'button';
+    const showT = c.count === 1 ? 'Show the difference' : 'Show all ' + fmt(c.count) + ' differences';
+    const page = () => {
+      const have = rl.children.length;
+      list.slice(have, have + PAGE).forEach((d) => rl.append(rowEl(c, d, false)));
+      const now = rl.children.length;
+      more.hidden = now >= list.length;
+      shown.textContent = fmt(now) + ' of ' + fmt(list.length) + ' shown';
+    };
+    det.addEventListener('toggle', () => {
+      s.textContent = det.open ? 'Hide the list' : showT;
+      if (det.open && !rl.children.length) page();
+    });
+    more.addEventListener('click', page);
+    hide.addEventListener('click', () => {
+      det.open = false; s.textContent = showT;
+      art.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      s.focus({ preventScroll: true });
+    });
+    s.textContent = showT;
+    foot.append(more, shown, hide);
+    det.append(s, rl, foot);
+    art.append(top, el('h3', '', c.title), el('p', '', c.description), ex, sum, g, det);
+    S.cardEls.set(c.id, { art, sum, g, rl, msg });
+    refreshButtons(c);
+    return art;
+  }
+  function refreshButtons(c) {
+    const ce = S.cardEls.get(c.id), st = S.dec.caseState(c.id);
+    ce.g.querySelectorAll('.gbtn').forEach((b) => b.setAttribute('aria-pressed', st.filled === b.dataset.v ? 'true' : 'false'));
+  }
+  function refreshCard(c) {
+    const ce = S.cardEls.get(c.id);
+    summaryText(c, ce.sum); refreshButtons(c);
+    ce.rl.querySelectorAll('.rrow').forEach((row) => {
+      const v = S.dec.get(row.dataset.diff);
+      row.querySelectorAll('.choice').forEach((b) => b.setAttribute('aria-pressed', v === b.dataset.v ? 'true' : 'false'));
+    });
+  }
+
+  // ---- reconciliation.md
+  function meta() {
+    return { fileA: S.nameA, fileB: S.nameB, keyA: S.keyA, keyB: S.keyB, pairs: S.pairs, date: todayIso(), asOf: S.asOf,
+      rowsA: S.a.rows.length, rowsB: S.b.rows.length, a: S.a, b: S.b };
+  }
+  const mdText = () => S.dec.markdown(meta());
+  hook.md = mdText;
+  function renderMd(markFresh) {
+    const text = mdText(), pre = $('rulesPre');
+    const fresh = new Set(markFresh ? D.changedLines(S.prevMd, text) : []);
+    S.prevMd = text;
+    const lines = text.replace(/\n$/, '').split('\n'), frag = document.createDocumentFragment();
+    let first = null;
+    lines.forEach((t, i) => {
+      const s = el('span', '', t);
+      if (/^#/.test(t)) s.classList.add('h');
+      else if (/^(How to spot|Written |Each line is one)/.test(t) || / blank$/.test(t)) s.classList.add('dim');
+      if (fresh.has(i)) { s.classList.add('fresh', 'typing'); if (!first) first = s; }
+      frag.append(s);
+    });
+    pre.textContent = ''; pre.append(frag);
+    if (first) setTimeout(() => pre.querySelectorAll('.typing').forEach((x) => x.classList.remove('typing')), 700);
+    $('copyMsg').textContent = '';
+    if (first) toFresh(first);
+    renderBar();
+  }
+  function toFresh(span) {
+    const pre = $('rulesPre'), top = Math.max(0, span.offsetTop - 60);
+    pre.scrollTo({ top, behavior: reduce || Math.abs(top - pre.scrollTop) > 1500 ? 'auto' : 'smooth' });
+  }
+  function renderBar() {
+    const t = S.dec.totals(), tot = t.total || 1;
+    ['flag', 'accepted', 'not_sure'].forEach((k) => {
+      const seg = $('seg-' + k); seg.style.width = (t[k] / tot * 100) + '%'; seg.hidden = !t[k];
+      $('n-' + k).textContent = fmt(t[k]);
+    });
+    $('n-open').textContent = fmt(t.blank); $('n-tot').textContent = fmt(t.total);
+    $('prog').textContent = fmt(t.total - t.blank) + ' of ' + fmt(t.total) + ' differences decided';
+    $('bar').setAttribute('aria-label', fmt(t.flag) + ' flagged, ' + fmt(t.accepted) + ' accepted, ' + fmt(t.not_sure) + ' not sure, ' + fmt(t.blank) + ' unanswered');
+    const m = $('mbarTxt'); m.textContent = '';
+    m.append(el('span', 'k', fmt(t.flag)), ' flagged · ', el('span', 'k', fmt(t.blank)), ' open');
+  }
+  $('copyBtn').addEventListener('click', async () => {
+    if (!S) return;
+    const txt = mdText(); let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      const ta = el('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      ta.remove();
+    }
+    const left = D.unansweredText(S.dec.totals().blank);
+    if (ok) $('copyMsg').textContent = 'Copied to your clipboard.' + (left ? ' ' + left : '');
+    else {
+      const pre = $('rulesPre'), rg = document.createRange(); rg.selectNodeContents(pre);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+      $('copyMsg').textContent = 'Copy did not work here. The text is selected: press Ctrl+C or Cmd+C.';
+    }
+  });
+  $('mtoggle').addEventListener('click', () => {
+    const o = $('panel').classList.toggle('open');
+    $('mtoggle').setAttribute('aria-expanded', o ? 'true' : 'false');
+    $('mtoggle').querySelector('.lbl').textContent = o ? 'Hide the file' : 'Show the file';
+    const f = o && $('rulesPre').querySelector('.fresh');
+    if (f) toFresh(f);
+  });
+
+  // ---- the zipper: one tooth per row, drawn on canvas once per frame
+  const cvs = $('zip'), ctx = cvs.getContext('2d');
+  let L = null, anim = null, colors = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    ['soft', 'accent', 'hole', 'field', 'za', 'zb'].forEach((k) => { colors[k] = cs.getPropertyValue('--' + k).trim(); });
+  }
+  function buildSlots() {
+    const { a, b, res } = S, ka = a.header.indexOf(S.keyA), kb = b.header.indexOf(S.keyB);
+    const byKey = new Map();
+    for (let j = 0; j < b.rows.length; j++) {
+      const k = T.normKey(b.rows[j][kb]); if (!k) continue;
+      const l = byKey.get(k); if (l) l.push(j); else byKey.set(k, [j]);
+    }
+    const usedB = new Uint8Array(b.rows.length), list = [];
+    for (let i = 0; i < a.rows.length; i++) {
+      const k = T.normKey(a.rows[i][ka]), l = k ? byKey.get(k) : null;
+      let j = -1;
+      while (l && l.length) { const x = l.shift(); if (!usedB[x]) { j = x; break; } }
+      if (j >= 0) usedB[j] = 1;
+      list.push({ a: i, b: j, at: (i + 0.5) / a.rows.length });
+    }
+    for (let j = 0; j < b.rows.length; j++) if (!usedB[j]) list.push({ a: -1, b: j, at: (j + 0.5) / b.rows.length });
+    list.sort((x, y) => x.at - y.at);
+    const n = list.length, slotA = new Int32Array(n), slotB = new Int32Array(n);
+    const ofA = new Int32Array(a.rows.length), ofB = new Int32Array(b.rows.length);
+    list.forEach((s, i) => { slotA[i] = s.a; slotB[i] = s.b; if (s.a >= 0) ofA[s.a] = i; if (s.b >= 0) ofB[s.b] = i; });
+    const dirtyA = new Uint8Array(a.rows.length), dirtyB = new Uint8Array(b.rows.length), drops = new Map();
+    res.differences.forEach((d) => {
+      d.rowsA.forEach((r) => { dirtyA[r] = 1; });
+      d.rowsB.forEach((r) => { dirtyB[r] = 1; });
+      const s = d.rowsA.length ? ofA[d.rowsA[0]] : ofB[d.rowsB[0]];
+      let g = drops.get(s);
+      if (!g) { g = { cases: [], a: false, b: false }; drops.set(s, g); }
+      g.cases.push(d.caseId);
+      if (d.rowsA.length) g.a = true;
+      if (d.rowsB.length) g.b = true;
+    });
+    S.slots = { n, slotA, slotB, dirtyA, dirtyB, drops };
+  }
+  hook.teeth = () => { let x = 0, y = 0; for (let i = 0; i < S.slots.n; i++) { if (S.slots.slotA[i] >= 0) x++; if (S.slots.slotB[i] >= 0) y++; } return [x, y]; };
+  // The zipper's height budget; reserved on the stage before the files load so nothing below it moves.
+  function zipHeight(W) { return W < 520 ? 360 : Math.min(540, Math.max(400, window.innerHeight - 230)); }
+  function reserveStage() { $('stage').style.minHeight = (zipHeight($('stage').clientWidth || 600) + 84) + 'px'; }
+  reserveStage();
+  function layout() {
+    const W = $('stage').clientWidth || 600, narrow = W < 520, N = S.slots.n;
+    const zipH = zipHeight(W);
+    const half = W / 2, teethW = half * (narrow ? 0.72 : 0.6);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // whole device pixels per tooth, so 12,000 teeth draw without moire
+    const p = Math.max(2 / dpr, Math.min(14, Math.round(Math.sqrt(teethW * zipH / Math.max(1, N)) * dpr) / dpr));
+    let c = Math.max(1, Math.floor(teethW / p));
+    c = Math.max(c, Math.ceil(N / Math.max(1, Math.floor(zipH / p)))); // stay inside the height budget
+    c = Math.min(c, Math.max(1, Math.ceil(N / Math.min(N, 16)))); // a small file still gets up to 16 rows
+    const rows = Math.ceil(N / c);
+    const top = 30, zipBottom = top + rows * p, H = Math.ceil(zipBottom + 54);
+    const maxGap = Math.max(10, Math.min(half * 0.36, half - c * p - 8));
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    L = { W, H, p, c, rows, dpr, seam: Math.round(W / 2), top, maxGap, zipBottom, done: L ? L.done : false, launchedRows: L && L.done ? rows : 0 };
+    $('zhead').style.paddingRight = Math.max(0, Math.round(W / 2 - c * p - 4)) + 'px';
+    $('zhead').style.visibility = '';
+  }
+  function draw(t) {
+    const { W, H, p, c, seam, top, maxGap } = L, Z = S.slots;
+    const yp = anim ? anim.yp : (L.done ? 1e9 : top - 6);
+    const launched = L.done ? L.rows : (anim ? anim.row : 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '600 13px Figtree, system-ui, sans-serif'; ctx.fillStyle = colors.soft; ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'right'; ctx.fillText('List A', seam - maxGap * 0.6 - 8, 16);
+    ctx.textAlign = 'left'; ctx.fillText('List B', seam + maxGap * 0.6 + 8, 16);
+    const px = (v) => Math.round(v * L.dpr) / L.dpr, fl = (v) => Math.max(1, Math.floor(v * L.dpr)) / L.dpr, tw = fl(p * 0.75), th = fl(p * 0.5), dx = 0;
+    const pathA = new Path2D(), pathB = new Path2D(), holes = new Path2D();
+    let ta = 0, tb = 0;
+    for (let i = 0; i < Z.n; i++) {
+      const r = (i / c) | 0, col = i - r * c, y = px(top + r * p + p / 2);
+      const off = y > yp ? Math.min(maxGap, (y - yp) * 0.85) : 0;
+      const gone = r < launched;
+      const ia = Z.slotA[i], ib = Z.slotB[i];
+      if (ia >= 0) {
+        const x = px(seam - (col + 0.5) * p - off + dx);
+        if (gone && Z.dirtyA[ia]) holes.rect(x, y, tw, th); else { pathA.rect(x, y, tw, th); ta++; }
+      }
+      if (ib >= 0) {
+        const x = px(seam + (col + 0.5) * p + off - dx), yb = px(y + p * 0.5);
+        if (gone && Z.dirtyB[ib]) holes.rect(x, yb, tw, th); else { pathB.rect(x, yb, tw, th); tb++; }
+      }
+    }
+    ctx.fillStyle = colors.hole; ctx.fill(holes);
+    ctx.fillStyle = colors.za; ctx.fill(pathA);
+    ctx.fillStyle = colors.zb; ctx.fill(pathB);
+    if (anim) {
+      const fp = Math.max(4, p * 1.6);
+      anim.fallers.forEach((f) => {
+        if (f.done) return;
+        const u = Math.min(1, Math.max(0, (t - f.t0) / f.dur)); if (u <= 0) return;
+        const e = u * u * (1.6 - 0.6 * u), cx = f.x0 + f.dir * 22;
+        const x = (1 - u) * (1 - u) * f.x0 + 2 * (1 - u) * u * cx + u * u * f.x1;
+        const y = (1 - e) * (1 - e) * f.y0 + 2 * (1 - e) * e * (f.y0 - 26) + e * e * f.y1;
+        ctx.globalAlpha = u < 0.6 ? 1 : Math.max(0, 1 - (u - 0.6) / 0.4);
+        ctx.fillStyle = f.ghost ? colors.zb : colors.accent;
+        ctx.fillRect(x - fp / 2, y - fp * 0.32, fp, fp * 0.64);
+        ctx.globalAlpha = 1;
+      });
+    }
+    const py = Math.min(L.zipBottom + 4, Math.max(top - 6, yp));
+    ctx.fillStyle = colors.accent;
+    ctx.beginPath(); ctx.moveTo(seam - 8, py - 10); ctx.lineTo(seam + 8, py - 10); ctx.lineTo(seam + 5, py + 6); ctx.lineTo(seam - 5, py + 6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(seam - 4, py + 5, 8, 20, 4); else ctx.rect(seam - 4, py + 5, 8, 20); ctx.fill();
+    ctx.fillStyle = colors.field; ctx.beginPath(); ctx.arc(seam, py + 19, 1.8, 0, Math.PI * 2); ctx.fill();
+    L.drawn = [ta, tb];
+    if (!hook.firstFrame) hook.firstFrame = performance.now();
+  }
+  function finish() {
+    if (anim) cancelAnimationFrame(anim.raf);
+    anim = null; L.done = true; hook.zipDone = true;
+    draw(0); setBins(null);
+    setTally(S.res.pairsClean, S.res.differences.length, S.res.records);
+  }
+  function run() {
+    if (anim) cancelAnimationFrame(anim.raf);
+    anim = null; L.done = false; hook.zipDone = false;
+    clearBin();
+    if (reduce) { finish(); return; }
+    const Tm = 4200, start = performance.now(), span = L.zipBottom - L.top + 40, Z = S.slots;
+    const landed = {};
+    let closed = 0, fellDiffs = 0;
+    anim = { yp: L.top - 10, row: 0, fallers: [], raf: 0 };
+    const frame = (now) => {
+      const t = now - start, u = Math.min(1, t / Tm), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      anim.yp = L.top - 10 + span * e;
+      while (anim.row < L.rows && L.top + anim.row * L.p + L.p * 1.5 < anim.yp) {
+        const r = anim.row;
+        for (let i = r * L.c; i < Math.min(Z.n, (r + 1) * L.c); i++) {
+          const g = Z.drops.get(i), ia = Z.slotA[i], ib = Z.slotB[i];
+          if (!g) { if (ia >= 0 && ib >= 0 && !Z.dirtyA[ia] && !Z.dirtyB[ib]) closed++; continue; }
+          const y = L.top + r * L.p + L.p / 2, col = i - r * L.c;
+          const xa = L.seam - (col + 0.5) * L.p + L.p * 0.22, xb = L.seam + (col + 0.5) * L.p - L.p * 0.22;
+          const tx = L.seam + (Math.random() - 0.5) * L.W * 0.5, dur = 850 + Math.random() * 300;
+          anim.fallers.push({ x0: g.a ? xa : xb, y0: y, x1: tx, y1: L.H - 4, t0: t, dur, dir: g.a ? -1 : 1, cases: g.cases });
+          if (g.a && g.b) anim.fallers.push({ x0: xb, y0: y + L.p / 2, x1: tx, y1: L.H - 4, t0: t, dur: dur * 0.96, dir: 1, ghost: true });
+        }
+        anim.row++;
+      }
+      let busy = false;
+      anim.fallers.forEach((f) => {
+        if (f.done) return;
+        if (t - f.t0 >= f.dur) {
+          f.done = true;
+          if (f.cases) { f.cases.forEach((id) => { landed[id] = (landed[id] || 0) + 1; }); fellDiffs += f.cases.length; }
+        } else busy = true;
+      });
+      draw(t); setBins(landed);
+      setTally(Math.min(closed, S.res.pairsClean), Math.min(fellDiffs, S.res.differences.length), Math.min(S.res.records, Math.round(fellDiffs * S.res.records / Math.max(1, S.res.differences.length))));
+      if (u < 1 || busy) anim.raf = requestAnimationFrame(frame); else finish();
+    };
+    anim.raf = requestAnimationFrame(frame);
+  }
+  $('replay').addEventListener('click', () => { if (S && L) run(); });
+  let rw = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rw);
+    rw = setTimeout(() => { reserveStage(); if (!S || !L) return; const running = !!anim, was = L.done; layout(); if (running) run(); else { L.done = was; draw(0); } }, 150);
+  });
+  const recolor = () => { readColors(); if (S && L && !anim) draw(0); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---- ask Claude
+  // Claude sees counts, column names and masked examples through two page tools. The section stays hidden
+  // unless this view can sample; a refusal hides it again, a rate limit waits a minute, nothing retries.
+  let samplePromise = null;
+  const R = { busy: false, ctrl: null, until: 0 };
+  function getSample() {
+    if (!samplePromise) {
+      samplePromise = typeof window.claude?.use === "function"
+        ? Promise.resolve(window.claude.use("sample")).catch(() => null)
+        : Promise.resolve(null);
+    }
+    return samplePromise;
+  }
+  function caseSummary() {
+    const t = S.dec.totals();
+    return {
+      list_a: { name: 'List A', rows: S.nA, key_column: S.keyA },
+      list_b: { name: 'List B', rows: S.nB, key_column: S.keyB },
+      columns_compared: S.pairs.map((p) => (p.a === p.b ? p.a : p.a + ' / ' + p.b)),
+      pairs_clean: S.res.pairsClean, differences: S.res.differences.length, records: S.res.records,
+      decided: { flag: t.flag, accepted: t.accepted, not_sure: t.not_sure, blank: t.blank },
+      cases: S.res.cases.map((c) => ({ case_id: c.id, title: c.title, how_to_spot: c.description, count: c.count,
+        in_a: c.countA, in_b: c.countB, decided: S.dec.caseState(c.id) }))
+    };
+  }
+  function maskedExamples(input) {
+    const id = input && input.case_id, list = S.byCase.get(id);
+    if (!list) throw new Error('No case with id ' + id + '. Call get_case_summary for the ids.');
+    const n = Math.max(1, Math.min(5, (input && input.limit) | 0 || 3));
+    const pick = [];
+    for (let k = 0; k < n && k < list.length; k++) pick.push(list[Math.floor(k * list.length / n)]);
+    return { case_id: id, count: list.length, examples: pick.map(maskedExample) };
+  }
+  const TOOLS = [
+    { name: 'get_case_summary', description: 'Counts for the two lists on this page: rows, key columns, columns compared, clean pairs, and each case with its count and how many differences are flagged, accepted, not sure or blank. No row values.',
+      inputSchema: { type: 'object', properties: {} }, execute: () => caseSummary() },
+    { name: 'get_masked_examples', description: 'Up to 5 masked examples from one case: key and values with most characters replaced by dots or x, dates reduced to the year.',
+      inputSchema: { type: 'object', properties: { case_id: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 5 } }, required: ['case_id'] },
+      execute: (input) => maskedExamples(input) }
+  ];
+  const PROMPT = 'You are reviewing a comparison of two CSV exports on a web page. The page found every difference between the lists and sorted each into a case; a person decides each difference as flag, accepted or not sure. ' +
+    'Call get_case_summary first, then get_masked_examples for the cases you want to see. You only get counts and masked values; do not ask for full rows. ' +
+    'Then write at most 150 words in plain sentences, no headings and no bold: which cases or patterns deserve a second look and why, and which look like a routine delay between two systems. Name cases by their title. Do not tell the person what their business accepts.';
+  function abortReview() {
+    if (R.ctrl) { R.ctrl.abort(); R.ctrl = null; }
+    $('reviewOut').textContent = ''; $('reviewLabel').hidden = true;
+    if (Date.now() >= R.until) $('reviewMsg').textContent = '';
+  }
+  async function review() {
+    const sample = await getSample();
+    if (!sample) { $('review').hidden = true; return; }
+    if (R.busy || Date.now() < R.until || !S) return;
+    R.busy = true; $('reviewBtn').disabled = true;
+    const ctrl = new AbortController(); R.ctrl = ctrl;
+    $('reviewMsg').textContent = 'Asking Claude.';
+    $('reviewLabel').hidden = false; $('reviewLabel').textContent = 'Read by Claude'; $('reviewOut').textContent = '';
+    try {
+      const res = await sample(PROMPT, {
+        tools: TOOLS, modelTier: 'quick', signal: ctrl.signal,
+        onText: ({ text }) => { if (R.ctrl === ctrl) $('reviewOut').textContent = text; }
+      });
+      if (R.ctrl !== ctrl) return;
+      $('reviewOut').textContent = res.text + (res.truncated ? ' (cut short)' : '');
+      $('reviewMsg').textContent = '';
+    } catch (e) {
+      if (R.ctrl !== ctrl) return;
+      const code = e && e.code;
+      if (code === 'not_granted') { $('review').hidden = true; }
+      else if (code === 'rate_limited') {
+        R.until = Date.now() + 60000;
+        $('reviewMsg').textContent = 'Claude is busy right now. The button comes back in a minute.';
+        setTimeout(() => { if (Date.now() >= R.until) { $('reviewBtn').disabled = false; $('reviewMsg').textContent = ''; } }, 60000);
+      } else {
+        $('reviewMsg').textContent = 'Claude could not answer this time. You can ask again.';
+        if (e && typeof e.text === 'string' && e.text.trim()) $('reviewOut').textContent = e.text.trim() + ' (cut short)';
+      }
+    } finally {
+      if (R.ctrl === ctrl) R.ctrl = null;
+      R.busy = false;
+      if (Date.now() >= R.until) $('reviewBtn').disabled = false;
+    }
+  }
+  getSample().then((sample) => { if (sample) $('review').hidden = false; });
+  $('reviewBtn').addEventListener('click', review);
+  // ---- end ask Claude
+
+  // ---- start: the sample pair, fetched as the page's own files
+  async function start() {
+    readColors();
+    try {
+      const [ta, tb] = await Promise.all([fetch('./bridgeway_2026-06-30.csv'), fetch('./keystone_2026-06-30.csv')]
+        .map((p) => p.then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })));
+      F.a = { name: 'bridgeway_2026-06-30.csv', parsed: T.parseCsv(ta), user: false };
+      F.b = { name: 'keystone_2026-06-30.csv', parsed: T.parseCsv(tb), user: false };
+    } catch (e) {
+      $('runHint').textContent = 'The sample files did not load. Click a box to choose your own files.';
+      F.a = F.b = null; $('runBtn').disabled = true;
+      return;
+    }
+    guessAll();
+    $('asOf').value = SAMPLE_AS_OF;
+    compareNow(); updateRun();
+    layout(); draw(0); setBins({});
+    setTally(0, 0, 0);
+    let seen = false;
+    const io = new IntersectionObserver((es) => {
+      if (!seen && es.some((x) => x.isIntersecting)) { seen = true; io.disconnect(); run(); }
+    }, { threshold: 0.2 });
+    io.observe($('stage'));
+  }
+  start();
+  // the canvas labels use Figtree: draw again once the font is in
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S && L && !anim) draw(0); });
+})();
+</script>
+</body>
+</html>

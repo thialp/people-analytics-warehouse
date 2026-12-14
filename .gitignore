@@ -22,3 +22,8 @@ Thumbs.db
 
 # Org shape page: the build copies the roster beside index.html
 org_shape/artifact/org_roster.csv
+
+# Two lists page: the build copies the sample CSVs beside index.html; Playwright screenshots
+two_lists/artifact/bridgeway_2026-06-30.csv
+two_lists/artifact/keystone_2026-06-30.csv
+two_lists/test/shots/
