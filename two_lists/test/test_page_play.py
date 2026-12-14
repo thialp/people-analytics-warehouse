@@ -123,6 +123,66 @@ class Page(unittest.TestCase):
         self.assertFalse(page.evaluate("window.__twoLists.zipDone"))
         page.wait_for_function("window.__twoLists.zipDone", timeout=20000)
 
+    VISITOR_A = "\n".join([
+        "id,First Name,Last Name,Team,Start,End,Status",
+        "W10158,Ana,Silva,Ops,2026-01-05,2026-12-31,Active",
+        "0012,Bo,Lund,Ops,2026-02-01,2026-12-31,Active",
+        "W10160,Cy,Moreau,Sales,2026-01-12,2026-12-31,Active",
+        "W10161,Dara,Quist,Sales,2026-03-02,2026-12-31,Active",
+        "W10162,Eli,Novak,Ops,2026-01-19,2026-06-30,Active",
+        "W10163,Fay,Okafor,Sales,2026-02-16,2026-12-31,Active",
+        "W10163,Fay,Okafor,Sales,2026-02-16,2026-03-31,Inactive",
+        "W10165,Gus,Reyes,Ops,2026-04-06,2026-12-31,Active",
+        ",Hana,Ito,Ops,2026-05-04,2026-12-31,Active"]).encode()
+    VISITOR_B = "\n".join([
+        "id,First Name,Last Name,Team,Start,End,Status",
+        " W10158,Ana,Silva,Ops,2026-01-05,2026-12-31,Active",
+        "12,Bo,Lund,Ops,2026-02-01,2026-12-31,Active",
+        "W10160,Cy,Moreau,Ops,2026-01-12,2026-12-31,Active",
+        "W10161,D.,Quist,Sales,2026-03-02,2026-12-31,Active",
+        "W10162,Eli,Novak,Ops,2026-01-19,2026-07-02,Active",
+        "W10163,Fay,Okafor,Sales,2026-02-16,2026-12-31,Inactive",
+        "W10166,Ivo,Petrov,Ops,2026-05-11,2026-12-31,Active",
+        "W10167,Hana,Ito,Ops,2026-05-04,2026-12-31,Active"]).encode()
+
+    def test_visitor_files_match_on_id(self):
+        for scheme in ("light", "dark"):
+            page, errors = self.open("desk", scheme)
+            page.set_input_files("#fileA", files=[{"name": "a_small.csv", "mimeType": "text/csv", "buffer": self.VISITOR_A}])
+            page.wait_for_function("document.getElementById('fnA').textContent === 'a_small.csv'")
+            self.assertEqual(page.input_value("#keyA"), "id")
+            self.assertNotIn(page.input_value("#keyB"), ("start_date", "first_name", "last_name"))
+            self.assertIn("Choose your List B file too.", page.inner_text("#runHint"))
+            self.assertNotIn("Sample files loaded", page.inner_text("#foot"))
+            page.set_input_files("#fileB", files=[{"name": "b_small.csv", "mimeType": "text/csv", "buffer": self.VISITOR_B}])
+            page.wait_for_function("!document.getElementById('runBtn').disabled")
+            self.assertEqual((page.input_value("#keyA"), page.input_value("#keyB")), ("id", "id"))
+            page.click("#runBtn")
+            page.wait_for_function("window.__twoLists.zipDone && window.__twoLists.compares > 1", timeout=20000)
+            cases = page.eval_on_selector_all(".bin", "bs => bs.map(b => b.dataset.case)")
+            self.assertIn("id_written_differently", cases)
+            self.assertNotIn("field_differs:id", cases)
+            self.assertEqual(page.inner_text("#foot"), "Your two files are loaded. They stay in this browser.")
+            # a small file still draws a zipper with height
+            self.assertGreater(page.evaluate("document.getElementById('zip').getBoundingClientRect().height"), 150)
+            self.assertEqual(errors, [])
+
+    def test_compare_above_the_fold(self):
+        for scheme in ("light", "dark"):
+            page, _ = self.open("desk", scheme)
+            box = page.locator("#runBtn").bounding_box()
+            self.assertLessEqual(box["y"] + box["height"], 800, box)
+
+    def test_no_layout_jump_on_first_load(self):
+        for view in ("phone", "desk"):
+            page, _ = self.open(view, wait=False)
+            page.wait_for_selector(".files")
+            early = page.evaluate("document.querySelector('.files').getBoundingClientRect().top + scrollY")
+            self.assertNotEqual(page.input_value("#keyA"), "")
+            page.wait_for_function("window.__twoLists && window.__twoLists.zipDone", timeout=20000)
+            late = page.evaluate("document.querySelector('.files').getBoundingClientRect().top + scrollY")
+            self.assertEqual(early, late)
+
     def test_compare_disabled_with_one_file(self):
         page, _ = self.open()
         self.assertTrue(page.is_enabled("#runBtn"))
@@ -224,8 +284,26 @@ class Page(unittest.TestCase):
         page.click("#mtoggle")
         self.assertTrue(page.is_visible("#rulesPre"))
         self.assertEqual(page.get_attribute("#mtoggle", "aria-expanded"), "true")
+        self.assert_panel_fits(page)
         page.click("#mtoggle")
         self.assertFalse(page.is_visible("#rulesPre"))
+        # opened near the top of the cards, after a decision: still fits, Copy on screen
+        page.locator(".ccard").first.locator('.gbtn[data-v="flag"]').click()
+        page.locator(".ccard").first.scroll_into_view_if_needed()
+        page.click("#mtoggle")
+        self.assert_panel_fits(page)
+        page.click("#copyBtn")
+        page.wait_for_function("document.getElementById('copyMsg').textContent.length > 0")
+
+    def assert_panel_fits(self, page):
+        box = page.locator("#panel").bounding_box()
+        self.assertLessEqual(box["height"], 844 * 0.6 + 1, box)
+        self.assertLessEqual(box["y"] + box["height"], 844 + 1, box)
+        cb = page.locator("#copyBtn").bounding_box()
+        self.assertGreaterEqual(cb["y"], box["y"])
+        self.assertLessEqual(cb["y"] + cb["height"], 844, cb)
+        pre = page.evaluate("(()=>{const p=document.getElementById('rulesPre');return [p.scrollHeight,p.clientHeight]})()")
+        self.assertGreater(pre[0], pre[1], "the md scrolls inside the panel")
 
     def test_zipper_speed(self):
         page, _ = self.open(wait=False)

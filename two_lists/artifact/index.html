@@ -15,6 +15,7 @@
   --accent:#4352C4; --accent-ink:#ffffff; --tint:rgba(67,82,196,.13);
   --za:#4B5293; --zb:#8E97D2;
   --line:rgba(35,42,99,.14); --hole:rgba(35,42,99,.16);
+  --dec-flag:#4352C4; --dec-ns:#C3C8EE; --dec-acc:#232A63; --door-frame:#9AA2D8; --door-leaf:#3B4277;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:light;
 }
@@ -24,6 +25,7 @@
     --accent:#9AA6FF; --accent-ink:#17172A; --tint:rgba(154,166,255,.16);
     --za:#C9CDF3; --zb:#666DA5;
     --line:rgba(220,221,247,.13); --hole:rgba(220,221,247,.16); color-scheme:dark;
+    --dec-flag:#9AA6FF; --dec-ns:#454B86; --dec-acc:#E4E6FB; --door-frame:#2B2B3A; --door-leaf:#7880B8;
   }
 }
 :root[data-theme="dark"]{
@@ -31,6 +33,7 @@
   --accent:#9AA6FF; --accent-ink:#17172A; --tint:rgba(154,166,255,.16);
   --za:#C9CDF3; --zb:#666DA5;
   --line:rgba(220,221,247,.13); --hole:rgba(220,221,247,.16); color-scheme:dark;
+  --dec-flag:#9AA6FF; --dec-ns:#454B86; --dec-acc:#E4E6FB; --door-frame:#2B2B3A; --door-leaf:#7880B8;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--field);color:var(--ink)}
@@ -63,23 +66,26 @@ button,input,select{font:inherit;color:inherit}
 /* hero */
 .hero{display:grid;gap:22px;padding-block:8px}
 .hero h1{font-size:clamp(38px,5vw,62px);line-height:1.05}
-.hero .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--ink);max-width:28ch;margin-top:16px}
+.hero .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--ink);max-width:28ch;margin-top:14px}
 .privacy{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;color:var(--soft)}
 .files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.drop{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:9px 14px;border:1.5px dashed var(--support);border-radius:14px;background:var(--paper);cursor:pointer}
+.drop{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 12px;border:1.5px dashed var(--support);border-radius:14px;background:var(--paper);cursor:pointer}
 .drop.over{border-color:var(--accent);border-style:solid}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .drop .lbl{font-size:13px;color:var(--soft)}
-.drop .fn{font-size:14px;font-weight:500;overflow-wrap:anywhere;line-height:1.3}
+.drop .fn{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .foot{font-size:13px;color:var(--soft);margin:10px 0 0;max-width:46ch}
 .foot a{text-underline-offset:3px}
-.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:15px;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
 .keys{flex-direction:column;align-items:flex-start;gap:6px}
 .krow{display:flex;align-items:center;gap:8px;width:100%}
 .krow select{flex:0 1 auto;max-width:calc(50% - 22px);text-overflow:ellipsis}
-.asof{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--soft)}
-.pairs{margin-top:6px;font-size:15px}
+.krow2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;width:100%}
+.asof{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.pairs[open]{flex-basis:100%}
+@media (max-width:520px){.krow{flex-wrap:wrap}.krow select{max-width:100%;flex:1 1 100%}}
+.pairs{font-size:15px}
 .pairs summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 .pairs .plist{display:grid;gap:6px;padding:4px 0 6px;max-width:460px}
 .pairs .prow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
@@ -87,7 +93,7 @@ button,input,select{font:inherit;color:inherit}
 .pairs .arr{color:var(--soft)}
 .pairs select{width:100%;font-size:15px}
 .pairs .pnote{font-size:13px;color:var(--soft);margin:2px 0 0}
-.run{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px}
 .run .hint{font-size:13px;color:var(--soft)}
 .zipcol{position:relative}
 .zhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-4px;position:relative;z-index:1}
@@ -95,12 +101,15 @@ button,input,select{font:inherit;color:inherit}
 .stage{position:relative}
 .stage canvas{display:block;width:100%}
 @media (min-width:900px){
-  .hero{grid-template-columns:4.6fr 7.4fr;grid-template-areas:"t z" "s z";grid-template-rows:auto 1fr;column-gap:clamp(56px,6vw,96px);row-gap:36px;align-items:start;padding-top:40px}
-  .htxt{grid-area:t;padding-top:48px}.sel{grid-area:s}.zipcol{grid-area:z}
+  .hero{grid-template-columns:4.6fr 7.4fr;grid-template-areas:"t z" "s z";grid-template-rows:auto 1fr;column-gap:clamp(56px,6vw,96px);row-gap:24px;align-items:start;padding-top:28px}
+  .htxt{grid-area:t;padding-top:28px}.sel{grid-area:s}.zipcol{grid-area:z}
 }
 
 /* tally and bins */
 .numbers{text-align:center;padding-block:56px 8px}
+#tally{min-height:48px}
+#bins{min-height:96px}
+@media (max-width:520px){#tally{min-height:96px}}
 .tally{font-size:17px;color:var(--soft);margin:0}
 .tally .big{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:34px;color:var(--ink);margin:0 4px 0 0;vertical-align:-3px}
 .tally .sep{display:inline-block;width:28px}
@@ -113,7 +122,7 @@ button,input,select{font:inherit;color:inherit}
 .tray i.on{opacity:1;transform:none}
 .bin .n{font-family:"Young Serif",Georgia,serif;font-size:24px;line-height:1}
 .bin .t{font-size:13px;line-height:1.25;color:var(--soft)}
-.bin .s{font-size:12px;line-height:1.2;color:var(--soft)}
+.bin .s{font-size:13px;line-height:1.2;color:var(--soft)}
 @media (max-width:520px){.bin{width:31%}.tally .sep{display:block;height:2px}}
 
 /* decide */
@@ -146,34 +155,36 @@ button,input,select{font:inherit;color:inherit}
 .rrow > div{background:var(--field);padding:6px 10px}
 .rrow .f{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--soft);padding:5px 10px}
 .rrow .f .key{font-family:var(--mono);color:var(--ink)}
-.rrow .side-l{font-size:12px;color:var(--soft)}
+.rrow .side-l{font-size:13px;color:var(--soft)}
 .rrow .v{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
 .rrow .acts{grid-column:1/-1;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px}
 .rrow .acts .btn{min-height:40px;padding:0 13px;font-size:14px;border-width:1.2px}
 .v mark{background:var(--tint);color:var(--head);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px;padding:0 1px}
 .v .none{color:var(--soft);font-family:Figtree,sans-serif;font-style:italic}
 .choice[aria-pressed="true"],.gbtn[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:var(--field)}
-.choice[data-v="flag"][aria-pressed="true"],.gbtn[data-v="flag"][aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.choice[data-v="flag"][aria-pressed="true"],.gbtn[data-v="flag"][aria-pressed="true"]{background:var(--dec-flag);border-color:var(--dec-flag);color:var(--accent-ink)}
+.choice[data-v="not_sure"][aria-pressed="true"]{background:var(--dec-ns);border-color:var(--dec-ns);color:var(--head)}
 
 .panel{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .fname{font-family:var(--mono);font-size:15px;font-weight:600}
 .prog{font-size:13px;color:var(--soft)}
-.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line)}
+.bar{display:flex;gap:2px;height:14px;border-radius:999px;overflow:hidden;background:var(--line)}
 .bar span{display:block;height:100%;transition:width .4s ease}
-#seg-flag{background:var(--accent)}#seg-accepted{background:var(--support)}#seg-not_sure{background:var(--soft)}
+#seg-flag{background:var(--dec-flag)}#seg-not_sure{background:var(--dec-ns)}#seg-accepted{background:var(--dec-acc)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend .k{color:var(--ink);font-weight:600}
 .term{border-radius:12px;overflow:hidden;background:#16182A;border:1px solid rgba(255,255,255,.06)}
-.tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#1F2236;color:#9A9EC4;font-family:var(--mono);font-size:12px}
+.tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#1F2236;color:#9A9EC4;font-family:var(--mono);font-size:13px}
 .tbar i{width:9px;height:9px;border-radius:50%;background:#3A3E5C}
 .tbar span{margin-left:8px}
-.term pre{position:relative;margin:0;max-height:min(52vh,480px);overflow:auto;background:#16182A;color:#D7D9F0;padding:14px 0;font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#3A3E5C #16182A}
-.term pre span{display:block;min-height:1.6em;padding:0 16px}
+.term pre{position:relative;margin:0;max-height:min(52vh,480px);overflow:auto;background:#16182A;color:#D7D9F0;padding:14px 0;font-family:var(--mono);font-size:13px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#3A3E5C #16182A}
+.term pre span{display:block;min-height:21px;padding:0 16px}
 .term pre .h{font-weight:700;color:#FFFFFF}
 .term pre .dim{color:#9A9EC4}
-.term pre .fresh{background:rgba(142,151,210,.22);color:#FFFFFF;box-shadow:inset 3px 0 0 #8E97D2;animation:type .6s steps(24,end)}
+.term pre .fresh{background:#2C3052;color:#FFFFFF;box-shadow:inset 3px 0 0 #8E97D2}
+.term pre .typing{animation:type .6s steps(24,end)}
 @keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .pbody{display:grid;gap:16px}
 .pacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -185,13 +196,18 @@ button,input,select{font:inherit;color:inherit}
   .panel{position:sticky;top:16px}
 }
 @media (max-width:899px){
-  .panel{position:sticky;bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:10px 14px 12px;gap:8px;z-index:2}
+  .panel{position:sticky;bottom:0;border-radius:16px;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:10px 16px 12px;gap:8px;z-index:2}
   .panel .pbody,.panel .legend{display:none}
-  .panel.open .pbody{display:grid;gap:12px}
+  .panel.open{display:flex;flex-direction:column;max-height:60vh;max-height:60svh;position:fixed;left:clamp(20px,6vw,96px);right:clamp(20px,6vw,96px);bottom:0;border-radius:16px 16px 0 0}
   .panel.open .legend{display:flex}
-  .panel.open pre{max-height:46vh}
+  .panel.open .pbody{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
+  .panel.open .why{display:none}
+  .panel.open .term{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+  .panel.open pre{max-height:none;min-height:84px;flex:1 1 auto}
+  .panel.open .pacts{flex:0 0 auto}
   .mtoggle{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-size:15px}
-  .mtoggle .lbl{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .mtoggle .lbl{text-decoration:underline;text-underline-offset:3px;white-space:nowrap;flex:0 0 auto}
+  .mtoggle #mbarTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
 /* why and twin */
@@ -224,7 +240,7 @@ button,input,select{font:inherit;color:inherit}
 <header class="wrap top">
   <span class="mark">Arcadia Systems (a fictional company)</span>
   <a class="door" href="https://www.linkedin.com/in/thiagoalpoin" target="_blank" rel="noopener" aria-label="A door">
-    <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="3" y="2" width="14" height="20" rx="1" fill="var(--support)" stroke="currentColor" stroke-width="1.6"/><g class="panel"><rect x="5" y="4" width="10" height="18" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="1" fill="var(--field)"/></g></svg>
+    <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="3" y="2" width="14" height="20" rx="1" fill="var(--door-frame)" stroke="currentColor" stroke-width="1.6"/><g class="panel"><rect x="5" y="4" width="10" height="18" fill="var(--door-leaf)" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="1" fill="var(--field)"/></g></svg>
   </a>
 </header>
 
@@ -232,30 +248,32 @@ button,input,select{font:inherit;color:inherit}
 <section class="wrap hero" aria-labelledby="title">
   <div class="htxt">
     <h1 id="title">Do your two lists agree?</h1>
-    <p class="lede">Drop in two exports that should match. The page zips them together and sorts every record that does not pair.</p>
+    <p class="lede">Drop in two exports that should match. The page zips them together and sorts every difference it finds into a case.</p>
     <span class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Your files stay in your browser.</span>
   </div>
   <div class="zipcol">
-    <div class="zhead" id="zhead"><button class="linkbtn zagain" id="replay" type="button">Zip again</button></div>
+    <div class="zhead" id="zhead" style="visibility:hidden"><button class="linkbtn zagain" id="replay" type="button">Zip again</button></div>
     <div class="stage" id="stage"><canvas id="zip" role="img" aria-label="List A and List B drawn as the two sides of a zipper, one tooth per row. Rows that pair close; rows with a difference drop out."></canvas></div>
   </div>
   <div class="sel">
     <div class="files">
-      <label class="drop" id="dropA"><span class="lbl">List A</span><span class="fn" id="fnA">bridgeway_2026-06-30.csv</span><input type="file" accept=".csv,.txt,text/csv" id="fileA" aria-label="Choose the List A CSV file"></label>
-      <label class="drop" id="dropB"><span class="lbl">List B</span><span class="fn" id="fnB">keystone_2026-06-30.csv</span><input type="file" accept=".csv,.txt,text/csv" id="fileB" aria-label="Choose the List B CSV file"></label>
+      <label class="drop" id="dropA"><span class="lbl">List A</span><span class="fn" id="fnA" title="bridgeway_2026-06-30.csv">bridgeway_2026-06-30.csv</span><input type="file" accept=".csv,.txt,text/csv" id="fileA" aria-label="Choose the List A CSV file"></label>
+      <label class="drop" id="dropB"><span class="lbl">List B</span><span class="fn" id="fnB" title="keystone_2026-06-30.csv">keystone_2026-06-30.csv</span><input type="file" accept=".csv,.txt,text/csv" id="fileB" aria-label="Choose the List B CSV file"></label>
     </div>
-    <p class="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/two_lists" target="_blank" rel="noopener">Sample files</a> loaded. Click a box to choose your own file.</p>
+    <p class="foot" id="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/two_lists" target="_blank" rel="noopener">Sample files</a> loaded. Click a box to choose your own file.</p>
     <div class="keys">
       <span>Match on</span>
-      <div class="krow"><select id="keyA" aria-label="Key column in List A"></select><span>and</span><select id="keyB" aria-label="Key column in List B"></select></div>
+      <div class="krow"><select id="keyA" aria-label="Key column in List A"><option>bw_worker_id</option></select><span>and</span><select id="keyB" aria-label="Key column in List B"><option>bw_worker_id</option></select></div>
+      <div class="krow2">
+        <label class="asof"><span>As of</span><input type="date" id="asOf" aria-describedby="asOfNote"></label>
+        <span id="asOfNote" hidden>A row that says active with an end date before this date counts as a difference.</span>
+        <details class="pairs" id="pairs">
+          <summary id="pairsSum">Columns compared (5)</summary>
+          <div class="plist" id="plist"></div>
+          <p class="pnote">Each List A column is compared with the List B column beside it. Pick "Not compared" to leave one out.</p>
+        </details>
+      </div>
     </div>
-    <label class="asof"><span>As of</span><input type="date" id="asOf" aria-describedby="asOfNote"></label>
-    <span id="asOfNote" hidden>A row that says active with an end date before this date counts as a difference.</span>
-    <details class="pairs" id="pairs">
-      <summary id="pairsSum">Columns compared</summary>
-      <div class="plist" id="plist"></div>
-      <p class="pnote">Each List A column is compared with the List B column beside it. Pick "Not compared" to leave one out.</p>
-    </details>
     <div class="run"><button class="btn solid" id="runBtn" type="button">Compare the lists</button><span class="hint" id="runHint" aria-live="polite"></span></div>
   </div>
 </section>
@@ -271,9 +289,9 @@ button,input,select{font:inherit;color:inherit}
   <div class="casegrid">
     <div id="cards"></div>
     <aside class="panel" id="panel" aria-labelledby="mdName">
-      <button class="mtoggle" id="mtoggle" type="button" aria-expanded="false" aria-controls="pbody"><span id="mbarTxt"></span><span class="lbl">Show reconciliation.md</span></button>
-      <div class="bar" role="img" id="bar" aria-label="How the differences are decided"><span id="seg-flag"></span><span id="seg-accepted"></span><span id="seg-not_sure"></span></div>
-      <div class="legend"><span><i style="background:var(--accent)"></i><span class="k" id="n-flag">0</span> flagged</span><span><i style="background:var(--support)"></i><span class="k" id="n-accepted">0</span> accepted</span><span><i style="background:var(--soft)"></i><span class="k" id="n-not_sure">0</span> not sure</span><span><i style="background:var(--line)"></i><span class="k" id="n-open">0</span> open, of <span id="n-tot">0</span> differences</span></div>
+      <button class="mtoggle" id="mtoggle" type="button" aria-expanded="false" aria-controls="pbody"><span id="mbarTxt"></span><span class="lbl">Show the file</span></button>
+      <div class="bar" role="img" id="bar" aria-label="How the differences are decided"><span id="seg-flag"></span><span id="seg-not_sure"></span><span id="seg-accepted"></span></div>
+      <div class="legend"><span><i style="background:var(--dec-flag)"></i><span class="k" id="n-flag">0</span> flagged</span><span><i style="background:var(--dec-ns)"></i><span class="k" id="n-not_sure">0</span> not sure</span><span><i style="background:var(--dec-acc)"></i><span class="k" id="n-accepted">0</span> accepted</span><span><i style="background:var(--line)"></i><span class="k" id="n-open">0</span> unanswered, of <span id="n-tot">0</span> differences</span></div>
       <div class="pbody" id="pbody">
         <div class="ph"><span class="fname" id="mdName">reconciliation.md</span><span class="prog" id="prog"></span></div>
         <p class="why">One file for Claude Code. It says how to match, what you decided for every difference, and asks for one combined CSV that keeps every row.</p>
@@ -305,7 +323,7 @@ button,input,select{font:inherit;color:inherit}
   </div>
   <div class="twin">
     <h2>The same idea at enterprise scale</h2>
-    <p>Contingent Workforce Reconciliation compares a vendor system with an HR system at every month-end close for Arcadia, a fictional company. Each gap gets one of 9 flags, belongs to one of 5 risks and points to one of 3 places to fix, so Finance knows how much of the report is at risk before it runs. On the sample above, this page finds the same 407 gaps.</p>
+    <p>Contingent Workforce Reconciliation compares a vendor system with an HR system at every month-end close for Arcadia, a fictional company. Each gap gets one of 9 flags, belongs to one of 5 risks and points to one of 3 places to fix, so Finance knows how much of the report is at risk before it runs. On the sample above, this page finds the same 407 differences.</p>
     <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/ContingentWorkforceReconciliationArcadiaSystems/Dashboard" target="_blank" rel="noopener"><img src="img/cw_dashboard.webp" alt="The Contingent Workforce Reconciliation dashboard: a flow from flags to risks to places to fix, a gap list and a ticket timeline." width="1400" height="847" loading="lazy"></a>
     <a class="btn solid" href="https://public.tableau.com/app/profile/thialp/viz/ContingentWorkforceReconciliationArcadiaSystems/Dashboard" target="_blank" rel="noopener">Open it on Tableau Public</a>
   </div>
@@ -490,26 +508,43 @@ button,input,select{font:inherit;color:inherit}
     return pairs;
   }
 
-  // The column pair whose values are shared most and that identifies rows (a key repeats little).
+  // A name that reads like a key: id, key, number or code as a whole word ("id", "worker_id", "PersonID",
+  // "Employee Number").
+  var KEY_WORDS = { id: 1, key: 1, number: 1, num: 1, no: 1, code: 1, ref: 1 };
+  function isKeyName(col) {
+    var words = str(col).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return words.length > 0 && KEY_WORDS[words[words.length - 1]] === 1;
+  }
+
+  // The column pair to match on. A column holding names or mostly dates is never a key. Among the rest, the
+  // score is the share of values the two columns have in common times how rarely a value repeats; a pair of
+  // key-like names ("id", "*_id", "key", "number") adds 1, and the same key-like name on both sides adds 1 more,
+  // so two files with an id column match on it even when a stray space or a repeat lowers its overlap.
   function guessKeys(headerA, rowsA, headerB, rowsB) {
-    function sets(header, rows) {
-      return header.map(function (_, c) {
-        var s = new Set(), filled = 0;
+    function stats(header, rows) {
+      return header.map(function (h, c) {
+        var s = new Set(), filled = 0, dates = 0;
         for (var i = 0; i < rows.length; i++) {
-          var v = normKey(rows[i][c]);
-          if (v !== '') { s.add(v); filled++; }
+          var raw = trim(rows[i][c]), v = normKey(raw);
+          if (v === '') continue;
+          s.add(v); filled++;
+          if (parseDate(raw) !== null) dates++;
         }
-        return { set: s, uniq: filled ? s.size / filled : 0, filled: filled };
+        var excluded = /name/i.test(h) || (filled > 0 && dates / filled > 0.5);
+        return { set: s, uniq: filled ? s.size / filled : 0, excluded: excluded, keyName: isKeyName(h), canon: canon(h) };
       });
     }
-    var sa = sets(headerA, rowsA), sb = sets(headerB, rowsB), best = null, bestScore = 0;
+    var sa = stats(headerA, rowsA), sb = stats(headerB, rowsB), best = null, bestScore = 0;
     for (var i = 0; i < sa.length; i++) {
       for (var j = 0; j < sb.length; j++) {
         var x = sa[i], y = sb[j];
-        if (!x.set.size || !y.set.size) continue;
+        if (!x.set.size || !y.set.size || x.excluded || y.excluded) continue;
         var small = x.set.size <= y.set.size ? x.set : y.set, big = small === x.set ? y.set : x.set, shared = 0;
         small.forEach(function (v) { if (big.has(v)) shared++; });
         var score = (shared / Math.max(x.set.size, y.set.size)) * Math.min(x.uniq, y.uniq);
+        if (x.keyName && y.keyName) score += 1 + (x.canon === y.canon ? 1 : 0);
+        if (Math.min(x.uniq, y.uniq) < 0.5) score *= 0.25;
         if (score > bestScore + 1e-12) { bestScore = score; best = { keyA: headerA[i], keyB: headerB[j] }; }
       }
     }
@@ -559,7 +594,7 @@ button,input,select{font:inherit;color:inherit}
   }
   function caseDescription(id) {
     return id.indexOf('field_differs:') === 0
-      ? 'The ' + id.slice(14).replace(/[_\-]+/g, ' ') + ' is different, or blank in one list.' : DESCRIPTIONS[id];
+      ? 'The ' + id.slice(14).replace(/[_\-]+/g, ' ').toLowerCase() + ' is different, or blank in one list.' : DESCRIPTIONS[id];
   }
 
   function findColumn(header, name) {
@@ -927,9 +962,10 @@ button,input,select{font:inherit;color:inherit}
     function detail(d) {
       if (d.field === null || d.field === undefined) return '';
       var s = ' [' + d.field + ']';
-      if (d.valueA !== null || d.valueB !== null) {
-        s += ' List A "' + (d.valueA === null ? '' : d.valueA) + '", List B "' + (d.valueB === null ? '' : d.valueB) + '"';
-      }
+      var sides = [];
+      if (d.valueA !== null) sides.push('List A "' + d.valueA + '"');
+      if (d.valueB !== null) sides.push('List B "' + d.valueB + '"');
+      if (sides.length) s += ' ' + sides.join(', ');
       return s;
     }
 
@@ -973,14 +1009,17 @@ button,input,select{font:inherit;color:inherit}
       out.push('4. Repeated keys: when a key repeats in one list, the row with the latest end date is compared with the other list. The other rows are "Same id twice". A blank end date is open, which counts as the latest.');
       out.push('5. As of date: ' + (o.asOf ? 'a row that says active and has an end date before ' + o.asOf + ' is "Open after its end date".' : 'not set, so the open-after-end check is skipped.'));
       out.push('6. One person under two ids: a second id that starts the day after the first ends, with the same name, is listed as earlier -> later.');
-      out.push('Applied to the two files, ' + result.pairsClean + ' pairs match on every column. ' + result.differences.length + ' differences on ' + result.records + ' records fall into ' + result.cases.length + ' cases below.');
+      out.push('Applied to the two files, ' + result.pairsClean + (result.pairsClean === 1 ? ' pair matches' : ' pairs match') + ' on every column. ' +
+        result.differences.length + (result.differences.length === 1 ? ' difference on ' : ' differences on ') + result.records + (result.records === 1 ? ' record falls' : ' records fall') +
+        ' into ' + result.cases.length + (result.cases.length === 1 ? ' case below.' : ' cases below.'));
       out.push('');
       out.push('## Decisions by case');
       out.push('Each line is one difference. A record can appear under more than one case. A blank decision is written as "blank".');
       result.cases.forEach(function (c, i) {
         out.push('');
         out.push('### ' + (i + 1) + '. ' + c.title + ' (' + c.count + ')');
-        out.push('How to spot: ' + c.description);
+        var spot = String(c.description || '');
+        out.push('How to spot: ' + (/^[A-Z][a-z]/.test(spot) ? spot.charAt(0).toLowerCase() + spot.slice(1) : spot));
         (byCase[c.id] || []).forEach(function (d) {
           out.push('- ' + label(d, o) + detail(d) + ': ' + (answers[d.id] || 'blank'));
         });
@@ -1080,7 +1119,16 @@ button,input,select{font:inherit;color:inherit}
   function updateRun() {
     const ready = !!(F.a && F.b) && F.a.user === F.b.user;
     $('runBtn').disabled = !ready;
-    $('runHint').textContent = !ready ? 'Pick both files first.' : (pending ? 'Ready. The page reads the lists when you compare.' : '');
+    let hint = '';
+    if (!F.a || !F.b) hint = 'Pick both files first.';
+    else if (!ready) hint = 'Pick both files first. Choose your List ' + (F.a.user ? 'B' : 'A') + ' file too.';
+    else if (pending) hint = 'Ready. The page reads the lists when you compare.';
+    $('runHint').textContent = hint;
+    const foot = $('foot');
+    if (F.a && F.b && (F.a.user || F.b.user)) {
+      foot.textContent = F.a.user && F.b.user ? 'Your two files are loaded. They stay in this browser.'
+        : 'Your file is in List ' + (F.a.user ? 'A' : 'B') + '. The other box still holds a sample file.';
+    }
   }
   function take(which, file) {
     if (!file) return;
@@ -1091,6 +1139,7 @@ button,input,select{font:inherit;color:inherit}
       if (!parsed.header.length || !parsed.rows.length) { hint.textContent = file.name + ' has no rows to compare.'; return; }
       F[which] = { name: file.name, parsed, user: true };
       $(which === 'a' ? 'fnA' : 'fnB').textContent = file.name;
+      $(which === 'a' ? 'fnA' : 'fnB').title = file.name;
       $('asOf').value = todayIso();
       guessAll();
       pending = true; updateRun();
@@ -1168,10 +1217,21 @@ button,input,select{font:inherit;color:inherit}
       one(side, S.nameCols.length ? maskName(nameOf(side, rows[0])) : rowLabel(side, rows[0]));
       if (rows.length > 1) v.note = rows.length + ' rows';
     } else if (id === 'same_id_twice') {
-      const side = d.side === 'b' ? 'b' : 'a', rows = side === 'a' ? d.rowsA : d.rowsB;
-      const ends = rows.map((r) => endOf(side, r) || 'open');
-      v.field = (side === 'a' ? S.endA : S.endB) >= 0 ? 'End date of each row' : 'Rows';
-      one(side, (side === 'a' ? S.endA : S.endB) >= 0 ? ends.join(', ') : rows.length + ' rows');
+      const side = d.side === 'b' ? 'b' : 'a', rows = side === 'a' ? d.rowsA : d.rowsB, f = side === 'a' ? S.a : S.b;
+      // show the first column that tells the rows apart: the end date, else any column whose values differ
+      let col = (side === 'a' ? S.endA : S.endB);
+      const differs = (c) => new Set(rows.map((r) => String(f.rows[r][c] || '').trim())).size > 1;
+      if (col < 0 || !differs(col)) {
+        const keyIx = f.header.indexOf(side === 'a' ? S.keyA : S.keyB);
+        col = f.header.findIndex((h, c) => c !== keyIx && !/name/i.test(h) && differs(c));
+      }
+      if (col >= 0) {
+        v.field = f.header[col].replace(/[_-]+/g, ' ') + ' of each row';
+        one(side, rows.map((r) => String(f.rows[r][col] || '').trim() || 'blank').join(', '));
+      } else {
+        v.field = 'Rows';
+        one(side, rows.map((r) => rowLabel(side, r)).join(', '));
+      }
       v.note = rows.length + ' rows in List ' + side.toUpperCase();
     } else if (id === 'id_written_differently' || id === 'id_blank_or_mistyped_name_match') {
       v.field = 'Id'; v.a = showKey(d.keyA); v.b = showKey(d.keyB);
@@ -1216,6 +1276,7 @@ button,input,select{font:inherit;color:inherit}
   }
 
   function hiParts(a, b) {
+    if (/^\p{L}+$/u.test(a) && /^\p{L}+$/u.test(b)) return [['', a, ''], ['', b, '']];
     let s = 0; while (s < a.length && s < b.length && a[s] === b[s]) s++;
     let e = 0; while (e < a.length - s && e < b.length - s && a[a.length - 1 - e] === b[b.length - 1 - e]) e++;
     return [[a.slice(0, s), a.slice(s, a.length - e), a.slice(a.length - e)], [b.slice(0, s), b.slice(s, b.length - e), b.slice(b.length - e)]];
@@ -1247,7 +1308,7 @@ button,input,select{font:inherit;color:inherit}
       const b = el('button', 'btn choice', LABEL[val]);
       b.type = 'button'; b.dataset.v = val;
       b.setAttribute('aria-pressed', S.dec.get(d.id) === val ? 'true' : 'false');
-      b.addEventListener('click', () => { S.dec.set(d.id, val); refreshCard(c); renderMd(true); });
+      b.addEventListener('click', () => { S.dec.set(d.id, val); S.cardEls.get(c.id).msg.textContent = ''; refreshCard(c); renderMd(true); });
       acts.append(b);
     });
     row.append(acts);
@@ -1256,7 +1317,10 @@ button,input,select{font:inherit;color:inherit}
 
   // ---- bins
   let selected = null;
-  function sub(c) { return c.id === 'same_id_twice' && c.countA !== undefined ? fmt(c.countA) + ' in A, ' + fmt(c.countB) + ' in B' : ''; }
+  function sub(c) {
+    if (c.id !== 'same_id_twice' || c.countA === undefined) return '';
+    return [c.countA ? fmt(c.countA) + ' in A' : '', c.countB ? fmt(c.countB) + ' in B' : ''].filter(Boolean).join(', ');
+  }
   function buildBins() {
     const box = $('bins'); box.textContent = '';
     S.binEls = new Map();
@@ -1299,8 +1363,8 @@ button,input,select{font:inherit;color:inherit}
   }
   function setTally(closed, diffs, records) {
     const t = $('tally'); t.textContent = '';
-    t.append(el('span', 'big', fmt(closed)), ' pairs close', el('span', 'sep'),
-      el('span', 'big', fmt(diffs)), ' differences on ', el('span', 'big', fmt(records)), ' records');
+    t.append(el('span', 'big', fmt(closed)), closed === 1 ? ' pair closes' : ' pairs close', el('span', 'sep'),
+      el('span', 'big', fmt(diffs)), diffs === 1 ? ' difference on ' : ' differences on ', el('span', 'big', fmt(records)), records === 1 ? ' record' : ' records');
   }
 
   // ---- cards
@@ -1312,7 +1376,7 @@ button,input,select{font:inherit;color:inherit}
   }
   function summaryText(c, p) {
     const s = S.dec.caseState(c.id); p.textContent = '';
-    [['flag', 'flagged'], ['accepted', 'accepted'], ['not_sure', 'not sure'], ['blank', 'blank']].forEach(([k, lab], i, all) => {
+    [['flag', 'flagged'], ['accepted', 'accepted'], ['not_sure', 'not sure'], ['blank', 'unanswered']].forEach(([k, lab], i, all) => {
       p.append(el('span', 'k', fmt(s[k])), ' ' + lab + (i < all.length - 1 ? ', ' : '.'));
     });
   }
@@ -1332,7 +1396,7 @@ button,input,select{font:inherit;color:inherit}
       if (val) { b.dataset.v = val; b.setAttribute('aria-pressed', 'false'); }
       b.addEventListener('click', () => {
         S.dec.setCase(c.id, val);
-        msg.textContent = val ? 'All ' + fmt(c.count) + ' set to ' + (val === 'flag' ? 'flag it.' : 'accepted.') : 'All ' + fmt(c.count) + ' cleared.';
+        msg.textContent = val ? 'All ' + fmt(c.count) + ' set to ' + LABEL[val] + '.' : 'All ' + fmt(c.count) + ' cleared.';
         refreshCard(c); renderMd(true);
       });
       g.append(b);
@@ -1341,7 +1405,7 @@ button,input,select{font:inherit;color:inherit}
     const det = el('details', 'recs'), s = el('summary'), rl = el('div', 'rlist'), foot = el('div', 'lfoot');
     const shown = el('span', 'shown'), more = el('button', 'linkbtn more', 'Show more'), hide = el('button', 'linkbtn hideb', 'Hide the list');
     more.type = 'button'; hide.type = 'button';
-    const showT = 'Show all ' + fmt(c.count) + (c.count === 1 ? ' difference' : ' differences');
+    const showT = c.count === 1 ? 'Show the difference' : 'Show all ' + fmt(c.count) + ' differences';
     const page = () => {
       const have = rl.children.length;
       list.slice(have, have + PAGE).forEach((d) => rl.append(rowEl(c, d, false)));
@@ -1355,7 +1419,7 @@ button,input,select{font:inherit;color:inherit}
     });
     more.addEventListener('click', page);
     hide.addEventListener('click', () => {
-      det.open = false;
+      det.open = false; s.textContent = showT;
       art.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       s.focus({ preventScroll: true });
     });
@@ -1363,7 +1427,7 @@ button,input,select{font:inherit;color:inherit}
     foot.append(more, shown, hide);
     det.append(s, rl, foot);
     art.append(top, el('h3', '', c.title), el('p', '', c.description), ex, sum, g, det);
-    S.cardEls.set(c.id, { art, sum, g, rl });
+    S.cardEls.set(c.id, { art, sum, g, rl, msg });
     refreshButtons(c);
     return art;
   }
@@ -1397,10 +1461,11 @@ button,input,select{font:inherit;color:inherit}
       const s = el('span', '', t);
       if (/^#/.test(t)) s.classList.add('h');
       else if (/^(How to spot|Written |Each line is one)/.test(t) || / blank$/.test(t)) s.classList.add('dim');
-      if (fresh.has(i)) { s.classList.add('fresh'); if (!first) first = s; }
+      if (fresh.has(i)) { s.classList.add('fresh', 'typing'); if (!first) first = s; }
       frag.append(s);
     });
     pre.textContent = ''; pre.append(frag);
+    if (first) setTimeout(() => pre.querySelectorAll('.typing').forEach((x) => x.classList.remove('typing')), 700);
     $('copyMsg').textContent = '';
     if (first) toFresh(first);
     renderBar();
@@ -1411,12 +1476,15 @@ button,input,select{font:inherit;color:inherit}
   }
   function renderBar() {
     const t = S.dec.totals(), tot = t.total || 1;
-    ['flag', 'accepted', 'not_sure'].forEach((k) => { $('seg-' + k).style.width = (t[k] / tot * 100) + '%'; $('n-' + k).textContent = fmt(t[k]); });
+    ['flag', 'accepted', 'not_sure'].forEach((k) => {
+      const seg = $('seg-' + k); seg.style.width = (t[k] / tot * 100) + '%'; seg.hidden = !t[k];
+      $('n-' + k).textContent = fmt(t[k]);
+    });
     $('n-open').textContent = fmt(t.blank); $('n-tot').textContent = fmt(t.total);
     $('prog').textContent = fmt(t.total - t.blank) + ' of ' + fmt(t.total) + ' differences decided';
-    $('bar').setAttribute('aria-label', fmt(t.flag) + ' flagged, ' + fmt(t.accepted) + ' accepted, ' + fmt(t.not_sure) + ' not sure, ' + fmt(t.blank) + ' open');
+    $('bar').setAttribute('aria-label', fmt(t.flag) + ' flagged, ' + fmt(t.accepted) + ' accepted, ' + fmt(t.not_sure) + ' not sure, ' + fmt(t.blank) + ' unanswered');
     const m = $('mbarTxt'); m.textContent = '';
-    m.append(el('span', 'k', fmt(t.flag)), ' flagged, ', el('span', 'k', fmt(t.blank)), ' open');
+    m.append(el('span', 'k', fmt(t.flag)), ' flagged, ', el('span', 'k', fmt(t.blank)), ' unanswered');
   }
   $('copyBtn').addEventListener('click', async () => {
     if (!S) return;
@@ -1438,7 +1506,7 @@ button,input,select{font:inherit;color:inherit}
   $('mtoggle').addEventListener('click', () => {
     const o = $('panel').classList.toggle('open');
     $('mtoggle').setAttribute('aria-expanded', o ? 'true' : 'false');
-    $('mtoggle').querySelector('.lbl').textContent = o ? 'Hide reconciliation.md' : 'Show reconciliation.md';
+    $('mtoggle').querySelector('.lbl').textContent = o ? 'Hide the file' : 'Show the file';
     const f = o && $('rulesPre').querySelector('.fresh');
     if (f) toFresh(f);
   });
@@ -1484,27 +1552,35 @@ button,input,select{font:inherit;color:inherit}
     S.slots = { n, slotA, slotB, dirtyA, dirtyB, drops };
   }
   hook.teeth = () => { let x = 0, y = 0; for (let i = 0; i < S.slots.n; i++) { if (S.slots.slotA[i] >= 0) x++; if (S.slots.slotB[i] >= 0) y++; } return [x, y]; };
+  // The zipper's height budget; reserved on the stage before the files load so nothing below it moves.
+  function zipHeight(W) { return W < 520 ? 360 : Math.min(540, Math.max(400, window.innerHeight - 230)); }
+  function reserveStage() { $('stage').style.minHeight = (zipHeight($('stage').clientWidth || 600) + 84) + 'px'; }
+  reserveStage();
   function layout() {
     const W = $('stage').clientWidth || 600, narrow = W < 520, N = S.slots.n;
-    const zipH = narrow ? 360 : Math.min(540, Math.max(400, window.innerHeight - 230));
+    const zipH = zipHeight(W);
     const half = W / 2, teethW = half * (narrow ? 0.72 : 0.6);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     // whole device pixels per tooth, so 12,000 teeth draw without moire
     const p = Math.max(2 / dpr, Math.min(14, Math.round(Math.sqrt(teethW * zipH / Math.max(1, N)) * dpr) / dpr));
-    const c = Math.max(3, Math.floor(teethW / p)), rows = Math.ceil(N / c);
+    let c = Math.max(1, Math.floor(teethW / p));
+    c = Math.max(c, Math.ceil(N / Math.max(1, Math.floor(zipH / p)))); // stay inside the height budget
+    c = Math.min(c, Math.max(1, Math.ceil(N / Math.min(N, 16)))); // a small file still gets up to 16 rows
+    const rows = Math.ceil(N / c);
     const top = 30, zipBottom = top + rows * p, H = Math.ceil(zipBottom + 54);
     const maxGap = Math.max(10, Math.min(half * 0.36, half - c * p - 8));
     cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     L = { W, H, p, c, rows, dpr, seam: Math.round(W / 2), top, maxGap, zipBottom, done: L ? L.done : false, launchedRows: L && L.done ? rows : 0 };
     $('zhead').style.paddingRight = Math.max(0, Math.round(W / 2 - c * p - 4)) + 'px';
+    $('zhead').style.visibility = '';
   }
   function draw(t) {
     const { W, H, p, c, seam, top, maxGap } = L, Z = S.slots;
     const yp = anim ? anim.yp : (L.done ? 1e9 : top - 6);
     const launched = L.done ? L.rows : (anim ? anim.row : 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '600 12px Figtree, system-ui, sans-serif'; ctx.fillStyle = colors.soft; ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 13px Figtree, system-ui, sans-serif'; ctx.fillStyle = colors.soft; ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'right'; ctx.fillText('List A', seam - maxGap * 0.6 - 8, 16);
     ctx.textAlign = 'left'; ctx.fillText('List B', seam + maxGap * 0.6 + 8, 16);
     const px = (v) => Math.round(v * L.dpr) / L.dpr, fl = (v) => Math.max(1, Math.floor(v * L.dpr)) / L.dpr, tw = fl(p * 0.75), th = fl(p * 0.5), dx = 0;
@@ -1598,7 +1674,7 @@ button,input,select{font:inherit;color:inherit}
   let rw = 0;
   window.addEventListener('resize', () => {
     clearTimeout(rw);
-    rw = setTimeout(() => { if (!S || !L) return; const running = !!anim, was = L.done; layout(); if (running) run(); else { L.done = was; draw(0); } }, 150);
+    rw = setTimeout(() => { reserveStage(); if (!S || !L) return; const running = !!anim, was = L.done; layout(); if (running) run(); else { L.done = was; draw(0); } }, 150);
   });
   const recolor = () => { readColors(); if (S && L && !anim) draw(0); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
@@ -1714,8 +1790,9 @@ button,input,select{font:inherit;color:inherit}
     }, { threshold: 0.2 });
     io.observe($('stage'));
   }
-  if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]).then(start);
-  else start();
+  start();
+  // the canvas labels use Figtree: draw again once the font is in
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S && L && !anim) draw(0); });
 })();
 </script>
 </body>

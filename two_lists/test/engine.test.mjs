@@ -257,3 +257,51 @@ test('guessKeys picks the column pair that shares the most values and identifies
   assert.deepEqual(guessKeys(a.header, a.rows, b.header, b.rows), { keyA: 'worker', keyB: 'ref' });
   assert.deepEqual(guessKeys(['a'], [['1']], ['b'], [['2']]), { keyA: null, keyB: null });
 });
+
+// ---- key guess on visitor files (detail check, finding 1) ----
+
+const VISITOR_A = [
+  'id,First Name,Last Name,Team,Start,End,Status',
+  'W10158,Ana,Silva,Ops,2026-01-05,2026-12-31,Active',
+  '0012,Bo,Lund,Ops,2026-02-01,2026-12-31,Active',
+  'W10160,Cy,Moreau,Sales,2026-01-12,2026-12-31,Active',
+  'W10161,Dara,Quist,Sales,2026-03-02,2026-12-31,Active',
+  'W10162,Eli,Novak,Ops,2026-01-19,2026-06-30,Active',
+  'W10163,Fay,Okafor,Sales,2026-02-16,2026-12-31,Active',
+  'W10163,Fay,Okafor,Sales,2026-02-16,2026-03-31,Inactive',
+  'W10165,Gus,Reyes,Ops,2026-04-06,2026-12-31,Active',
+  ',Hana,Ito,Ops,2026-05-04,2026-12-31,Active'
+].join('\n');
+const VISITOR_B = [
+  'id,First Name,Last Name,Team,Start,End,Status',
+  ' W10158,Ana,Silva,Ops,2026-01-05,2026-12-31,Active',
+  '12,Bo,Lund,Ops,2026-02-01,2026-12-31,Active',
+  'W10160,Cy,Moreau,Ops,2026-01-12,2026-12-31,Active',
+  'W10161,D.,Quist,Sales,2026-03-02,2026-12-31,Active',
+  'W10162,Eli,Novak,Ops,2026-01-19,2026-07-02,Active',
+  'W10163,Fay,Okafor,Sales,2026-02-16,2026-12-31,Inactive',
+  'W10166,Ivo,Petrov,Ops,2026-05-11,2026-12-31,Active',
+  'W10167,Hana,Ito,Ops,2026-05-04,2026-12-31,Active'
+].join('\n');
+
+test('guessKeys: two visitor files with an id column match on id, never a name', () => {
+  const a = parseCsv(VISITOR_A), b = parseCsv(VISITOR_B);
+  assert.deepEqual(guessKeys(a.header, a.rows, b.header, b.rows), { keyA: 'id', keyB: 'id' });
+});
+
+test('guessKeys: a visitor file against the sample never picks a date or a name column', () => {
+  const a = parseCsv(VISITOR_A), b = parseCsv(read(root, 'keystone_2026-06-30.csv'));
+  const g = guessKeys(a.header, a.rows, b.header, b.rows);
+  assert.equal(g.keyA, 'id');
+  assert.ok(['person_id', 'bw_worker_id', 'position_id'].includes(g.keyB), g.keyB);
+  const s = parseCsv(read(root, 'bridgeway_2026-06-30.csv'));
+  const g2 = guessKeys(s.header, s.rows, a.header, a.rows);
+  assert.equal(g2.keyA, 'bw_worker_id');
+  assert.equal(g2.keyB, 'id');
+});
+
+test('guessKeys: key-like names', () => {
+  const a = parseCsv('Employee Number,Name,Hired\n1,Ana,2026-01-01\n2,Bo,2026-01-02\n');
+  const b = parseCsv('EmployeeID,Full Name,Hired\n1,Ana,2026-01-01\n2,Bo,2026-01-02\n');
+  assert.deepEqual(guessKeys(a.header, a.rows, b.header, b.rows), { keyA: 'Employee Number', keyB: 'EmployeeID' });
+});

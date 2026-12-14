@@ -166,26 +166,43 @@
     return pairs;
   }
 
-  // The column pair whose values are shared most and that identifies rows (a key repeats little).
+  // A name that reads like a key: id, key, number or code as a whole word ("id", "worker_id", "PersonID",
+  // "Employee Number").
+  var KEY_WORDS = { id: 1, key: 1, number: 1, num: 1, no: 1, code: 1, ref: 1 };
+  function isKeyName(col) {
+    var words = str(col).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return words.length > 0 && KEY_WORDS[words[words.length - 1]] === 1;
+  }
+
+  // The column pair to match on. A column holding names or mostly dates is never a key. Among the rest, the
+  // score is the share of values the two columns have in common times how rarely a value repeats; a pair of
+  // key-like names ("id", "*_id", "key", "number") adds 1, and the same key-like name on both sides adds 1 more,
+  // so two files with an id column match on it even when a stray space or a repeat lowers its overlap.
   function guessKeys(headerA, rowsA, headerB, rowsB) {
-    function sets(header, rows) {
-      return header.map(function (_, c) {
-        var s = new Set(), filled = 0;
+    function stats(header, rows) {
+      return header.map(function (h, c) {
+        var s = new Set(), filled = 0, dates = 0;
         for (var i = 0; i < rows.length; i++) {
-          var v = normKey(rows[i][c]);
-          if (v !== '') { s.add(v); filled++; }
+          var raw = trim(rows[i][c]), v = normKey(raw);
+          if (v === '') continue;
+          s.add(v); filled++;
+          if (parseDate(raw) !== null) dates++;
         }
-        return { set: s, uniq: filled ? s.size / filled : 0, filled: filled };
+        var excluded = /name/i.test(h) || (filled > 0 && dates / filled > 0.5);
+        return { set: s, uniq: filled ? s.size / filled : 0, excluded: excluded, keyName: isKeyName(h), canon: canon(h) };
       });
     }
-    var sa = sets(headerA, rowsA), sb = sets(headerB, rowsB), best = null, bestScore = 0;
+    var sa = stats(headerA, rowsA), sb = stats(headerB, rowsB), best = null, bestScore = 0;
     for (var i = 0; i < sa.length; i++) {
       for (var j = 0; j < sb.length; j++) {
         var x = sa[i], y = sb[j];
-        if (!x.set.size || !y.set.size) continue;
+        if (!x.set.size || !y.set.size || x.excluded || y.excluded) continue;
         var small = x.set.size <= y.set.size ? x.set : y.set, big = small === x.set ? y.set : x.set, shared = 0;
         small.forEach(function (v) { if (big.has(v)) shared++; });
         var score = (shared / Math.max(x.set.size, y.set.size)) * Math.min(x.uniq, y.uniq);
+        if (x.keyName && y.keyName) score += 1 + (x.canon === y.canon ? 1 : 0);
+        if (Math.min(x.uniq, y.uniq) < 0.5) score *= 0.25;
         if (score > bestScore + 1e-12) { bestScore = score; best = { keyA: headerA[i], keyB: headerB[j] }; }
       }
     }
@@ -235,7 +252,7 @@
   }
   function caseDescription(id) {
     return id.indexOf('field_differs:') === 0
-      ? 'The ' + id.slice(14).replace(/[_\-]+/g, ' ') + ' is different, or blank in one list.' : DESCRIPTIONS[id];
+      ? 'The ' + id.slice(14).replace(/[_\-]+/g, ' ').toLowerCase() + ' is different, or blank in one list.' : DESCRIPTIONS[id];
   }
 
   function findColumn(header, name) {

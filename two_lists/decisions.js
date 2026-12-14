@@ -85,9 +85,10 @@
     function detail(d) {
       if (d.field === null || d.field === undefined) return '';
       var s = ' [' + d.field + ']';
-      if (d.valueA !== null || d.valueB !== null) {
-        s += ' List A "' + (d.valueA === null ? '' : d.valueA) + '", List B "' + (d.valueB === null ? '' : d.valueB) + '"';
-      }
+      var sides = [];
+      if (d.valueA !== null) sides.push('List A "' + d.valueA + '"');
+      if (d.valueB !== null) sides.push('List B "' + d.valueB + '"');
+      if (sides.length) s += ' ' + sides.join(', ');
       return s;
     }
 
@@ -131,14 +132,17 @@
       out.push('4. Repeated keys: when a key repeats in one list, the row with the latest end date is compared with the other list. The other rows are "Same id twice". A blank end date is open, which counts as the latest.');
       out.push('5. As of date: ' + (o.asOf ? 'a row that says active and has an end date before ' + o.asOf + ' is "Open after its end date".' : 'not set, so the open-after-end check is skipped.'));
       out.push('6. One person under two ids: a second id that starts the day after the first ends, with the same name, is listed as earlier -> later.');
-      out.push('Applied to the two files, ' + result.pairsClean + ' pairs match on every column. ' + result.differences.length + ' differences on ' + result.records + ' records fall into ' + result.cases.length + ' cases below.');
+      out.push('Applied to the two files, ' + result.pairsClean + (result.pairsClean === 1 ? ' pair matches' : ' pairs match') + ' on every column. ' +
+        result.differences.length + (result.differences.length === 1 ? ' difference on ' : ' differences on ') + result.records + (result.records === 1 ? ' record falls' : ' records fall') +
+        ' into ' + result.cases.length + (result.cases.length === 1 ? ' case below.' : ' cases below.'));
       out.push('');
       out.push('## Decisions by case');
       out.push('Each line is one difference. A record can appear under more than one case. A blank decision is written as "blank".');
       result.cases.forEach(function (c, i) {
         out.push('');
         out.push('### ' + (i + 1) + '. ' + c.title + ' (' + c.count + ')');
-        out.push('How to spot: ' + c.description);
+        var spot = String(c.description || '');
+        out.push('How to spot: ' + (/^[A-Z][a-z]/.test(spot) ? spot.charAt(0).toLowerCase() + spot.slice(1) : spot));
         (byCase[c.id] || []).forEach(function (d) {
           out.push('- ' + label(d, o) + detail(d) + ': ' + (answers[d.id] || 'blank'));
         });
