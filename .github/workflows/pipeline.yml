@@ -78,3 +78,12 @@ jobs:
 
       - name: Check the two lists page matches its sources
         run: python two_lists/build_artifact.py --check
+
+      - name: Test the seats sample (seats page; exports the four files first)
+        run: python seats/test_export_sample.py
+
+      - name: Check committed seats sample files match the warehouse
+        run: git diff --stat --exit-code seats/seats_2026-06-30.csv seats/people_2026-06-30.csv seats/candidates_2026-06-30.csv seats/fills_2026-06-30.csv
+
+      - name: Test the seats engine
+        run: node --test "seats/test/*.test.mjs"

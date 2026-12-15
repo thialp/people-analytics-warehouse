@@ -1,0 +1,91 @@
+// Seats engine for the "How many seats can you fill?" page. Plain arithmetic on the visitor's rows,
+// in the browser; nothing leaves the page. Shared by the prototypes and tested by test/engine.test.mjs
+// against the same numbers as test_export_sample.py. Arcadia Systems is fictional; all data is synthetic.
+(function (root) {
+  const STAGES = ["Applied", "Screen", "Interview", "Offer"];
+  const BANDS = [["L1-L2", 1, 2], ["L3-L4", 3, 4], ["L5-L6", 5, 6], ["L7+", 7, 99]];
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    const head = rows.shift().map((h) => h.trim());
+    return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  }
+
+  // A seat is hiring now when it is empty and approved (approved_date filled, or a status the
+  // visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
+  function classify(seat) {
+    const st = (seat.status || "").toLowerCase();
+    if (seat.person_id) return "filled";
+    if (seat.approved_date || st === "approved") return "hiring";
+    if (st === "frozen" || st === "on hold") return "frozen";
+    return "waiting";
+  }
+
+  function ledger(seats, candidates = []) {
+    const kind = new Map(), counts = { filled: 0, hiring: 0, frozen: 0, waiting: 0 };
+    for (const s of seats) { const k = classify(s); kind.set(s.seat_id, k); counts[k]++; }
+    const stageCounts = Object.fromEntries(STAGES.map((s) => [s, 0]));
+    const best = new Map(); let active = 0;
+    for (const c of candidates) {
+      const i = STAGES.indexOf(c.stage);
+      if (i < 0 || kind.get(c.seat_id) !== "hiring") continue;
+      active++; stageCounts[c.stage]++;
+      best.set(c.seat_id, Math.max(best.has(c.seat_id) ? best.get(c.seat_id) : -1, i));
+    }
+    const furthest = { "No one yet": 0, Applied: 0, Screen: 0, Interview: 0, Offer: 0 };
+    for (const [id, k] of kind) if (k === "hiring") furthest[best.has(id) ? STAGES[best.get(id)] : "No one yet"]++;
+    const empty = counts.hiring + counts.frozen + counts.waiting;
+    return { seats: seats.length, ...counts, empty, finance: empty, recruiting: counts.hiring,
+             active, stageCounts, furthest, best };
+  }
+
+  const day = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+
+  // Dashboard #5's time to fill: ten-day periods; a filled job counts through the period it was
+  // filled, an open or cancelled one through its last fully observed period; at most 21 periods;
+  // median interpolated between the ten-day boundaries around 50%.
+  function timeToFill(fills, asOf = "2026-06-30") {
+    const atRisk = new Array(21).fill(0), filled = new Array(21).fill(0), end0 = day(asOf);
+    for (const r of fills) {
+      const a = day(r.approved_date); let fk = -1, n;
+      if (r.filled_date) { fk = Math.floor((day(r.filled_date) - a) / 10); n = fk + 1; }
+      else n = Math.floor(((r.cancelled_date ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      for (let k = 0; k < Math.min(n, 21); k++) { atRisk[k]++; if (k === fk) filled[k]++; }
+    }
+    let s = 1; const curve = [[0, 0]];
+    for (let k = 0; k < 21; k++) { if (!atRisk[k]) break; s *= 1 - filled[k] / atRisk[k]; curve.push([k * 10 + 10, 1 - s]); }
+    let median = null;
+    for (let i = 1; i < curve.length; i++) {
+      const [d0, v0] = curve[i - 1], [d1, v1] = curve[i];
+      if (v1 >= 0.5) { median = d0 + (0.5 - v0) / (v1 - v0) * (d1 - d0); break; }
+    }
+    const within90 = curve.filter(([d]) => d <= 90).pop()[1];
+    return { median, within90, curve, n: fills.length };
+  }
+
+  function byBand(fills, asOf) {
+    return BANDS.map(([name, lo, hi]) => {
+      const rows = fills.filter((r) => { const l = parseInt(String(r.level).replace(/\D/g, ""), 10); return l >= lo && l <= hi; });
+      return { band: name, ...timeToFill(rows, asOf) };
+    });
+  }
+
+  const api = { STAGES, BANDS, parseCSV, classify, ledger, timeToFill, byBand };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.SeatsEngine = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
