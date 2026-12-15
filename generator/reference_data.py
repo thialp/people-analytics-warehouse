@@ -375,6 +375,11 @@ CANDIDATES_PER_REQ = {1: 7, 2: 7, 3: 6, 4: 5, 5: 5, 6: 4, 7: 4, 8: 3, 9: 3, 10: 
 CANDIDATE_EXIT_STAGE = {"Screen": 0.55, "Interview": 0.27, "Offer": 0.05, "Withdrawn": 0.13}
 OFFER_DECLINED_SHARE = 0.12                # a search where an earlier offer was declined
 CANDIDATE_SOURCES = {"Job board": 0.40, "Referral": 0.22, "Agency": 0.10, "Career site": 0.20, "Sourced": 0.08}
+# Artifact 3: the front-runner on each job open at the extract (section 6d of the generator).
+# Chance their stage is Offer = slope x (days waited / the level's median time to fill), capped.
+FRONT_RUNNER_OFFER_SLOPE = 0.30
+FRONT_RUNNER_OFFER_MAX = 0.60
+FRONT_RUNNER_INTERNAL_SHARE = 0.20
 
 FX_CONSTANT_RATE_SET = "Latest close (2026-06-30)"
 FX_CONSTANT_RATE_DATE = "2026-06-30"

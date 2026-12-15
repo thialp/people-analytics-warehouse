@@ -1760,6 +1760,46 @@ while _day <= LAST_ME + dt.timedelta(days=183):
 
 
 # ======================================================================================
+# 6d. The front-runner on each job open at the extract (artifact 3, Dec 2026)
+# ======================================================================================
+# Only the person eventually hired (and the odd decline) ever reaches Offer, so a job still
+# open on the report date had nobody at Offer: on Jun 30, 2026 no open job had an offer out.
+# On a real report date some always do. Each job open on the last month-end, searched for a
+# week or more and with nobody at Offer yet, gets one front-runner still in process. How far
+# they got depends on how long the job has waited against its level's median time to fill,
+# so the longest waits are the likeliest to have an offer out. Own stream, appended after
+# every other applicant: no earlier row, ID or draw moves, and no mart reads applicants.
+front_rng = domain_stream("front_runner")
+_cand_req = {c["candidate_id"]: c["requisition_id"] for c in candidate_rows}
+_at_offer = {_cand_req[e["candidate_id"]] for e in candidate_event_rows
+             if e["stage"] == "Offer" and e["stage_date"] <= LAST_ME}
+for r in sorted(req_rows.values(), key=lambda x: x["requisition_id"]):
+    appr = r["approved_date"]
+    if appr > LAST_ME or (r["filled_date"] and r["filled_date"] <= LAST_ME) \
+            or (r["cancelled_date"] and r["cancelled_date"] <= LAST_ME) \
+            or (r["filled_date"] and r["filled_date"] == appr) or r["requisition_id"] in _at_offer:
+        continue
+    waited = (LAST_ME - appr).days
+    if waited < 7:
+        continue
+    ratio = waited / ref.REQ_TIME_TO_FILL_MEDIAN[min(int(r["job_level"]), 11)]
+    p_offer = min(ref.FRONT_RUNNER_OFFER_MAX, ref.FRONT_RUNNER_OFFER_SLOPE * ratio)
+    if front_rng.random() < p_offer:
+        reached = 4                                        # Applied, Screen, Interview, Offer
+    else:
+        reached = 3 if ratio >= 0.5 else 2 if ratio >= 0.25 else 1   # Interview, Screen, or Applied in a new search
+    internal = bool(front_rng.random() < ref.FRONT_RUNNER_INTERNAL_SHARE)
+    days = sorted(int(x) for x in front_rng.integers(0, waited + 1, reached))
+    cid = next_id("candidate", "C")
+    candidate_rows.append({"candidate_id": cid, "requisition_id": r["requisition_id"], "is_internal": internal,
+                           "candidate_source": "Internal" if internal else weighted_choice(ref.CANDIDATE_SOURCES, front_rng),
+                           "worker_id": None, "final_status": "In process"})
+    for order, (stage, dd) in enumerate(zip(STAGES[:reached], days), start=1):
+        candidate_event_rows.append({"candidate_id": cid, "stage": stage, "stage_order": order,
+                                     "stage_date": appr + dt.timedelta(days=dd)})
+
+
+# ======================================================================================
 # 7. Write raw tables
 # ======================================================================================
 def write(df: pd.DataFrame, name: str):
