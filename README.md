@@ -327,8 +327,8 @@ erDiagram
 | `dim_position` | seat × effective-dated record (SCD2): status, grade, office, cost center | 99,398 |
 | `fact_position_assignment` | who held which seat, from when to when, how they arrived and left | 54,094 |
 | `fact_requisition` | requisition: opened, approved, filled or cancelled | 31,323 |
-| `dim_candidate` | applicant × requisition | 188,982 |
-| `fact_candidate_stage_event` | applicant × stage reached | 531,691 |
+| `dim_candidate` | applicant × requisition | 190,707 |
+| `fact_candidate_stage_event` | applicant × stage reached | 535,761 |
 | `fact_workforce_plan` | plan version × cost center × fiscal quarter | 29,415 |
 | `dim_cost_center` | department × country | 630 |
 | `dim_org_unit` | company, functions, sub-functions, departments | 44 |
