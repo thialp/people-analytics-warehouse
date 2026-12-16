@@ -85,3 +85,71 @@ A second agent applied the lead's four decisions, then clicked through every sta
 - **"Sample files" link** is an inline link inside a sentence (16 px tall), which tap-target guidance exempts.
 - **Drawing labels** (VBA, py, SQL, AI, fx) are part of the usher SVG and render at 9 to 13 px; they belong to the drawing, which another agent owns.
 
+
+## Round 3 (Dec 15, 2026)
+
+The owner's five notes on the published A2, as the lead read them.
+
+### What changed
+
+1. **Calmer first screen and a bigger hall.** The hero holds only the title, the lede, the privacy line and "what this page does" on the left (3.3fr). The hall takes the rest (8.7fr) and the full height. The four file boxes moved to a new band under the hero, "Bring your own files": one row of four equal boxes from about 1100 px wide, two a row on tablets, one under another on a phone (container queries). Each box keeps its chip, its what-to-bring line and its columns. Under the row sit Fill the hall, the sample line and the notices on the left, and the intake paragraph on the right.
+
+   | Width | Hall | Share of screen | Seat pitch |
+   |---|---|---|---|
+   | 1440x900 | 864x731 px | 49% | 2.20 px (was 775x716, 43%, 2.00) |
+   | 1280x800 | 793x642 px | 50% | 1.94 px (was 713x644, 45%, 1.78) |
+   | 390 phone | 343x538 px | | 0.89 px (was 343x604, 0.99) |
+
+2. **Room around the stage.** The stage is narrower than the first row (80% of the fan's angle) and keeps its shallow curved front and lit edge. The floor now runs around its sides and a little below it, with a flat cut 16 px under the stage, so the floor never tapers into a wedge. There is a clear 30 px gap between the stage front and the first row. That gap carries the front zone's name.
+3. **Zone names in words.** The zones are Managers and leaders (L5 and up, nearest the stage), Senior and lead (L3 to L4) and Associates and professionals (L1 to L2, at the back). Each name is written on the dark floor, following the curve of the aisle in front of its band. Managers and leaders sits in the gap right at the stage's front edge. The other two names sit in the cross aisles, which are now 24 px wide at the hall's center line. An invisible button over each name takes the click and shows the focus ring. Pressed, a name turns cream with an amber rule under it; on hover it brightens. The L range is in the button's title, the seat card ("Managers and leaders (L5 and up)"), the counts heading, the caption and the intake. The caption always opens with "The closer to the stage, the more senior." The engine has the new names (`ZONES`, plus `ZONE_LEVELS` for the ranges). `levelNumber` now also reads level words, longest phrase first: Associate 1, Professional 2, Senior 3, Lead 4, Staff or Manager 5, Principal or Senior Manager 6, Director or Head 7, Senior Director 8, Vice President or VP 9, Senior Vice President or SVP 10, Executive Vice President, EVP or Chief 11. Seats-file columns named level_name, level_code, job_title or title also count as the level column. The intake, the notices, the .md (words, the zone table with a Levels column, the ledger's zone column, the PDF spec) and the browser CSV all use the names.
+4. **One grid.** Every section shares the `.wrap` edges and one gutter (`--cg`, 20 to 36 px). The take-away became 1fr 1fr like the cards and the lower band, so the terminal box's left edge lines up with the time-to-fill card and the twin card. The counts' left-aligned text starts on the same edge.
+5. **Three headline numbers.** The counts band shows three equal columns at the same scale: 1,275 empty seats ("What Finance sees"), 902 open jobs ("What recruiting sees") and 3,090 candidates in line ("For the open jobs"). Each has a 3 px rule in its file's color (amber, amber, cream-tan on paper, cream in dark mode) and the matching chip from the file boxes. Under them sit the 373 split line and "By stage: Applied 1,249, Screen 948, Interview 708, Offer 185." The Who is in line card now holds the furthest-stage sentence and the ladder. Without a candidates file the third column reads 0 and says what to add.
+6. **Phone width bound.** The phone hall had no width limit of its own (the round-2 wall labels had limited it by accident). It now checks its own width.
+
+### Checked
+
+- Playwright at 1440x900, 1280x800 and 390x844, light and dark: no console errors, no horizontal scroll, every engine number present (902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, zones 10,326 / 13,339 / 7,615). The group, zone, both-together, five seat kinds, Escape, hover, data-theme and Play again checks all pass. Technology with Managers and leaders gives 3,982 seats and 153 empty. The stage is redrawn above the pick veil, so it never dims.
+- Visitor files: `seats_renamed.csv` now gives its level as a "Level Name" column, mixing words and numbers (Associate, 2, Senior, Level 4, Staff / Manager, Grade 6, Director, L8, Vice President, SVP). Twelve rows say "TBD". Zones come out 212 / 256 / 132, as from the numbers, and the twelve TBD rows give a "Level not read" notice. The no-level hall has no names, keeps the calm front gap, and its caption says a level column splits it by seniority. Nothing redraws before Fill the hall. Both downloads work, and the .md asks for seat_ledger.csv and seats_one_pager.pdf.
+- Frame time on the 390 px page: 2.1 to 2.5 ms mean, 3.9 to 5.2 ms p95, worst frame 8.6 to 11.6 ms. Desktop: up to 2.7 ms mean, 6 ms p95.
+- `node --test "seats/test/*.test.mjs"` (with the new level-word cases) and `python seats/test_export_sample.py` pass.
+
+### Not sure about
+
+- **Phone pitch** fell to 0.89 px. The front name needs about 160 px of arc in the gap before the first row, so on a phone the stage takes a bigger share of the hall radius. A shorter front name on phones, or the name on two lines, would win back about 0.1 px.
+- **Cross aisles** carrying names are wide dark bands. They read as clear tiers, but are heavier than the radial aisles.
+- **The phone group-name stack** (rails from round 2) still takes about 200 px above the hall.
+- **Level words** such as "Senior" now read as L3. A visitor whose "Senior" means something else gets no notice, because the word reads.
+
+## Detail check, round 3 (Dec 15, 2026)
+
+Clicked through every state at 1440x900, 1280x800 and 390x844, light and dark (prefers-color-scheme and `data-theme` both ways): load, mid-run, done, Play again, every group and zone, both together, a second click to clear, Escape, all five seat kinds with a second click, hover, the visitor flow with `test_files/`, both downloads (the .md read in full) and the ledger CSV.
+
+### The lead's four points
+
+1. **Who is in line was half empty.** The dark card now ends with a small table, one row per group: open jobs, candidates in line per open job and seats with no one yet (amber when above 0). The rows add to 902 open jobs and 97 with no one yet. The time-to-fill card gained a matching table, one row per level: half filled within (57 / 44 / 35 days on the sample) and filled within 90 days (81.7% / 94.0% / 97.4%), plus one line on what it counts ("Counted from 6,182 jobs approved in the last year, 902 of them still open or cancelled."). The two cards are the same height (492 px at 1440 and 1280), and their content ends within 35 px of each other. Both tables follow the picks: the group table counts inside the picked level and marks the picked group (the others dim); the level table counts inside the picked group and marks the picked level.
+2. **People check moved.** "Each of the 30,005 people in the people file sits on one seat." (or the Not on a seat / Sharing a seat counts, or "Add a people file...") now sits in the counts band, under the 373 split and the stage line. The time-to-fill card is only about time to fill.
+3. **Phone hall labels.** Group names and zone names read and do not collide. One fix: the round-2 change to the leader rule drew a stray diagonal line from "Technology" to the back wall on the phone; it is gone.
+4. **Top-left labels.** Legal & Compliance sat on the hall's back corner, and People and Finance had 4 px leader stubs. On desktop, a side label now steps outward until every point of its box is 5 px clear of the floor, and every side label gets a thin leader line from its section's back wall to the label's edge, so the left and right stacks read the same. This takes width from the hall: seat pitch is 2.07 px at 1440 (was 2.20) and 1.83 at 1280 (was 1.94).
+
+### Other findings and fixes
+
+5. **Filled seats opened a lamp again.** With the 2.2 px pitch, a click on a filled seat opened the nearest lamp: an empty seat won if it was within 1.2 seat pitches of the filled one. The mouse rule is now half a pitch (touch still prefers empty seats). The test hook now checks the rounded spot and its eight half-pixel neighbors. On the phone, shoot.py taps (a touch context) instead of clicking with a mouse. All five seat kinds open their own card in every view, and a second tap or click closes it.
+6. **Caption below the fold at 1440.** After item 4 the hall grew to 760 px and pushed "31,280 seats, 1,275 empty." under the first screen. The desktop hall height now leaves room for both caption lines (the caption ends at 899 px of 900).
+7. **Candidates queued off the floor.** A queue that ran up its aisle past the back wall spilled outside the hall (visible on the 600-seat visitor files, where seats are big). Queues now turn toward the stage at the back wall. A queue never runs along the hall's outer walls: the first and last sections queue toward their inner aisle.
+8. **.md level words.** The list left out Junior/Entry (1), Head (7), VP and SVP, and Executive Vice President, EVP or Chief (11), which the engine reads. It now lists them all and says the longest phrase wins. The time-to-fill section gains the by-level table, and the PDF spec asks for both new tables. Long prompt lines are rewrapped.
+
+### Checked and clean
+
+- No console errors; no horizontal scroll at 1440, 1280 or 390. Every engine number shows: 902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, zones 10,326 / 13,339 / 7,615. Technology with Managers and leaders: 3,982 seats, 153 empty.
+- No visible text under 13 px. Text contrast passes on paper, on the dark cards and in the hall. The only flagged items are the three invisible zone buttons over the canvas: their names are drawn on the canvas, so the audit's reading of the buttons' own text color does not apply.
+- Word scan: no hype words, "error", "wrong" or "requisition"; straight quotes; headcount once. "landscape" is the PDF page orientation.
+- Visitor flow: nothing redraws before Fill the hall; the intake waits with the hall; notices read as before ("Level not read" for the twelve TBD rows); zones 212 / 256 / 132; CSV 600 rows; the .md asks for both outputs.
+- Frame time on the 390 px page: 2.3 to 2.7 ms mean, 4.9 to 5.3 ms p95, worst frame 9 to 10.5 ms. Desktop up to 2.7 ms mean, 6.6 ms p95 (one 21.5 ms frame in one 1440 run).
+- `node --test "seats/test/*.test.mjs"` and `python seats/test_export_sample.py` pass.
+
+### Left for the owner
+
+- **Phone pitch** is still 0.89 px (the builder's note stands: the front zone name needs the arc in front of the first row).
+- **Phone group-name stack** still takes about 200 px above the hall.
+- **Hall width versus labels on desktop.** Clean leaders cost about 0.12 px of pitch at 1440. Shorter group names, or labels inside the back rows, would win it back.
+- **Canvas seats** have no keyboard path; groups, zones, boxes and links do.

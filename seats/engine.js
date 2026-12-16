@@ -85,20 +85,33 @@
     });
   }
 
-  // Three zones by level for the hall, the most senior nearest the stage: L5 and up, L3 to L4, L1 to L2
-  // (dashboard #5's bands with L5-L6 and L7+ merged). A level reads as its number when it is one:
-  // L3, 3, Level 3, Grade 3, G3, Band 3. zoneOf returns 0, 1 or 2, or -1 when the level has no number.
-  const ZONES = ["L5 and up", "L3 to L4", "L1 to L2"];
+  // Three zones by level for the hall, the most senior nearest the stage (dashboard #5's bands with
+  // L5-L6 and L7+ merged), named after Arcadia's level names (data/raw/dim_job_level.csv).
+  // A level reads as its number when it has one (L3, 3, Level 3, Grade 3, G3, Band 3), or else by a
+  // level word (Manager, Director, Senior, Associate...). zoneOf returns 0, 1 or 2, or -1 when neither reads.
+  const ZONES = ["Managers and leaders", "Senior and lead", "Associates and professionals"];
+  const ZONE_LEVELS = ["L5 and up", "L3 to L4", "L1 to L2"];
+  // longest phrases first, so "Senior Manager" reads as a manager and "Senior Director" as a director
+  const LEVEL_WORDS = [
+    [/\b(executive vice president|evp|chief|c-level)\b/, 11], [/\b(senior vice president|svp)\b/, 10],
+    [/\b(vice president|vp)\b/, 9], [/\bsenior director\b/, 8], [/\b(director|head)\b/, 7],
+    [/\b(senior manager|principal)\b/, 6], [/\b(manager|staff)\b/, 5], [/\blead\b/, 4],
+    [/\bsenior\b/, 3], [/\bprofessional\b/, 2], [/\b(associate|junior|entry)\b/, 1]
+  ];
   function levelNumber(v) {
-    const m = /^\s*(?:job\s*|career\s*)?(?:l|lv|lvl|level|grade|g|band|b)?\s*[-_.:#]?\s*(\d{1,2})\s*$/i.exec(String(v == null ? "" : v));
-    return m ? +m[1] : null;
+    const s = String(v == null ? "" : v);
+    const m = /^\s*(?:job\s*|career\s*)?(?:l|lv|lvl|level|grade|g|band|b)?\s*[-_.:#]?\s*(\d{1,2})\s*$/i.exec(s);
+    if (m) return +m[1];
+    const low = s.toLowerCase();
+    for (const [re, n] of LEVEL_WORDS) if (re.test(low)) return n;
+    return null;
   }
   function zoneOf(level) {
     const n = levelNumber(level);
     return n === null ? -1 : n >= 5 ? 0 : n >= 3 ? 1 : 2;
   }
 
-  const api = { STAGES, BANDS, ZONES, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
+  const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SeatsEngine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

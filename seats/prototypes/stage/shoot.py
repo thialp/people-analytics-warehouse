@@ -33,9 +33,13 @@ def stats(ft):
             "p95_ms": round(s[int(len(s) * .95)] if s else 0, 2), "max_ms": round(max(s) if s else 0, 2)}
 
 
-def click_canvas(page, pt):
+def click_canvas(page, pt, touch=False):
+    # a phone taps (pointerType touch); a desktop clicks with the mouse
     box = page.locator("#hall").bounding_box()
-    page.mouse.click(box["x"] + pt[0], box["y"] + pt[1])
+    if touch:
+        page.touchscreen.tap(box["x"] + pt[0], box["y"] + pt[1])
+    else:
+        page.mouse.click(box["x"] + pt[0], box["y"] + pt[1])
     page.wait_for_timeout(150)
 
 
@@ -56,7 +60,7 @@ def main():
                 continue
             for scheme in ("light", "dark"):
                 ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, accept_downloads=True,
-                                    device_scale_factor=2 if view != "phone" else 3)
+                                    device_scale_factor=2 if view != "phone" else 3, has_touch=view == "phone")
                 page = ctx.new_page()
                 errors = []
                 page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text else None)
@@ -87,7 +91,7 @@ def main():
                 page.screenshot(path=str(SHOTS / f"{tag}_4_group.png"))
                 r["group"] = page.inner_text("#cap")
                 page.locator(".slab", has_text="Technology").click()
-                page.locator(".zlab", has_text="L5 and up").click(); page.wait_for_timeout(150)
+                page.locator(".zlab", has_text="Managers and leaders").click(); page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOTS / f"{tag}_5_zone.png"))
                 r["zone"] = page.inner_text("#cap")
                 page.locator(".slab", has_text="Technology").click(); page.wait_for_timeout(150)
@@ -98,19 +102,20 @@ def main():
                 r["after_escape"] = page.inner_text("#cap")
                 # a second click on the same label clears it
                 page.locator(".slab", has_text="Technology").click(); page.locator(".slab", has_text="Technology").click()
-                page.locator(".zlab", has_text="L1 to L2").click(); page.locator(".zlab", has_text="L1 to L2").click()
+                page.locator(".zlab", has_text="Associates and professionals").click(); page.locator(".zlab", has_text="Associates and professionals").click()
                 page.wait_for_timeout(100)
                 r["second_click_clears"] = page.inner_text("#cap")
                 # every kind of seat: filled, hiring with candidates, hiring with no one yet, frozen, waiting
                 r["seats"] = {}
-                for name, args in [("filled", "0"), ("hiring", "1,true"), ("noone", "1,false"), ("frozen", "2"), ("waiting", "3")]:
-                    pt = page.evaluate(f"window.__seats.seatOf({args})")
+                touch = view == "phone"
+                for name, args in [("filled", "0,undefined"), ("hiring", "1,true"), ("noone", "1,false"), ("frozen", "2,undefined"), ("waiting", "3,undefined")]:
+                    pt = page.evaluate(f"window.__seats.seatOf({args},{'true' if touch else 'false'})")
                     if not pt:
                         r["seats"][name] = None; continue
-                    click_canvas(page, pt)
+                    click_canvas(page, pt, touch)
                     page.screenshot(path=str(SHOTS / f"{tag}_7_seat_{name}.png"))
                     r["seats"][name] = page.inner_text("#pop").replace("\n", " | ") if page.locator("#pop").is_visible() else ""
-                    click_canvas(page, pt)
+                    click_canvas(page, pt, touch)
                     r["seats"][name + "_second_click_hidden"] = not page.locator("#pop").is_visible()
                 # hover card on an empty seat (mouse only)
                 if view != "phone":
