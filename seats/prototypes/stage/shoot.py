@@ -33,6 +33,11 @@ def stats(ft):
             "p95_ms": round(s[int(len(s) * .95)] if s else 0, 2), "max_ms": round(max(s) if s else 0, 2)}
 
 
+def tech(page):
+    # the Technology name; on a phone the names are out of sight (keyboard only), so the click goes to the button
+    page.locator(".slab", has_text="Technology").dispatch_event("click")
+
+
 def click_canvas(page, pt, touch=False):
     # a phone taps (pointerType touch); a desktop clicks with the mouse
     box = page.locator("#hall").bounding_box()
@@ -87,24 +92,24 @@ def main():
                 r["zones"] = page.evaluate("window.__seats.zones")
                 r["intake"] = page.inner_text("#intake")
                 # a group, a zone, both, then a seat, then Escape
-                page.locator(".slab", has_text="Technology").click(); page.wait_for_timeout(150)
+                tech(page); page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOTS / f"{tag}_4_group.png"))
-                r["group"] = page.inner_text("#cap")
-                page.locator(".slab", has_text="Technology").click()
+                r["group"] = page.evaluate("window.__seats.cap")
+                tech(page)
                 page.locator(".zlab", has_text="Leaders").click(); page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOTS / f"{tag}_5_zone.png"))
-                r["zone"] = page.inner_text("#cap")
-                page.locator(".slab", has_text="Technology").click(); page.wait_for_timeout(150)
+                r["zone"] = page.evaluate("window.__seats.cap")
+                tech(page); page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOTS / f"{tag}_6_both.png"))
-                r["both"] = page.inner_text("#cap")
+                r["both"] = page.evaluate("window.__seats.cap")
                 r["both_counts"] = page.inner_text("#counts")[:160].replace("\n", " | ")
                 page.keyboard.press("Escape"); page.wait_for_timeout(100)
-                r["after_escape"] = page.inner_text("#cap")
+                r["after_escape"] = page.evaluate("window.__seats.cap")
                 # a second click on the same label clears it
-                page.locator(".slab", has_text="Technology").click(); page.locator(".slab", has_text="Technology").click()
+                tech(page); tech(page)
                 page.locator(".zlab", has_text="Associates, professionals and seniors").click(); page.locator(".zlab", has_text="Associates, professionals and seniors").click()
                 page.wait_for_timeout(100)
-                r["second_click_clears"] = page.inner_text("#cap")
+                r["second_click_clears"] = page.evaluate("window.__seats.cap")
                 # every kind of seat: filled, hiring with candidates, hiring with no one yet, frozen, waiting
                 r["seats"] = {}
                 touch = view == "phone"
@@ -167,21 +172,25 @@ def main():
                 page.goto(url)
                 page.wait_for_function("window.__seats && window.__seats.done", timeout=30000)
                 v = {"errors": errors}
+                v["run_disabled_at_start"] = page.is_disabled("#runBtn")
+                v["hint_at_start"] = page.inner_text("#runHint")
+                page.locator(".filesband").screenshot(path=str(SHOTS / f"visitor_{view}_0_start.png"))
                 page.set_input_files("#f-seats", str(TEST / "seats_renamed.csv")); page.wait_for_timeout(200)
                 page.set_input_files("#f-candidates", str(TEST / "candidates_orphan.csv")); page.wait_for_timeout(200)
                 page.set_input_files("#f-fills", str(TEST / "fills_nofilled.csv")); page.wait_for_timeout(200)
                 v["runs_before"] = page.evaluate("window.__seats.runs")
+                v["run_disabled_after_pick"] = page.is_disabled("#runBtn")
                 v["hint_pending"] = page.inner_text("#runHint")
                 v["md_disabled_pending"] = page.is_disabled("#mdBtn")
                 v["notices_pending"] = page.inner_text("#notices")
-                page.locator(".sel").screenshot(path=str(SHOTS / f"visitor_{view}_1_pending.png"))
+                page.locator(".filesband").screenshot(path=str(SHOTS / f"visitor_{view}_1_pending.png"))
                 page.click("#runBtn")
                 page.wait_for_timeout(300)
                 v["runs_after"] = page.evaluate("window.__seats.runs")
                 page.wait_for_function("window.__seats.done", timeout=30000)
                 page.evaluate("window.scrollTo(0,0)"); page.wait_for_timeout(100)
                 page.screenshot(path=str(SHOTS / f"visitor_{view}_2_run.png"))
-                page.locator(".sel").screenshot(path=str(SHOTS / f"visitor_{view}_3_intake.png"))
+                page.locator(".filesband").screenshot(path=str(SHOTS / f"visitor_{view}_3_intake.png"))
                 v["intake"] = page.inner_text("#intake")
                 v["notices"] = page.inner_text("#notices")
                 v["zones"] = page.evaluate("window.__seats.zones")
@@ -202,7 +211,7 @@ def main():
                 page.evaluate("window.scrollTo(0,0)"); page.wait_for_timeout(100)
                 page.screenshot(path=str(SHOTS / f"visitor_{view}_4_nolevel.png"))
                 v["nolevel_intake"] = page.inner_text("#intake")
-                v["nolevel_cap"] = page.inner_text("#cap")
+                v["nolevel_cap"] = page.evaluate("window.__seats.cap")
                 v["nolevel_zlabs"] = page.locator(".zlab").count()
                 report[f"visitor_{view}"] = v
                 ctx.close()

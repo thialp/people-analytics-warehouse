@@ -260,3 +260,85 @@ Checked at 1440x900, 1280x800 and 390x844, light and dark (prefers-color-scheme 
 - **Group names on the phone are not in place.** They are a row under the map, and the lit wedge shows where a group sits. A leader line from each name would cross the building.
 - **The lower-bowl sign is the zone name alone** wherever the back concourse is short ("Leads and managers"). That covers the phone and both desktop widths. A wider concourse would fit "Lower bowl · Leads and managers" but costs pitch.
 - **The 600-seat visitor file uses the looser fallback plan.** It is readable but less tidy: the curved sections are uneven, and queues run into the concourses.
+
+## Round 5 (Dec 16, 2026)
+
+The owner's last notes before the final concept, with his reference seat maps (stage shape and zoning only; nothing copied).
+
+### What changed
+
+1. **Concert stage with a runway.** The U arena and both rings stay. The main stage spans the top. A runway runs from its middle down the floor and ends in a diamond B-stage at about 60% of the floor's depth. "Stage" is the only text on it. The floor (Leaders) is now two columns of sections, one on each side of the runway and B-stage (a 50 px channel on desktop, 28 on a phone). The groups keep their clockwise order: left column from the stage down, right column from the back up, so picking Technology lights the blocks beside the B-stage and the back of both bowls. Floor queues head for the outer aisle, never into the runway. The stage, runway and B-stage stay lit under a pick.
+2. **Zone labels are level names only:** "Leaders" in the concourse behind the floor, "Leads and managers" behind the lower bowl, "Associates, professionals and seniors" behind the upper bowl. Nothing sits under the map: the caption and the counts line are gone. A pick shows in the counts band's heading ("Technology, Leaders (L6 and up)"). The pointer turns to a hand over any seat or section, and the seat card opens on click.
+3. **Four headline numbers** right after the hero: 31,280 seats (taupe rule), 1,275 empty seats and 902 open jobs (amber), 3,090 candidates in line (cream), with the 373 split and the stage line under them. They sit 2x2 on a phone. The cards (Who is in line, How long a seat waits) and the people line moved below the file band.
+4. **File boxes like artifact 2,** on the same four-column grid as the numbers. Each box holds only the label (Seats required, People / Candidates / Fills optional) and the file name, dashed, to click or drop on. Under each box sit its chip, the approved what-to-bring line and its columns, with the join keys in the amber key style: seat_id in all four, and person_id on Seats and People. One line under the heading says "The four files join on seat_id." On a phone the boxes stack, each with its text.
+5. **Button:** "Refresh the hall with my files". It is grey until a visitor picks a file of their own, with "The hall shows the sample files until you pick one of your own." After a run, the intake paragraph and the notices work as before.
+6. **Footer:** only "The sample files are synthetic. Arcadia Systems is a fictional company."
+- The .md's PDF spec describes the runway, the B-stage, the floor on both sides, the level-name labels, nothing under the map and four numbers.
+
+### Sizes
+
+| View | Hall | Share of screen | Seat pitch |
+|---|---|---|---|
+| 1440x900 | 903x711 px | 50% | 2.47 px |
+| 1280x800 | 829x608 px | 49% | 2.01 px |
+| 390 phone | 343x344 px | | 0.77 px |
+
+### Checked
+
+- Playwright at 1440, 1280 and 390, light and dark: no console errors, no horizontal scroll, every engine number present (zones 4,527 / 12,202 / 14,551).
+- Clicks: group, zone and both (Technology with Leaders: 1,737 seats, 62 empty), second clicks, Escape, the five seat kinds, hover and Play again.
+- Visitor flow: the button is disabled at the start with the sample hint and enabled after the first pick. Nothing redraws before the press; zones come out 88 / 250 / 262, with the notices; both downloads work, the .md asks for both outputs and the CSV has 600 rows.
+- Phone frame time: 1.5 to 1.6 ms mean, worst frame 14 ms in one run. Both test suites pass.
+
+### Not sure about
+
+- **The phone hall** is small (343x344, 0.77 px pitch). Its floor is short, so the small groups' floor blocks are one or two rows. The phone group names are still a row under the building (from the round-4 detail check). The owner said nothing under the map; that row might be what he meant to remove.
+- **The B-stage** sits inside the runway channel rather than notching into the floor blocks as in his screenshot; the blocks beside it stop at the channel's edge.
+- **The right floor column** fills from the back, so its top (by the stage) can be shorter than the left one's.
+- **The candidates column** reads 0 without a candidates file; the 373 line stays.
+
+## Detail check, round 5 (Dec 16, 2026)
+
+Checked every state at 1440x900, 1280x800 and 390x844 in light and dark, switching both ways. Also ran the visitor flow with `test_files/` and both downloads, and read the full .md.
+
+### Lead findings
+
+1. **Floor columns mirror each other.** The two columns beside the runway are now built together.
+   - The left column holds the first groups, from the stage down. The right column holds the last groups, from the back up (Technology, Commercial, Marketing; round 5 had Marketing in the middle).
+   - The group at the turn (Technology) is split across the backs of both columns. The split row is chosen to make the two columns closest in height. The shorter column then opens its gaps a little, or stretches its single block, so both tops sit just below the stage and both bottoms are level.
+   - Each group is one block of full rows, and both columns have the same width. A plan whose gaps would open past about three normal gaps is rejected.
+   - Picked groups read as one wedge from the floor outward: Legal & Compliance top-left; Operations bottom-left plus the bowls' back-left; Technology the back of both floor columns plus the back of the bowls; Marketing top-right.
+   - The B-stage stays in the runway channel and does not overlap any seat.
+2. **Level names only.** The intake now says "4,527 seats are for leaders (L6 and up), 12,202 for leads and managers (L4 to L5) and 14,551 for associates, professionals and seniors (L1 to L3)". I also removed "floor" and "bowl" from:
+   - the "Level not read" notice,
+   - the hall's aria-label,
+   - the page description,
+   - the .md's Words section.
+
+   The .md's colors table says "Hall background". Only the .md's PDF layout spec still describes the floor and bowls.
+3. **Nothing under the phone map.** The group-name rows are gone; the hall ends at the building.
+   - On a phone a group is lit in two ways. A tap between seats lights the whole wedge. Each seat card also has a 44 px "Light up Technology" button, which becomes "Show all groups" once the group is lit.
+   - The picked group's name shows in the counts heading right under the hall ("Operations · Show all seats"). Escape or a second tap clears it.
+   - The group names stay in the page as buttons for keyboard and screen-reader users. They are out of sight until focused, then show over the hall's top-left corner.
+4. **Numbers line up and highlights are consistent.**
+   - At 1440, 1280, 1100, 1000 and 900 px, the four headline numbers and their rules start at exactly the four file boxes' left edges, with the same widths (280 px at 1440, 257 at 1280).
+   - The join highlight now marks seat_id only, first in every list: "seat_id, person_id, status, group, level"; "seat_id, person_id"; "seat_id, candidate_id, stage"; "seat_id, approved_date, filled_date". Round 5 had also highlighted person_id on two boxes, and seat_id sat in a different place on People and Candidates.
+
+### Other findings and fixes
+
+5. **The highlighted key rendered at 12 px** (0.92em of 13 px) in every column list. It is now at least 13 px.
+6. **The .md's PDF spec** said the frozen-and-waiting line sits "between the first two" of the four numbers. Now that the seats count comes first, it says the line covers the gap between empty seats and open jobs. The floor description now matches the mirrored columns.
+7. **shoot.py** clicks the phone's hidden group buttons by dispatching the click. A visitor's tap path (seat card, then "Light up") was checked separately.
+
+### Checked and clean
+
+- No console errors and no horizontal scroll. Every engine number shows: 902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, zones 4,527 / 12,202 / 14,551. Technology with Leaders: 1,737 seats, 62 empty.
+- All five seat kinds open and close on click or tap.
+- Visitor flow: the button is grey until a pick and nothing redraws before the press. Zones come out 88 / 250 / 262, the CSV has 600 rows, and the .md asks for both outputs.
+- No visible text under 13 px. The word scan is clean ("landscape" is the page orientation).
+- Phone frame time: 1.1 to 1.2 ms mean, worst frame 4 to 10.5 ms. Desktop: at most 1.9 ms mean.
+
+### Left for the owner
+
+- **The phone hall is small:** 343x282 px with 0.77 px seat pitch. Without the name rows it is shorter, so it reads as a picture more than a map to tap seat by seat. Group picks come through the seat card or a tap between seats.
+- **The right floor column's Technology block** is tall and narrow at 1280 (both columns are 1 column of blocks by design). More floor width would make blocks squarer but shrink every seat.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How many seats can you fill?</title>
-<meta name="claude:search" content="A page that counts seats and people from the same files. It puts four lists together by position ID (seats, people, candidates and fills) and draws a dark concert venue seen from above, like a ticket site's seat map, one dot per seat: leaders on the floor in front of the stage, leads and managers in the lower bowl, associates, professionals and seniors in the upper bowl, each group a slice of sections. People fill the seats from the upper bowl down, the open jobs keep an amber lamp on, and candidates walk in from the tunnels to queue beside each one. Finance sees 1,275 empty seats and recruiting sees 902 open jobs on a synthetic sample from a fictional company, Arcadia Systems.">
+<meta name="claude:search" content="A page that counts seats and people from the same files. It puts four lists together by position ID (seats, people, candidates and fills) and draws a dark concert venue seen from above, like a ticket site's seat map, one dot per seat: leaders nearest the stage, then leads and managers, then associates, professionals and seniors, each group a slice of sections. People fill the seats from the back toward the stage, the open jobs keep an amber lamp on, and candidates walk in from the tunnels to queue beside each one. Finance sees 1,275 empty seats and recruiting sees 902 open jobs on a synthetic sample from a fictional company, Arcadia Systems.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
@@ -77,29 +77,31 @@ button,input,select{font:inherit;color:inherit}
 .privacy{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
 .does{font-size:15px;line-height:1.5;color:var(--ink);max-width:40ch;margin:14px 0 0}
 /* files band: one row of four equal boxes on a wide screen, two on a tablet, one under another on a phone */
-.filesband{padding-top:56px}
-.filesband h2{margin-bottom:16px}
-.sel{container-type:inline-size}
-.files{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:var(--cg)}
-@container (min-width:560px){.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (min-width:960px){.files{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.runrow{display:grid;gap:4px 24px;margin-top:14px}
+.filesband{padding-top:64px}
+.filesband h2{margin-bottom:6px}
+.join{margin:0 0 16px;font-size:15px;color:var(--soft)}
+.key{font-family:var(--mono);font-weight:600;font-size:max(13px,.92em);color:var(--seats-ink);background:rgba(244,184,96,.16);border-radius:4px;padding:0 3px}
+.files{display:grid;grid-template-columns:minmax(0,1fr);gap:22px var(--cg)}
+@media (min-width:560px){.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.files{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.runrow{display:grid;gap:4px var(--cg);margin-top:20px}
 @media (min-width:900px){.runrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.drop{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 10px 9px;border:1.5px dashed var(--support);border-radius:14px;background:var(--paper);cursor:pointer}
-.drop.req{border-style:solid}
+/* a file box is only the picker, as in artifact 2; what to bring sits under it */
+.drop{position:relative;display:flex;flex-direction:column;gap:2px;padding:14px 18px 15px;border:1.5px dashed var(--support);border-radius:16px;background:var(--paper);cursor:pointer;min-height:78px;justify-content:center}
 .drop.over{border-color:var(--accent);border-style:solid}
 .drop.new{border-color:var(--head);border-style:solid}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .drop .bh{display:flex;flex-wrap:nowrap;align-items:baseline;gap:8px;line-height:1.2;white-space:nowrap}
-.drop .bn{font-weight:600;font-size:15px;color:var(--head)}
-.drop .opt{font-size:13px;color:var(--soft)}
-.drop .what{font-size:13px;line-height:1.35;color:var(--ink);margin-top:3px}
-.drop .cols{font-family:var(--mono);font-size:13px;line-height:1.4;color:var(--soft);overflow-wrap:anywhere}
-.drop .fl{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
-.drop .fn{font-size:13px;line-height:1.3;color:var(--soft);overflow-wrap:anywhere}
-.drop.empty .chip{opacity:.4}
+.drop .bn{font-size:15px;color:var(--soft)}
+.drop .opt{font-size:13px;color:var(--soft);opacity:.85}
+.drop .fn{font-size:16px;font-weight:600;line-height:1.3;color:var(--head);overflow-wrap:anywhere;margin-top:3px}
+.drop .fn.none{font-weight:400;font-size:14px;color:var(--soft)}
 .drop .fn .nw{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-.drop .fn.user{color:var(--head);font-weight:500}
+.finfo{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;margin-top:10px;padding:0 4px}
+.finfo .chip{grid-row:1 / span 2;margin-top:2px}
+.finfo .what{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}
+.finfo .cols{margin:0;font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--soft);overflow-wrap:anywhere}
+.fcol.empty .chip{opacity:.4}
 .drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .chip{flex:0 0 auto;display:block;width:27px;height:18px}
 .run{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
@@ -140,6 +142,10 @@ button,input,select{font:inherit;color:inherit}
 .pop .st{color:var(--soft);font-size:13px}
 .pop .ids{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
 .pop .out{font-size:13px;color:var(--soft);margin:8px 0 0}
+.pop .pick{margin:6px 0 -6px -4px;min-height:44px;font-size:14px;color:var(--ink)}
+/* phone group names: out of sight until focused from the keyboard, then shown over the top of the hall */
+.slab.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+.slab.sr:focus-visible{width:auto;height:auto;clip-path:none;left:8px!important;top:8px!important;padding:4px 8px;background:var(--paper);color:var(--head);border-radius:6px}
 .pop .x{position:absolute;top:2px;right:2px;min-height:32px;min-width:32px;background:none;border:0;cursor:pointer;color:var(--soft);font-size:18px;line-height:1}
 @media (min-width:900px){
   .hero{grid-template-columns:minmax(0,2.9fr) minmax(0,9.1fr);column-gap:var(--cg);align-items:start;padding-top:12px}
@@ -147,17 +153,18 @@ button,input,select{font:inherit;color:inherit}
 }
 
 /* counts */
-.counts{padding-block:64px 8px}
+.counts{padding-block:40px 0}
+.detail{padding-top:72px}
 .cfilter{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:18px;font-size:15px;color:var(--soft)}
 .cfilter .g{font-family:"Instrument Serif",Georgia,serif;font-size:26px;color:var(--head)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cg)}
-.three .who{border-top:3px solid var(--cue);padding-top:14px}
-.three .big{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:clamp(52px,6.4vw,88px);line-height:1;color:var(--head)}
-.three .lab{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px;color:var(--head)}
-.three .sub{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cg)}
+.four .who{border-top:3px solid var(--cue);padding-top:14px}
+.four .big{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:clamp(52px,6.4vw,88px);line-height:1;color:var(--head)}
+.four .lab{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px;color:var(--head)}
+.four .sub{margin:2px 0 0;font-size:14px;color:var(--soft)}
 .gapline{color:var(--soft);margin:18px 0 0;max-width:52em}
 .gapline+.gapline{margin-top:4px}
-.cards{display:grid;gap:var(--cg);margin-top:48px}
+.cards{display:grid;gap:var(--cg);margin-top:0}
 .card{border-radius:18px;padding:22px 24px;border:1px solid var(--line);background:var(--paper)}
 .card h3{font-size:26px}
 .card p{margin:8px 0 0;max-width:36em}
@@ -188,7 +195,7 @@ button,input,select{font:inherit;color:inherit}
 .card .mini td.ttfk{color:var(--fills-ink)}
 @media (min-width:900px){.cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:599px){.slab{padding:4px 4px;min-height:24px}}
-@media (max-width:640px){.three{grid-template-columns:1fr;gap:28px}}
+@media (max-width:640px){.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.four .big{font-size:44px}.four .lab{font-size:16px}}
 @media (max-width:560px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.ladder .n{font-size:26px}}
 
 /* take-away */
@@ -260,51 +267,67 @@ button,input,select{font:inherit;color:inherit}
   <div class="hallcol">
     <div class="hhead" id="hhead" style="visibility:hidden"><button class="linkbtn again" id="replay" type="button">Play again</button></div>
     <div class="stage" id="stage">
-      <canvas id="hall" role="img" aria-label="A concert venue seen from above, stage at the top. Each dot is a seat. Leaders sit on the floor in front of the stage, leads and managers in the lower bowl around it, associates, professionals and seniors in the upper bowl; each group takes a slice of sections. Filled seats are taupe, empty seats hiring now have an amber lamp, and cream candidates queue in the aisles beside them."></canvas>
+      <canvas id="hall" role="img" aria-label="A concert venue seen from above, stage at the top. Each dot is a seat. Leaders sit nearest the stage, then leads and managers, then associates, professionals and seniors farthest back; each group takes a slice of sections from front to back. Filled seats are taupe, empty seats hiring now have an amber lamp, and cream candidates queue in the aisles beside them."></canvas>
       <div class="labels" id="labels" role="group" aria-label="Groups and levels. Pick one to count only its seats."></div>
       <div class="tip" id="tip" hidden></div>
       <div class="pop" id="pop" hidden role="dialog" aria-live="polite"></div>
     </div>
-    <p class="cap" id="cap" aria-live="off"></p>
   </div>
+</section>
+
+<section class="wrap counts" id="counts" aria-label="The counts">
+  <div class="cfilter" id="cfilter" hidden><span class="g" id="cgroup"></span><button class="linkbtn" id="callBtn" type="button">Show all seats</button></div>
+  <div class="four">
+    <div class="who" style="--cue:var(--people-ink)"><span class="big" id="nSeats"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--people)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="19" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="19" cy="13" r="1.8"/><circle cx="25" cy="13" r="1.8"/></g><circle cx="25" cy="7" r="1.8" fill="var(--slot)"/></svg><span id="wSeats">seats</span></p><p class="sub">What the budget pays for</p></div>
+    <div class="who" style="--cue:var(--seats-ink)"><span class="big" id="nFin"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--people)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="13" cy="7" r="1.6" fill="var(--seats)" opacity=".42"/><circle cx="7" cy="13" r="1.5" fill="none" stroke="var(--seats)" stroke-width=".8" opacity=".6"/><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span id="wFin">empty seats</span></p><p class="sub">What Finance sees</p></div>
+    <div class="who" style="--cue:var(--seats-ink)"><span class="big" id="nRec"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--slot)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span id="wRec">open jobs</span></p><p class="sub">What recruiting sees</p></div>
+    <div class="who" style="--cue:var(--cand-ink)"><span class="big" id="nCand"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><circle cx="7" cy="10" r="2" fill="var(--seats)"/><g fill="var(--cand)"><circle cx="12.5" cy="10" r="1.7"/><circle cx="17.5" cy="10" r="1.7" opacity=".8"/><circle cx="22.5" cy="10" r="1.7" opacity=".6"/></g></svg><span id="wCand">candidates in line</span></p><p class="sub" id="sCand">For the open jobs</p></div>
+  </div>
+  <p class="gapline" id="gapLine"></p>
+  <p class="gapline" id="candLine"></p>
 </section>
 
 <section class="wrap filesband" aria-labelledby="filesH">
   <h2 id="filesH">Bring your own files</h2>
+  <p class="join">The four files join on <b class="key">seat_id</b>. Click a box, or drop a file on it.</p>
   <div class="sel">
     <div class="files">
-      <label class="drop req" id="d-seats">
-        <span class="bh"><span class="bn">Seats</span><span class="opt">required</span></span>
-        <span class="what">Your positions, one row per seat the budget pays for, filled or empty.</span>
-        <span class="cols">seat_id, person_id, status, group, level</span>
-        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--slot)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span class="fn" id="fn-seats"><span class="nw">seats_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
-        <input type="file" accept=".csv,.txt,text/csv" id="f-seats" aria-label="Choose the seats CSV file">
-      </label>
-      <label class="drop" id="d-people">
-        <span class="bh"><span class="bn">People</span><span class="opt">optional</span></span>
-        <span class="what">Your employees, one row per person, with the seat they sit in.</span>
-        <span class="cols">person_id, seat_id</span>
-        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--people)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="19" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="19" cy="13" r="1.8"/><circle cx="25" cy="13" r="1.8"/></g><circle cx="25" cy="7" r="1.8" fill="var(--slot)"/></svg><span class="fn" id="fn-people"><span class="nw">people_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
-        <input type="file" accept=".csv,.txt,text/csv" id="f-people" aria-label="Choose the people CSV file">
-      </label>
-      <label class="drop" id="d-candidates">
-        <span class="bh"><span class="bn">Candidates</span><span class="opt">optional</span></span>
-        <span class="what">One row per application to an open job, with its stage: applied, screen, interview or offer.</span>
-        <span class="cols">candidate_id, seat_id, stage</span>
-        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><circle cx="7" cy="10" r="2" fill="var(--seats)"/><g fill="var(--cand)"><circle cx="12.5" cy="10" r="1.7"/><circle cx="17.5" cy="10" r="1.7" opacity=".8"/><circle cx="22.5" cy="10" r="1.7" opacity=".6"/></g></svg><span class="fn" id="fn-candidates"><span class="nw">candidates_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
-        <input type="file" accept=".csv,.txt,text/csv" id="f-candidates" aria-label="Choose the candidates CSV file">
-      </label>
-      <label class="drop" id="d-fills">
-        <span class="bh"><span class="bn">Fills</span><span class="opt">optional</span></span>
-        <span class="what">One row per job approved in the last year, with its approval and fill dates.</span>
-        <span class="cols">seat_id, approved_date, filled_date</span>
-        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--paper)" stroke="var(--line)"/><path d="M5 15 C 10 15, 11 6, 16 5.5 S 23 5, 25 5" fill="none" stroke="var(--fills)" stroke-width="2" stroke-linecap="round"/></svg><span class="fn" id="fn-fills"><span class="nw">fills_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
-        <input type="file" accept=".csv,.txt,text/csv" id="f-fills" aria-label="Choose the fills CSV file">
-      </label>
+      <div class="fcol">
+        <label class="drop req" id="d-seats">
+          <span class="bh"><span class="bn">Seats</span><span class="opt">required</span></span>
+          <span class="fn" id="fn-seats"><span class="nw">seats_</span><wbr><span class="nw">2026-06-30.csv</span></span>
+          <input type="file" accept=".csv,.txt,text/csv" id="f-seats" aria-label="Choose the seats CSV file">
+        </label>
+        <div class="finfo"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--slot)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><p class="what">Your positions, one row per seat the budget pays for, filled or empty.</p><p class="cols"><b class="key">seat_id</b>, person_id, status, group, level</p></div>
+      </div>
+      <div class="fcol">
+        <label class="drop" id="d-people">
+          <span class="bh"><span class="bn">People</span><span class="opt">optional</span></span>
+          <span class="fn" id="fn-people"><span class="nw">people_</span><wbr><span class="nw">2026-06-30.csv</span></span>
+          <input type="file" accept=".csv,.txt,text/csv" id="f-people" aria-label="Choose the people CSV file">
+        </label>
+        <div class="finfo"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--people)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="19" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="19" cy="13" r="1.8"/><circle cx="25" cy="13" r="1.8"/></g><circle cx="25" cy="7" r="1.8" fill="var(--slot)"/></svg><p class="what">Your employees, one row per person, with the seat they sit in.</p><p class="cols"><b class="key">seat_id</b>, person_id</p></div>
+      </div>
+      <div class="fcol">
+        <label class="drop" id="d-candidates">
+          <span class="bh"><span class="bn">Candidates</span><span class="opt">optional</span></span>
+          <span class="fn" id="fn-candidates"><span class="nw">candidates_</span><wbr><span class="nw">2026-06-30.csv</span></span>
+          <input type="file" accept=".csv,.txt,text/csv" id="f-candidates" aria-label="Choose the candidates CSV file">
+        </label>
+        <div class="finfo"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><circle cx="7" cy="10" r="2" fill="var(--seats)"/><g fill="var(--cand)"><circle cx="12.5" cy="10" r="1.7"/><circle cx="17.5" cy="10" r="1.7" opacity=".8"/><circle cx="22.5" cy="10" r="1.7" opacity=".6"/></g></svg><p class="what">One row per application to an open job, with its stage: applied, screen, interview or offer.</p><p class="cols"><b class="key">seat_id</b>, candidate_id, stage</p></div>
+      </div>
+      <div class="fcol">
+        <label class="drop" id="d-fills">
+          <span class="bh"><span class="bn">Fills</span><span class="opt">optional</span></span>
+          <span class="fn" id="fn-fills"><span class="nw">fills_</span><wbr><span class="nw">2026-06-30.csv</span></span>
+          <input type="file" accept=".csv,.txt,text/csv" id="f-fills" aria-label="Choose the fills CSV file">
+        </label>
+        <div class="finfo"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--paper)" stroke="var(--line)"/><path d="M5 15 C 10 15, 11 6, 16 5.5 S 23 5, 25 5" fill="none" stroke="var(--fills)" stroke-width="2" stroke-linecap="round"/></svg><p class="what">One row per job approved in the last year, with its approval and fill dates.</p><p class="cols"><b class="key">seat_id</b>, approved_date, filled_date</p></div>
+      </div>
     </div>
     <div class="runrow"><div>
-    <div class="run"><button class="btn solid" id="runBtn" type="button">Fill the hall</button><span class="hint" id="runHint" aria-live="polite"></span></div>
-    <p class="foot" id="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" target="_blank" rel="noopener">Sample files</a> loaded. Click a box, or drop a file on it, to use your own.</p>
+    <div class="run"><button class="btn solid" id="runBtn" type="button">Refresh the hall with my files</button><span class="hint" id="runHint" aria-live="polite"></span></div>
+    <p class="foot" id="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" target="_blank" rel="noopener">Sample files</a> loaded.</p>
     <ul class="notices" id="notices" aria-live="polite" hidden></ul>
     <div class="maps" id="maps" hidden></div>
     </div>
@@ -313,16 +336,7 @@ button,input,select{font:inherit;color:inherit}
   </div>
 </section>
 
-<section class="wrap counts" id="counts" aria-label="The counts">
-  <div class="cfilter" id="cfilter" hidden><span class="g" id="cgroup"></span><button class="linkbtn" id="callBtn" type="button">Show all seats</button></div>
-  <div class="three">
-    <div class="who" style="--cue:var(--seats-ink)"><span class="big" id="nFin"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--people)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="13" cy="7" r="1.6" fill="var(--seats)" opacity=".42"/><circle cx="7" cy="13" r="1.5" fill="none" stroke="var(--seats)" stroke-width=".8" opacity=".6"/><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span id="wFin">empty seats</span></p><p class="sub">What Finance sees</p></div>
-    <div class="who" style="--cue:var(--seats-ink)"><span class="big" id="nRec"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--slot)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span id="wRec">open jobs</span></p><p class="sub">What recruiting sees</p></div>
-    <div class="who" style="--cue:var(--cand-ink)"><span class="big" id="nCand"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><circle cx="7" cy="10" r="2" fill="var(--seats)"/><g fill="var(--cand)"><circle cx="12.5" cy="10" r="1.7"/><circle cx="17.5" cy="10" r="1.7" opacity=".8"/><circle cx="22.5" cy="10" r="1.7" opacity=".6"/></g></svg><span id="wCand">candidates in line</span></p><p class="sub" id="sCand">For the open jobs</p></div>
-  </div>
-  <p class="gapline" id="gapLine"></p>
-  <p class="gapline" id="candLine"></p>
-  <p class="gapline" id="peopleLine"></p>
+<section class="wrap detail" aria-label="Who is in line and how long a seat waits">
   <div class="cards">
     <div class="card dark">
       <h3>Who is in line</h3>
@@ -338,6 +352,7 @@ button,input,select{font:inherit;color:inherit}
       <p class="sub" id="ttfFrom"></p>
     </div>
   </div>
+  <p class="gapline" id="peopleLine"></p>
 </section>
 
 <section class="wrap take" aria-labelledby="takeH">
@@ -396,7 +411,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="rout" id="reviewOut" aria-live="polite"></div>
 </section>
 </main>
-<footer class="pfoot"><div class="wrap"><p class="small-print">HR systems call a seat a position or PID.</p>The sample files are synthetic. Arcadia Systems is a fictional company.</div></footer>
+<footer class="pfoot"><div class="wrap">The sample files are synthetic. Arcadia Systems is a fictional company.</div></footer>
 
 <script>
 // Seats engine for the "How many seats can you fill?" page. Plain arithmetic on the visitor's rows,
@@ -529,7 +544,7 @@ button,input,select{font:inherit;color:inherit}
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const hook = window.__seats = { done: false, ft: [], gaps: [], runs: 0 };
   const SAMPLE = { seats: 'seats_2026-06-30.csv', people: 'people_2026-06-30.csv', candidates: 'candidates_2026-06-30.csv', fills: 'fills_2026-06-30.csv' };
-  const ADDS = { people: 'Not added. Checks that every person has one seat.', candidates: 'Not added. Lines people up beside the empty seats.', fills: 'Not added. Gives the time to fill.' };
+  const ADDS = { people: 'No file yet', candidates: 'No file yet', fills: 'No file yet' };
   const OUT = ['rejected', 'withdrawn', 'declined', 'hired'];
   const KIND = ['filled', 'hiring', 'frozen', 'waiting'];
   const mask = (id) => { const s = String(id || ''); return s ? s.slice(0, 3) + '••••' : ''; };
@@ -580,7 +595,7 @@ button,input,select{font:inherit;color:inherit}
   }
   const usable = (k) => !!F[k] && NEED[k].every((c) => F[k].cols[c]);
 
-  // ---- files: a dropped file waits until the visitor presses "Fill the hall"
+  // ---- files: a dropped file waits until the visitor presses "Refresh the hall with my files"
   const F = { seats: null, people: null, candidates: null, fills: null };
   const statusMap = new Map(), stageMap = new Map();
   let D = null, pending = false;
@@ -593,7 +608,7 @@ button,input,select{font:inherit;color:inherit}
     if (f) { node.textContent = ''; f.name.split(/(?<=_)/).forEach((part, j) => { if (j) node.append(el('wbr')); node.append(el('span', 'nw', part)); }); node.title = f.name; }
     else { node.textContent = ADDS[which]; node.title = ''; }
     $('d-' + which).classList.toggle('new', !!(f && f.user && f.fresh));
-    $('d-' + which).classList.toggle('empty', !f);
+    $('d-' + which).parentNode.classList.toggle('empty', !f);
   }
   function take(which, file) {
     if (!file) return;
@@ -646,7 +661,7 @@ button,input,select{font:inherit;color:inherit}
         if (off.length) out.push(['Not found in the seats file:', plural(off.length, one + ' points', many + ' point') + ' to a seat that is not there, for example ' + (mask(off[0].seat_id) || 'a blank seat') + '. The page counts ' + (off.length === 1 ? 'it' : 'them') + ' apart.']);
       });
     }
-    if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number or level word, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' with leads and managers, in the lower bowl.']);
+    if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number or level word, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' with leads and managers.']);
     return out;
   }
   function renderNotices() {
@@ -657,14 +672,17 @@ button,input,select{font:inherit;color:inherit}
       ul.hidden = !list.length;
     });
   }
+  // the button stays grey until the visitor picks a file of their own; until then the hall shows the sample
   function updateRun() {
-    const ok = usable('seats');
-    $('runBtn').disabled = !ok;
-    $('runHint').textContent = !ok ? 'Add a seats file with a seat_id column first.' : pending ? 'Ready. The hall fills with your files when you press the button.' : '';
+    const mine = Object.values(F).some((f) => f && f.user), ok = usable('seats');
+    $('runBtn').disabled = !mine || !ok;
+    $('runHint').textContent = !mine ? 'The hall shows the sample files until you pick one of your own.'
+      : !ok ? 'Add a seats file with a seat_id column first.'
+      : pending ? 'Ready. Press the button to fill the hall with your files.' : '';
     const stale = pending || !D;
     $('mdBtn').disabled = stale;
     $('csvLink').setAttribute('aria-disabled', stale ? 'true' : 'false');
-    $('dlMsg').textContent = pending ? 'Press Fill the hall first, so the file counts your new files.' : '';
+    $('dlMsg').textContent = pending ? 'Refresh the hall first, so the file counts your new files.' : '';
     // the intake reads back the files the hall shows, so it waits with the hall
     $('intake').hidden = pending;
     renderNotices();
@@ -798,14 +816,14 @@ button,input,select{font:inherit;color:inherit}
     }
     D.cache.set(key, r); return r;
   }
-  function pickName() { const z = sel.zone >= 0 && D.hasLevel ? D.zones[sel.zone] : null; return [sel.group, z ? VENUE[z.z] + ' · ' + z.name + ' (' + z.lv + ')' : null].filter(Boolean).join(', '); }
+  function pickName() { const z = sel.zone >= 0 && D.hasLevel ? D.zones[sel.zone] : null; return [sel.group, z ? z.name + ' (' + z.lv + ')' : null].filter(Boolean).join(', '); }
 
   // ---- the intake: the files read back in plain sentences, counts only
   function renderIntake() {
     const L = D.ledger, s = [];
     s.push('Your files have ' + fmt(L.seats) + ' seats and ' + fmt(L.filled) + ' people in them, so ' + (L.empty ? plural(L.empty, 'seat is', 'seats are') + ' empty.' : 'every seat is filled.'));
     if (L.empty) s.push(fmt(L.hiring) + ' of them ' + (L.hiring === 1 ? 'is an open job' : 'are open jobs') + ', ' + fmt(L.frozen) + ' ' + (L.frozen === 1 ? 'is' : 'are') + ' frozen and ' + fmt(L.waiting) + ' ' + (L.waiting === 1 ? 'is' : 'are') + ' waiting for approval.');
-    if (D.hasLevel) s.push('By level, ' + fmt(D.zones[0].n) + ' seats are for leaders (L6 and up, on the floor), ' + fmt(D.zones[1].n) + ' for leads and managers (L4 to L5, the lower bowl) and ' + fmt(D.zones[2].n) + ' for associates, professionals and seniors (L1 to L3, the upper bowl).');
+    if (D.hasLevel) s.push('By level, ' + fmt(D.zones[0].n) + ' seats are for leaders (L6 and up), ' + fmt(D.zones[1].n) + ' for leads and managers (L4 to L5) and ' + fmt(D.zones[2].n) + ' for associates, professionals and seniors (L1 to L3).');
     else s.push('The seats file has no level column, so the hall is one zone. A level column splits it by seniority.');
     if (usable('candidates') && L.hiring) {
       const f = L.furthest;
@@ -824,6 +842,7 @@ button,input,select{font:inherit;color:inherit}
     $('cfilter').hidden = !name; $('cgroup').textContent = name;
     $('nFin').textContent = fmt(L.finance);
     $('nRec').textContent = fmt(L.recruiting);
+    $('nSeats').textContent = fmt(L.seats); $('wSeats').textContent = L.seats === 1 ? 'seat' : 'seats';
     $('wFin').textContent = L.finance === 1 ? 'empty seat' : 'empty seats'; $('wRec').textContent = L.recruiting === 1 ? 'open job' : 'open jobs';
     if (usable('candidates')) { $('nCand').textContent = fmt(L.active); $('wCand').textContent = L.active === 1 ? 'candidate in line' : 'candidates in line'; $('sCand').textContent = 'For the open jobs'; }
     else { $('nCand').textContent = '0'; $('wCand').textContent = 'candidates counted'; $('sCand').textContent = 'Add a candidates file to see who is in line'; }
@@ -967,8 +986,9 @@ button,input,select{font:inherit;color:inherit}
   const SIGN_FONT = '500 13px "Instrument Sans", system-ui, sans-serif', SIGN_H = 17;
   const VENUE = ['Floor', 'Lower bowl', 'Upper bowl'];
   // the floor may be up to this many times as tall as it is wide
-  const FH_MAX = 2.5;
+  const FH_MAX = 2.2;
   const mctx = document.createElement('canvas').getContext('2d');
+  hook.floorCells = () => G && G.B.cells.map((c) => [G.order[c.s].name, c.col, c.m, Math.round(c.ya), Math.round(c.h)]);
   hook.layoutInfo = () => G && { loose: G.B.loose, sl: G.B.sl, p: G.p, fw: G.B.fw, fh: G.B.fh, floor: [G.B.Rf, G.B.Cc], d1: G.B.Z1 && G.B.Z1.dOut, d2: G.B.Z2 && G.B.Z2.dOut,
     sections: G.sections.length, stage: G.B.sw, building: G.B.bx1 - G.B.bx0, W: G.W, Wt: G.B.Wt, Ht: G.B.Ht };
   function ringPoint(R, d, s) {
@@ -1024,21 +1044,17 @@ button,input,select{font:inherit;color:inherit}
   // name over the zone name ("Upper bowl" / "Associates, professionals and seniors"), else (in a concourse with
   // room for one line) the zone name alone, else the zone name over two lines
   const VENUE_FONT = '600 14px "Instrument Sans", system-ui, sans-serif';
-  function signW(lines) {
-    return Math.max(...lines.map((t, k) => { mctx.font = k === 0 && lines.length === 2 && VENUE.includes(t) ? VENUE_FONT : SIGN_FONT; return mctx.measureText(t).width; }));
-  }
-  function signLines(z, room, oneLine) {
+  function signW(lines) { mctx.font = SIGN_FONT; return Math.max(...lines.map((t) => mctx.measureText(t).width)); }
+  // a zone sign is the zone's name only: one line when it fits the room, else the most even two-line split
+  function signLines(z, room) {
     mctx.font = SIGN_FONT;
-    const name = D.zones[z].name, full = VENUE[z] + ' · ' + name, wd = (t) => mctx.measureText(t).width;
-    if (wd(full) <= room) return [full];
-    if (!oneLine && wd(name) <= room) return [VENUE[z], name];
+    const name = D.zones[z].name, wd = (t) => mctx.measureText(t).width;
     if (wd(name) <= room) return [name];
     const words = name.split(' ');
     let best = null;
     for (let k = 1; k < words.length; k++) { const l = [words.slice(0, k).join(' '), words.slice(k).join(' ')], w = Math.max(wd(l[0]), wd(l[1])); if (!best || w < best[1]) best = [l, w]; }
     return best ? best[0] : [name];
   }
-
   // the plan for a pitch p, a floor width fw and a floor grid of Rf rows by Cc columns, in coordinates with
   // the floor's top center at 0,0
   function planVenue(p, fw, I, Rf, Cc, loose, lead = 0) {
@@ -1050,9 +1066,54 @@ button,input,select{font:inherit;color:inherit}
     // carries on at the top of the next one (when both parts have at least three rows, else it moves whole).
     const n0 = nz[0], ids = order.map((g, s) => s).filter((s) => n0[s] > 0);
     if (!ids.length) return null;
-    const cw = (fw - (Cc - 1) * A) / Cc, sc = Math.floor((cw - 2 * pad) / p) + 1;
+    // a runway runs down the middle of the floor from the stage to a diamond B-stage; the floor's columns sit on
+    // both sides of it, half to the left and half to the right
+    if (rings && Cc % 2) return null;
+    const GAPW = rings ? (narrow ? 28 : 50) : 0, half = Cc / 2;
+    const cw = (fw - GAPW - (Cc - (rings ? 2 : 1)) * A) / Cc, sc = Math.floor((cw - 2 * pad) / p) + 1;
+    const colX = (c) => (!rings ? -fw / 2 + c * (cw + A) : c < half ? -GAPW / 2 - cw - (half - 1 - c) * (cw + A) : GAPW / 2 + (c - half) * (cw + A));
     if (sc < (loose ? 2 : narrow ? 9 : 12)) return null;
     const rowsOf = (m) => Math.ceil(m / sc), hOf = (r) => (r - 1) * p + 2 * pad;
+    let cells, fh;
+    if (rings && Cc === 2) {
+      // two mirrored columns beside the runway. The left one holds the first groups, from the stage down; the right
+      // one the last groups, from the back up. The group at the turn is split between the two columns' backs, at
+      // the row that makes the two columns closest in height; the shorter column then opens its gaps a little (or
+      // spreads its one block), so both start just below the stage and end level at the back.
+      const parts = ids.map((s) => ({ s, m: n0[s] }));
+      const colHt = (blocks) => blocks.reduce((t, b) => t + hOf(rowsOf(b.m)), 0) + Math.max(0, blocks.length - 1) * A;
+      let best = null;
+      parts.forEach((g, j) => {
+        const R = rowsOf(g.m);
+        for (let k = 0; k <= R; k++) {
+          const mL = Math.min(g.m, k * sc), mR = g.m - mL;
+          // a split part is at least two rows
+          if ((k > 0 && k < 2) || (mR > 0 && rowsOf(mR) < 2 && k > 0)) continue;
+          const L = parts.slice(0, j).concat(mL ? [{ s: g.s, m: mL }] : []), Rt = (mR ? [{ s: g.s, m: mR }] : []).concat(parts.slice(j + 1));
+          if (!L.length || !Rt.length) continue;
+          const d = Math.abs(colHt(L) - colHt(Rt));
+          if (!best || d < best.d - 0.01) best = { d, L, Rt };
+        }
+      });
+      if (!best) return null;
+      fh = Math.max(colHt(best.L), colHt(best.Rt));
+      cells = [];
+      const lay = (blocks, col, fromTop) => {
+        const hs = blocks.map((b) => hOf(rowsOf(b.m))), sum = hs.reduce((x, y) => x + y, 0), n = blocks.length;
+        const gap = n > 1 ? (fh - sum) / (n - 1) : 0;
+        let y = 0;
+        blocks.forEach((b, k) => {
+          const h = n === 1 ? fh : hs[k];
+          cells.push({ s: b.s, col, m: b.m, xa: colX(col), ya: fromTop ? y : fh - y - h, w: cw, h });
+          y += h + gap;
+        });
+      };
+      lay(best.L, 0, true); lay(best.Rt, 1, false);
+      // no column of mostly gap: a short column may open its gaps by at most two block gaps' worth each
+      const gapL = best.L.length > 1 ? (fh - best.L.reduce((t, b) => t + hOf(rowsOf(b.m)), 0)) / (best.L.length - 1) : A;
+      const gapR = best.Rt.length > 1 ? (fh - best.Rt.reduce((t, b) => t + hOf(rowsOf(b.m)), 0)) / (best.Rt.length - 1) : A;
+      if (!loose && Math.max(gapL, gapR) > A * 3 + p * 2) return null;
+    } else {
     const flow = (Hc) => {
       const out = []; let col = 0, y = 0;
       for (const s of ids) {
@@ -1070,9 +1131,7 @@ button,input,select{font:inherit;color:inherit}
     let lo = hOf(3), hi = hOf(ids.reduce((t, s) => t + rowsOf(n0[s]), 0)) + ids.length * A, fl = flow(hi);
     if (!fl) return null;
     for (let it = 0; it < 24; it++) { const m = (lo + hi) / 2, f = flow(m); if (f) { hi = m; fl = f; } else lo = m; }
-    const fh = Math.max(...fl.map((c) => c.ya + hOf(c.r)));
-    // a floor close to square, wider than it is tall rather than a column of slivers
-    if (!loose && rings && (fh > fw * FH_MAX || fh < fw * 0.35)) return null;
+    fh = Math.max(...fl.map((c) => c.ya + hOf(c.r)));
     const usedC = Math.max(...fl.map((c) => c.col)) + 1;
     if (!loose && usedC < Cc) return null;
     // no column ends far short of the others, which would leave a dark patch on the floor
@@ -1081,10 +1140,13 @@ button,input,select{font:inherit;color:inherit}
     // the first column fills from the stage down, the others from the back up, so the floor follows the bowls'
     // clockwise order: the first groups at the stage's left, the middle ones at the back, the last ones at the
     // stage's right
-    const cells = fl.map((c) => { const h = hOf(c.r), flip = c.col > 0; return { s: c.s, col: c.col, m: c.m, xa: -fw / 2 + c.col * (cw + A), ya: flip ? fh - c.ya - h : c.ya, w: cw, h }; });
+    cells = fl.map((c) => { const h = hOf(c.r), flip = c.col > 0; return { s: c.s, col: c.col, m: c.m, xa: colX(c.col), ya: flip ? fh - c.ya - h : c.ya, w: cw, h }; });
+    }
+    // a floor close to square, wider than it is tall rather than a column of slivers
+    if (!loose && rings && (fh > fw * FH_MAX || fh < fw * 0.35)) return null;
     const ch = 0, sr = 0;
     // the bowls' straight sides run up to the stage, level with its front; the floor sits one gap below it
-    lead = Math.max(CON, 12 + SIGN_H + (narrow ? 0 : 1));
+    lead = narrow ? 12 : 18;
     // the bowls' straight sides run past the floor's front by lead, beside an open pit in front of the stage
     const R = { x0: -fw / 2, x1: fw / 2, y1: fh, yTop: -lead, hs: fh + lead, fw };
     const ring = (z, dIn) => {
@@ -1124,10 +1186,10 @@ button,input,select{font:inherit;color:inherit}
     const sl = [];
     let gF = lead;
     if (rings) {
-      sl[0] = signLines(0, fw + 2 * Z1.dIn - 16, true); if (!loose && sl[0].length > 1) return null;
+      sl[0] = signLines(0, fw + 2 * Z1.dIn - 16); if (!loose && sl[0].length > 1) return null;
       const chord = (r, yy) => 2 * Math.sqrt(Math.max(0, r * r - yy * yy));
       const m1 = Z1.dOut + CON / 2, room1 = fw + chord(Z1.dOut + CON, m1 + SIGN_H / 2) - 20;
-      sl[1] = signLines(1, room1, true);
+      sl[1] = signLines(1, room1);
       if (!loose && sl[1].length > 1) return null;
     }
     const sw = fw + 2 * (rings ? dOut : 0), sh = narrow ? 30 : Math.max(36, Math.min(54, sw * 0.07));
@@ -1146,8 +1208,8 @@ button,input,select{font:inherit;color:inherit}
       };
       let f = null;
       const nm = D.zones[2].name;
-      for (const ls of [[VENUE[2] + ' · ' + nm], [VENUE[2], nm]]) { const g = fit(ls); if (g && (!f || g.WALK_B < f.WALK_B - 4)) f = g; }
-      if (!f) { const two = signLines(2, 0, true); f = fit(two) || { lines: two, WALK_B: 2 * SIGN_H + 20, sy: fh + dOut + SIGN_H + 10 }; }
+      for (const ls of [[nm], signLines(2, 0)]) { const g = fit(ls); if (g && (!f || g.WALK_B < f.WALK_B - 4)) f = g; }
+      if (!f) { const two = signLines(2, 0); f = fit(two) || { lines: two, WALK_B: 2 * SIGN_H + 20, sy: fh + dOut + SIGN_H + 10 }; }
       sl[2] = f.lines; WALK_B = f.WALK_B; sy2 = f.sy;
     }
     const bx0 = -fw / 2 - dOut - WALK, bx1 = -bx0, by1 = fh + dOut + WALK_B;
@@ -1177,16 +1239,19 @@ button,input,select{font:inherit;color:inherit}
     });
     const sideW = (sd) => { const ws = anchors.filter((a) => a && a.side === sd).map((a) => labW[a.s][0]); return ws.length ? Math.max(...ws) + 22 : 2; };
     let brows = anchors.some((a) => a && a.side === 'b') ? 1 : 0, bhgt = brows ? 34 : 4;
+    // on a phone nothing sits under the map: group names stay as buttons for the keyboard and screen readers,
+    // seen only when focused; a tap on a seat's card or between seats picks a group
     const rowsOfNames = [];
     if (narrow) {
       let line = [], lwid = 0;
       anchors.forEach((a) => { if (!a) return; const w = labW[a.s][0]; if (line.length && lwid + w + 6 > I.W - 4) { rowsOfNames.push(line); line = []; lwid = 0; } line.push(a); lwid += w + (line.length > 1 ? 6 : 0); });
       if (line.length) rowsOfNames.push(line);
-      bhgt = 10 + rowsOfNames.length * 28;
+      rowsOfNames.length = 0; bhgt = 4;
     }
     const lw = sideW('l'), rw = sideW('r');
     const Wt = (bx1 - bx0) + lw + rw, Ht = (by1 - by0) + bhgt + 4;
-    return { loose, p, fw, fh, Rf, Cc, lead, gTop, sc, sr, cw, ch, cells, sl, A, AG, pad, CON, rings, gF, sw, sh, yStageTop, y1: fh, R, Z1, Z2,
+    const yD = fh * 0.6, dH = GAPW / 2 - 2;
+    return { GAPW, yD, dH, loose, p, fw, fh, Rf, Cc, lead, gTop, sc, sr, cw, ch, cells, sl, A, AG, pad, CON, rings, gF, sw, sh, yStageTop, y1: fh, R, Z1, Z2,
       WALK, WALK_B, sy2, bx0, bx1, by0, by1, anchors, rowsOfNames, lw, rw, bhgt, Wt, Ht };
   }
 
@@ -1200,12 +1265,12 @@ button,input,select{font:inherit;color:inherit}
     const Nz = nz.map((a) => a.reduce((x, y) => x + y, 0));
     const Hmax = narrow ? Math.min(820, Math.round(W * 1.9)) : Math.max(460, Math.min(900, window.innerHeight - 150));
     const labs = [...$('labels').querySelectorAll('.slab')], zlabs = [...$('labels').querySelectorAll('.zlab')];
-    labs.forEach((b) => { b.classList.remove('rot-l', 'rot-r', 'pill'); b.classList.remove('wrap2'); b.style.maxWidth = ''; b.style.transform = ''; b.style.left = '0px'; b.style.top = '0px'; });
+    labs.forEach((b) => { b.classList.remove('rot-l', 'rot-r', 'pill'); b.classList.toggle('sr', narrow); b.classList.remove('wrap2'); b.style.maxWidth = ''; b.style.transform = ''; b.style.left = '0px'; b.style.top = '0px'; });
     const labW = labs.map((b) => [b.offsetWidth, b.offsetHeight]);
     const I = { order, S, nz, Nz, Zc, narrow, labW, W };
     const FWS = Zc !== 3 ? [0.4, 0.55, 0.7, 0.85] : narrow ? [0.12, 0.16, 0.2, 0.24, 0.3, 0.36, 0.42] : [0.07, 0.09, 0.11, 0.14, 0.17, 0.2, 0.24, 0.28, 0.32, 0.37];
     // floor columns tried (the first number is unused: the floor's sections are as tall as their seats need)
-    const GRIDS = (Zc !== 3 ? [3, 4, 5, 6, 8] : narrow ? [2, 3] : [2, 3, 4]).map((c) => [0, c]);
+    const GRIDS = (Zc !== 3 ? [3, 4, 5, 6, 8] : [2]).map((c) => [0, c]);
     const LEADS = [0];
     const tryP = (p, loose) => {
       let ok = null;
@@ -1298,7 +1363,7 @@ button,input,select{font:inherit;color:inherit}
     G.building = bp;
     if (B.rings) {
       mctx.font = SIGN_FONT;
-      [[0, -B.gF / 2 + 2], [1, B.fh + B.Z1.dOut + B.CON / 2], [2, B.sy2]].forEach(([z, y]) => {
+      [[0, B.fh + B.CON / 2], [1, B.fh + B.Z1.dOut + B.CON / 2], [2, B.sy2]].forEach(([z, y]) => {
         const lines = B.sl[z], [cx, cy] = T(0, y), w = signW(lines);
         G.signs.push({ z, cx, cy, lines, w });
       });
@@ -1367,7 +1432,10 @@ button,input,select{font:inherit;color:inherit}
       let up = 0, down = 0;
       if (sec.kind === 'floor') {
         const x = g.RS[i], y = g.RD[i], a = sec.xa + B.pad, b = sec.xb - B.pad;
-        const dir = (x - a) <= (b - x) ? -1 : 1, xa = dir < 0 ? sec.xa - B.A / 2 : sec.xb + B.A / 2;
+        // the queue heads for the nearer aisle, never into the runway
+        let dir = (x - a) <= (b - x) ? -1 : 1;
+        if (B.GAPW && dir > 0 && Math.abs(sec.xb + B.GAPW / 2) < 1) dir = -1; else if (B.GAPW && dir < 0 && Math.abs(sec.xa - B.GAPW / 2) < 1) dir = 1;
+        const xa = dir < 0 ? sec.xa - B.A / 2 : sec.xb + B.A / 2;
         // floor candidates come in from the stage's side, down the concourse between the floor and the lower bowl
         const wallX = xa < 0 ? -B.fw / 2 - B.CON / 2 : B.fw / 2 + B.CON / 2;
         cs.forEach((c, j) => {
@@ -1465,11 +1533,19 @@ button,input,select{font:inherit;color:inherit}
   }
   function drawStage(x) {
     const g = G, B = g.B, [sx, sy] = g.T(-B.sw / 2, B.yStageTop);
+    x.fillStyle = C.stagef;
     const path = new Path2D(); if (path.roundRect) path.roundRect(sx, sy, B.sw, B.sh, [6, 6, 12, 12]); else path.rect(sx, sy, B.sw, B.sh);
-    x.fillStyle = C.stagef; x.fill(path);
+    if (B.rings) {
+      // a modern concert stage: the main stage, a runway down the middle of the floor, a diamond B-stage at its end
+      const rw = Math.max(5, B.GAPW * 0.2), [rx, ry] = g.T(-rw / 2, B.yStageTop + B.sh - 2), [, yd] = g.T(0, B.yD), [cx] = g.T(0, 0);
+      path.rect(rx, ry, rw, yd - ry);
+      path.moveTo(cx, yd - B.dH); path.lineTo(cx + B.dH, yd); path.lineTo(cx, yd + B.dH); path.lineTo(cx - B.dH, yd); path.closePath();
+    }
+    x.fill(path);
     // a faint lit edge along the stage front
     x.strokeStyle = C['hall-text']; x.globalAlpha = 0.5; x.lineWidth = 1.2; x.beginPath();
-    x.moveTo(sx + 16, sy + B.sh - 0.5); x.lineTo(sx + B.sw - 16, sy + B.sh - 0.5); x.stroke(); x.globalAlpha = 1;
+    x.moveTo(sx + 16, sy + B.sh - 0.5); x.lineTo(sx + B.sw / 2 - B.GAPW * 0.2, sy + B.sh - 0.5);
+    x.moveTo(sx + B.sw / 2 + B.GAPW * 0.2, sy + B.sh - 0.5); x.lineTo(sx + B.sw - 16, sy + B.sh - 0.5); x.stroke(); x.globalAlpha = 1;
     x.fillStyle = C['hall-text']; x.font = SIGN_FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText('Stage', sx + B.sw / 2, sy + B.sh / 2 + 1);
   }
@@ -1618,20 +1694,11 @@ button,input,select{font:inherit;color:inherit}
     };
     A.raf = requestAnimationFrame(frame);
   }
+  // nothing is written under the map; the pick shows in the counts band, and the test hook reads it here
   function caption(t) {
-    const cap = $('cap'); cap.textContent = '';
-    const L = D.ledger;
-    // the order of the zones, said once in words
-    if (D.hasLevel) cap.append(el('span', 'sen', 'The closer to the stage, the more senior.'), el('br'));
-    if (!A || t >= A.endAt) {
-      const name = pickName();
-      if (name) { const PL = picked().L; cap.append(name + ': ', el('span', 'k', fmt(PL.seats)), ' seats, ', el('span', 'k', fmt(PL.empty)), ' empty.'); }
-      else cap.append(el('span', 'k', fmt(L.seats)), ' seats, ', el('span', 'k', fmt(L.empty)), ' empty. ' + (D.hasLevel ? 'Pick a group, a level or a seat.' : 'Pick a group or a seat. A level column splits the hall by seniority.'));
-    } else if (t < T2 || !G.cands.length) {
-      cap.append(el('span', 'k', fmt(Math.min(L.filled, A.filledN))), ' people take their seats');
-    } else {
-      cap.append(el('span', 'k', fmt(A.arrived)), ' candidates walk in for ', el('span', 'k', fmt(L.hiring)), ' open jobs');
-    }
+    if (A && t < A.endAt) return;
+    const name = pickName(), L = name ? picked().L : D.ledger;
+    hook.cap = (name ? name + ': ' : '') + fmt(L.seats) + ' seats, ' + fmt(L.empty) + ' empty.';
   }
   function finish() {
     if (A) cancelAnimationFrame(A.raf);
@@ -1648,7 +1715,8 @@ button,input,select{font:inherit;color:inherit}
   cvs.addEventListener('pointermove', (e) => {
     if (!G || A || e.pointerType === 'touch') return;
     const [x, y] = local(e), i = hit(x, y);
-    cvs.classList.toggle('pt', i >= 0);
+    // a pointer over any seat or section says it can be clicked
+    cvs.classList.toggle('pt', i >= 0 || !!sectionAt(x, y));
     const h = i >= 0 && D.kind[i] !== 0 ? i : -1;
     if (h !== hover) { hover = h; paint(); }
     const tip = $('tip');
@@ -1666,7 +1734,7 @@ button,input,select{font:inherit;color:inherit}
     if (i < 0) {
       // a click on a section's floor picks its group and zone together; a second click clears them
       const sc = sectionAt(x, y); if (!sc) return;
-      const g = G.order[sc.s].name, z = D.hasLevel ? sc.z : -1;
+      const g = G.order[sc.s].name, z = D.hasLevel && !G.narrow ? sc.z : -1;
       if (sel.group === g && sel.zone === z) { sel.group = null; sel.zone = -1; } else { sel.group = g; sel.zone = z; }
       if (sel.seat >= 0) { sel.seat = -1; hidePop(); }
       afterPick(); return;
@@ -1694,7 +1762,13 @@ button,input,select{font:inherit;color:inherit}
     const title = ['Filled seat', 'Open job, hiring now', 'Frozen seat', 'Waiting for approval'][k];
     pop.append(x, el('h3', '', title + ' ' + mask(s.seat_id)));
     pop.append(el('p', 'meta', [s.group, s.department && s.department !== s.group ? s.department : '', s.level, s.location].filter(Boolean).join(' · ')));
-    if (D.hasLevel) pop.append(el('p', 'meta', VENUE[D.zone[i]] + ' · ' + D.zones[D.zone[i]].name + ' (' + D.zones[D.zone[i]].lv + ')'));
+    if (D.hasLevel) pop.append(el('p', 'meta', D.zones[D.zone[i]].name + ' (' + D.zones[D.zone[i]].lv + ')'));
+    if (G.narrow && D.groups.length > 1) {
+      const on = sel.group === s.group, b = el('button', 'linkbtn pick', on ? 'Show all groups' : 'Light up ' + s.group);
+      b.type = 'button';
+      b.addEventListener('click', () => { sel.group = on ? null : s.group; sel.zone = -1; sel.seat = -1; hidePop(); afterPick(); });
+      pop.append(b);
+    }
     if (k === 0) {
       const pp = D.pplNote && D.pplNote.byId.get(s.person_id);
       const bits = [mask(s.person_id)];
@@ -1743,7 +1817,7 @@ button,input,select{font:inherit;color:inherit}
       '- An open job is an empty seat approved to hire: it has an approved_date, or its status is Approved.',
       '- An empty seat that is not approved is frozen (status Frozen or On hold) or waiting for approval.',
       '- A candidate is someone in line for an open job, at Applied, Screen, Interview or Offer. Rejected, Withdrawn, Declined and Hired are out and are not counted.',
-      '- A zone groups seats by level, the most senior nearest the stage: Leaders (L6 and up) on the floor, Leads and managers (L4 to L5) in the lower bowl, Associates, professionals and seniors (L1 to L3) in the upper bowl. A level reads as its number (L3, 3, Level 3 and Grade 3 are all 3), or else by its level word (Associate, Junior or Entry 1, Professional 2, Senior 3, Lead 4, Staff or Manager 5, Principal or Senior Manager 6, Director or Head 7, Senior Director 8, Vice President or VP 9, Senior Vice President or SVP 10, Executive Vice President, EVP or Chief 11; the longest phrase wins, so Senior Manager is 6). A level the page cannot read goes to Leads and managers.', '',
+      '- A zone groups seats by level, the most senior nearest the stage: Leaders (L6 and up), Leads and managers (L4 to L5), Associates, professionals and seniors (L1 to L3). A level reads as its number (L3, 3, Level 3 and Grade 3 are all 3), or else by its level word (Associate, Junior or Entry 1, Professional 2, Senior 3, Lead 4, Staff or Manager 5, Principal or Senior Manager 6, Director or Head 7, Senior Director 8, Vice President or VP 9, Senior Vice President or SVP 10, Executive Vice President, EVP or Chief 11; the longest phrase wins, so Senior Manager is 6). A level the page cannot read goes to Leads and managers.', '',
       '## Two counts from the same files', '',
       '- Seats: ' + fmt(L.seats) + ' = ' + fmt(L.filled) + ' filled + ' + fmt(L.empty) + ' empty.',
       '- Finance counts every empty seat: ' + fmt(L.finance) + '.',
@@ -1777,7 +1851,7 @@ button,input,select{font:inherit;color:inherit}
     } else lines.push('No fills file was counted, so time to fill is left out.', '');
     lines.push('## Colors of the page', '',
       '| Mark | File | Color |', '|---|---|---|',
-      '| Page | | ' + HEX.page + ' |', '| Text | | ' + HEX.text + ' |', '| Hall floor (dark in print too) | | ' + HEX.hall + ' |',
+      '| Page | | ' + HEX.page + ' |', '| Text | | ' + HEX.text + ' |', '| Hall background (dark in print too) | | ' + HEX.hall + ' |',
       '| Empty seats: a lamp on seats hiring now, a dim dot (40%) on frozen seats, a thin ring (60%) on seats waiting for approval | seats | ' + HEX.seats + ' |',
       '| Filled seats | people | ' + HEX.people + ' |', '| Candidates, beside their seat; Applied at 50%, Screen 68%, Interview 85%, Offer 100% | candidates | ' + HEX.cand + ' |',
       '| Time-to-fill curve | fills | ' + HEX.fills + ' |', '');
@@ -1807,25 +1881,28 @@ button,input,select{font:inherit;color:inherit}
       '   the seats page, using the colors in how_we_count_seats.md:',
       '   - Title "How many seats can you fill?" in a serif, and one line under it: the as-of date and the file names.',
       '   - Left, about two thirds of the page: the venue seen from above as a seat map, like a ticket site: a dark',
-      '     U-shaped building (straight sides, round back) with the stage spanning its open end at the top. The floor',
-      '     is a rectangle right in front of the stage, one concourse below it, for Leaders: two to four columns of',
-      '     seats, each group a section as tall as its seats need, the first column filled from the stage down and',
-      '     the others from the back up. The lower bowl is one ring of constant depth around the floor on three sides',
-      '     for Leads and managers; the upper bowl is a second ring outside it for Associates, professionals and',
-      '     seniors. Both rings run up to the stage, their straight sides ending level with it, with no open area',
-      '     between the stage and the floor. Ring depths follow the seat counts at one seat pitch.',
-      '     Keep a concourse of constant width between floor, lower and upper. Bowl sections have rounded corners and are',
-      '     similar in size: rectangles on the straight sides, wedges on the curve, thin aisles between them and wider',
-      '     ones between groups. Each group takes a run of sections in every zone, sized by its seats, in the same order',
-      '     clockwise from the stage\'s left, so a group reads as a wedge from the floor outward. One small dot per seat.',
-      '     Write the zone names small in place ("Floor · Leaders" in front of the floor, "Lower bowl · Leads and',
-      '     managers" in the back concourse, "Upper bowl · Associates, professionals and seniors" in the back walkway),',
-      '     name each group outside the building at the middle of its upper-bowl run, and add one line under the map:',
-      '     "The closer to the stage, the more senior." Filled seats taupe; empty seats amber; candidates as small',
-      '     cream dots queued along the row and into the aisle beside their seat, Offer touching it. No legend box.',
-      '   - Right third: three numbers in large type, one under another: N empty seats (what Finance sees), N open',
-      '     jobs (what recruiting sees) and N candidates in line; then one line on the frozen and waiting seats between',
-      '     the first two, a small table of seats and empty seats by zone and group, the seats hiring now by',
+      '     U-shaped building (straight sides, round back). At the top, a modern concert stage spans the open end;',
+      '     a narrow runway runs from its middle down the floor and ends in a small diamond B-stage. Write "Stage" on',
+      '     the stage and nothing else on it. The floor, right in front of the stage, holds Leaders in two mirrored',
+      '     columns of equal width, one on each side of the runway, tops level just below the stage and bottoms level',
+      '     at the back. Each group is one block of full rows: the left column holds the first groups from the stage',
+      '     down, the right column the last groups from the back up, and the group at the turn is split across the',
+      '     backs of both columns. The B-stage may cut a little into the blocks beside it, never into a seat.',
+      '     The lower bowl is one ring of constant depth around the floor on three sides for Leads and managers; the',
+      '     upper bowl is a second ring outside it for Associates, professionals and seniors. Both rings run up to the',
+      '     stage. Ring depths follow the seat counts at one seat pitch; keep a concourse of constant width between',
+      '     floor, lower and upper. Bowl sections have rounded corners and are similar in size: rectangles on the',
+      '     straight sides, wedges on the curve, thin aisles between them and wider ones between groups. Each group',
+      '     takes a run of sections in every zone, in the same clockwise order from the stage\'s left, so a group',
+      '     reads as a wedge from the floor outward. One small dot per seat. Label each zone small, in place, with',
+      '     its level name only ("Leaders" in the concourse behind the floor, "Leads and managers" behind the lower',
+      '     bowl, "Associates, professionals and seniors" behind the upper bowl), and name each group outside the',
+      '     building at the middle of its upper-bowl run. Nothing under the map. Filled seats taupe; empty seats',
+      '     amber; candidates as small cream dots queued along the row and into the aisle beside their seat, Offer',
+      '     touching it. No legend box.',
+      '   - Right third: four numbers in large type, one under another: N seats, N empty seats (what Finance',
+      '     sees), N open jobs (what recruiting sees) and N candidates in line; then one line on the frozen and waiting seats',
+      '     that make up the gap between empty seats and open jobs, a small table of seats and empty seats by zone and group, the seats hiring now by',
       '     furthest stage, a small table of open jobs, candidates per open job and seats with no one yet by group,',
       '     and the time-to-fill curve in sage with the median day marked and a line per zone with its median.',
       '   - Text in ' + HEX.text + ' on ' + HEX.page + '. Plain sentences, no bold.',
