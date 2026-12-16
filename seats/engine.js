@@ -5,32 +5,49 @@
   const STAGES = ["Applied", "Screen", "Interview", "Offer"];
   const BANDS = [["L1-L2", 1, 2], ["L3-L4", 3, 4], ["L5-L6", 5, 6], ["L7+", 7, 99]];
 
+  // The delimiter is sniffed from the first line: the most frequent of comma, semicolon and tab outside quotes
+  // (Excel outside the US often saves with semicolons). A byte order mark is dropped; CRLF, quoted delimiters,
+  // doubled quotes and blank lines are handled. No rows (an empty or header-only file) gives [].
+  function sniff(text) {
+    const n = { ",": 0, ";": 0, "\t": 0 }; let q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') q = !q;
+      else if (!q && (ch === "\n" || ch === "\r")) break;
+      else if (!q && ch in n) n[ch]++;
+    }
+    return n[";"] > n[","] && n[";"] >= n["\t"] ? ";" : n["\t"] > n[","] ? "\t" : ",";
+  }
   function parseCSV(text) {
-    const rows = []; let row = [], cell = "", q = false;
+    text = String(text == null ? "" : text);
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const sep = sniff(text), rows = []; let row = [], cell = "", q = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       if (q) {
         if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
         else cell += ch;
       } else if (ch === '"') q = true;
-      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === sep) { row.push(cell); cell = ""; }
       else if (ch === "\n" || ch === "\r") {
         if (ch === "\r" && text[i + 1] === "\n") i++;
         row.push(cell); cell = "";
-        if (row.length > 1 || row[0] !== "") rows.push(row);
+        if (row.length > 1 || row[0].trim() !== "") rows.push(row);
         row = [];
       } else cell += ch;
     }
-    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    if (cell !== "" || row.length) { row.push(cell); if (row.length > 1 || row[0].trim() !== "") rows.push(row); }
+    if (!rows.length) return [];
     const head = rows.shift().map((h) => h.trim());
     return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
   }
 
-  // A seat is hiring now when it is empty and approved (approved_date filled, or a status the
-  // visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
+  // A seat is filled when it has a person_id or its status says Filled (a seats file with a status column
+  // and no person column). It is hiring now when it is empty and approved (approved_date filled, or a status
+  // the visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
   function classify(seat) {
     const st = (seat.status || "").toLowerCase();
-    if (seat.person_id) return "filled";
+    if (seat.person_id || st === "filled") return "filled";
     if (seat.approved_date || st === "approved") return "hiring";
     if (st === "frozen" || st === "on hold") return "frozen";
     return "waiting";
@@ -57,14 +74,15 @@
   const day = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
 
   // Dashboard #5's time to fill: ten-day periods; a filled job counts through the period it was
-  // filled, an open or cancelled one through its last fully observed period; at most 21 periods;
+  // filled, an open or canceled one through its last fully observed period; at most 21 periods;
   // median interpolated between the ten-day boundaries around 50%.
   function timeToFill(fills, asOf = "2026-06-30") {
     const atRisk = new Array(21).fill(0), filled = new Array(21).fill(0), end0 = day(asOf);
     for (const r of fills) {
       const a = day(r.approved_date); let fk = -1, n;
       if (r.filled_date) { fk = Math.floor((day(r.filled_date) - a) / 10); n = fk + 1; }
-      else n = Math.floor(((r.cancelled_date ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      else n = Math.floor(((r.cancelled_date && r.cancelled_date < asOf ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      if (!(n > 0)) continue;
       for (let k = 0; k < Math.min(n, 21); k++) { atRisk[k]++; if (k === fk) filled[k]++; }
     }
     let s = 1; const curve = [[0, 0]];
@@ -113,7 +131,7 @@
     return n === null ? -1 : n >= 6 ? 0 : n >= 4 ? 1 : 2;
   }
 
-  const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
+  const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, sniff, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SeatsEngine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

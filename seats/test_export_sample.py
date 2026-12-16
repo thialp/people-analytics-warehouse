@@ -68,7 +68,10 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(Counter(r["status"] for r in empty if not r["approved_date"]), {"Frozen": 252, "Open": 121})
         self.assertTrue(all(r["approved_date"] <= export_sample.AS_OF for r in hiring))
         self.assertTrue(all(r["worker_type"] == "Employee" for r in self.seats))
-        self.assertEqual(len({r["group"] for r in self.seats}), 8)   # executive officers excluded
+        self.assertEqual(len({r["group"] for r in self.seats}), 8)
+        # executive officers (department D-901, Office of the CEO, function Executive) are excluded
+        self.assertNotIn("Executive", {r["group"] for r in self.seats})
+        self.assertNotIn("Office of the CEO", {r["department"] for r in self.seats})
 
     def test_people(self):
         # one person per seat and a seat for every person (warehouse tests 42, 43, 45)

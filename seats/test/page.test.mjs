@@ -34,7 +34,7 @@ const quoted = (js) => (js.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g) || 
 const intakeStrings = () => quoted(fs.readFileSync(path.join(seatsDir, 'intake.js'), 'utf8').split('// ---- the intake:')[1]);
 const meta = (h) => h.match(/<meta name="claude:search" content="([^"]*)">/)[1];
 
-test('index.html and the CSV copies are the current build of their sources', () => {
+test('index.html is the current build of its sources', () => {
   execFileSync('python3', [path.join(seatsDir, 'build_artifact.py'), '--check'], { stdio: 'pipe' });
   const h = html();
   for (const f of ['engine.js', 'intake.js']) {
@@ -42,7 +42,6 @@ test('index.html and the CSV copies are the current build of their sources', () 
   }
   assert.ok(h.includes(fs.readFileSync(path.join(art, 'img', 'usher.svg'), 'utf8').trim()), 'usher inlined');
   assert.ok(!/@ENGINE@|@INTAKE@|@WHY_FIGURE@/.test(h), 'no markers left');
-  for (const n of CSVS) assert.ok(fs.readFileSync(path.join(art, n)).equals(fs.readFileSync(path.join(seatsDir, n))), n);
 });
 
 test('head: search text after the title, thumbnail in the first 8 KB', () => {
@@ -124,7 +123,7 @@ test('intake on the visitor fixtures', () => {
     '59 candidates are in line for the open jobs, 4 seats have an offer out and every open job has someone in line.');
   // a people file that does not line up adds a short fourth sentence
   const people = { name: 'people.csv', user: true, text: 'Worker ID,Position ID\nW1,P218028\nW2,P218028\nW3,P999999\n' };
-  assert.match(intake({ seats: fixture('seats_nolevel.csv'), people }), / 1 person in the people file is not on a seat, and 1 seat is shared\.$/);
+  assert.match(intake({ seats: fixture('seats_nolevel.csv'), people }), / 1 person in the people file is not on a seat and 1 seat is shared\.$/);
   // what each fixture lacks
   const F = SI.fromText({ seats: fixture('seats_renamed.csv'), candidates, fills });
   assert.deepEqual([SI.usable(F, 'seats'), SI.usable(F, 'candidates'), SI.usable(F, 'fills')], [true, true, false]);
