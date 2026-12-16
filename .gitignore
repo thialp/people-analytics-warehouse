@@ -27,3 +27,10 @@ org_shape/artifact/org_roster.csv
 two_lists/artifact/bridgeway_2026-06-30.csv
 two_lists/artifact/keystone_2026-06-30.csv
 two_lists/test/shots/
+
+# Seats page: the build copies the sample CSVs beside index.html; Playwright screenshots
+seats/artifact/seats_2026-06-30.csv
+seats/artifact/people_2026-06-30.csv
+seats/artifact/candidates_2026-06-30.csv
+seats/artifact/fills_2026-06-30.csv
+seats/test/shots/
