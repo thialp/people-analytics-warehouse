@@ -3,9 +3,11 @@ writes artifact/index.html. Also copies the four sample CSVs beside it, since th
 relative path and the artifact host serves them from the same folder.
 
     python seats/build_artifact.py           # write index.html and copy the four CSVs
-    python seats/build_artifact.py --check   # exit 1 if index.html or a CSV copy is not the current build
+    python seats/build_artifact.py --check   # exit 1 if index.html is not the current build
+
+The CSV copies are git-ignored (the originals beside this script are drift-checked in CI), so run the build
+before publishing the folder.
 """
-import filecmp
 import shutil
 import sys
 from pathlib import Path
@@ -40,15 +42,8 @@ def main() -> int:
     html = render()
     out = ART / "index.html"
     if "--check" in sys.argv[1:]:
-        stale = []
         if not out.exists() or out.read_text(encoding="utf-8") != html:
-            stale.append("artifact/index.html")
-        for name in CSVS:
-            copy = ART / name
-            if not copy.exists() or not filecmp.cmp(HERE / name, copy, shallow=False):
-                stale.append(f"artifact/{name}")
-        if stale:
-            print(f"seats: {', '.join(stale)} not the current build: run python seats/build_artifact.py", file=sys.stderr)
+            print("seats: artifact/index.html is not the current build: run python seats/build_artifact.py", file=sys.stderr)
             return 1
         return 0
     out.write_text(html, encoding="utf-8")

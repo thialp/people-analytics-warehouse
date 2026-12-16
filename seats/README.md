@@ -2,7 +2,7 @@
 
 A small web page that counts seats and people from the same files. Finance counts empty seats and recruiting counts open jobs, and the two numbers differ. The page puts four lists together on `seat_id` and draws a stadium seat map, one dot per seat, so both counts and the gap between them are in one picture. Candidates queue beside each open job. The page writes one `how_we_count_seats.md` to hand to Claude Code. It opens on a sample from Arcadia Systems, the fictional company in this repository, and it accepts your own files.
 
-**[Open the page on Claude](TBD-LINK)**, on [Thiago Alpoin's Claude profile](https://claude.ai/u/thiagoalpoin).
+**[Open the page on Claude](https://claude.ai/artifact/32wx9vgtTo9z54nEbhDVQb)**, on [Thiago Alpoin's Claude profile](https://claude.ai/u/thiagoalpoin).
 
 ## In plain language
 
@@ -13,13 +13,13 @@ The four files. All four join on `seat_id`.
 - Seats (required) has one row per seat the budget pays for, filled or empty: `seat_id`, `person_id`, `status`, `group` and `level`.
 - People (optional) has one row per employee, with the seat they sit in: `seat_id` and `person_id`.
 - Candidates (optional) has one row per application to an open job, with its stage (applied, screen, interview or offer): `seat_id`, `candidate_id` and `stage`.
-- Fills (optional) has one row per job approved in the last year, with its approval and fill dates: `seat_id`, `approved_date` and `filled_date`.
+- Fills (optional) has one row per job approved in the last year, with its approval and fill dates: `approved_date` and `filled_date`, and `seat_id` for picks by group.
 
-The page reads columns by name, ignoring case, spaces and punctuation, and it knows common alternative names (`Position ID` reads as `seat_id`, `Worker ID` as `person_id`). A file that lacks a column it needs is left out, and a short notice says which column is missing. Your files wait until you press "Refresh the hall with my files".
+The page reads columns by name, ignoring case, spaces and punctuation, and it knows common alternative names (`Position ID` reads as `seat_id`, `Worker ID` as `person_id`). It reads comma, semicolon and tab files, and dates as YYYY-MM-DD or as Excel writes them (6/30/2026). A file that lacks a column it needs is left out, and a short notice says which column is missing. A seat id that appears twice keeps its first row, with a notice. Your files wait until you press "Refresh the hall with my files".
 
-What stays private. Your files are read and counted in your browser. The page has no upload and no server, and nothing is stored. The only way out is the optional "Ask Claude to read this page" button. It sends counts by group, level and stage and a few masked seats, never a full row, and it is hidden where Claude is not available to the page.
+What stays private. Your files are read and counted in your browser. The page has no upload and no server, and nothing is stored. The only way out is the optional "Ask Claude to read this page" button. It sends counts by group, level and stage and a few seats with masked ids (their group, department, level and the month they emptied), never a full row, and it is hidden where Claude is not available to the page.
 
-What the md does in Claude Code. Download `how_we_count_seats.md` and put it in the folder with your four files. Open Claude Code there and paste the prompt at the top of the file. It asks Claude Code to read the four files with the page's rules and build `seat_ledger.csv` (one row per seat, with its holder, status, zone and queue) and `seats_one_pager.pdf` (the hall by zone and group, the counts and the time to fill on one page). The md holds this page's numbers, so Claude Code can check its own counts against them. The page also offers the seat ledger as a CSV straight from the browser.
+What the md does in Claude Code. Download `how_we_count_seats.md` and put it in the folder with your four files. Open Claude Code there and paste the prompt at the end of the file. It asks Claude Code to read the four files with the page's rules and build `seat_ledger.csv` (one row per seat, with its holder, status, zone and queue) and `seats_one_pager.pdf` (the hall by zone and group, the counts and the time to fill on one page). The md holds this page's numbers and, for your own files, the columns the page matched and the choices you made in its dropdowns, so Claude Code reads the files the same way and can check its counts against the page's. The page also offers the seat ledger as a CSV straight from the browser.
 
 What is not real. Arcadia Systems is fictional, and all the data is synthetic.
 
@@ -27,7 +27,7 @@ What is not real. Arcadia Systems is fictional, and all the data is synthetic.
 
 ### The sample
 
-`export_sample.py` reads the committed raw and mart CSVs (no warehouse build needed) and writes the four sample files for Jun 30, 2026, the report date of [Dashboard #5](https://public.tableau.com/app/profile/thialp/viz/SeatstoFillArcadiaSystems/Dashboard).
+`export_sample.py` reads the committed raw and mart CSVs (no warehouse build needed) and writes the four sample files for Jun 30, 2026, the report date of [dashboard #5](https://public.tableau.com/app/profile/thialp/viz/SeatstoFillArcadiaSystems/Dashboard).
 
 - The scope is dashboard #5's: employee seats only, with executive officers (department D-901) excluded.
 - Everything is cut as of Jun 30, 2026. A candidate's stage is the last stage dated on or before that day. The export never reads `final_status`, because it records what happened later. An approval, fill or cancellation dated after the cut is blank.
@@ -39,15 +39,15 @@ What is not real. Arcadia Systems is fictional, and all the data is synthetic.
 
 | Count | Rule |
 | --- | --- |
-| Filled | The seat has a `person_id` (or the people file puts someone on it) |
+| Filled | The seat has a `person_id`, or its status is Filled; when the seats file has no person column, the people file puts someone on it |
 | Hiring now | Empty, with an `approved_date` or a status of Approved |
 | Frozen | Empty, with a status of Frozen or On hold |
 | Waiting for approval | Empty, and neither hiring now nor frozen |
 | Empty seats | Hiring now + frozen + waiting for approval (what Finance sees) |
 | Open jobs | Hiring now (what recruiting sees) |
-| Candidates in line | Applications at Applied, Screen, Interview or Offer on a seat hiring now; rejected, withdrawn, declined and hired are left out |
+| Candidates in line | Applications at Applied, Screen, Interview or Offer on a seat hiring now; Accepted counts as Offer; rejected, withdrawn, declined and hired are left out |
 | Furthest stage | Each seat hiring now counts once, under its candidate who is furthest along, or under "No one yet" |
-| Time to fill | Dashboard #5's method: ten-day periods; a filled job counts through the period it was filled, an open or cancelled one through its last fully observed period; at most 21 periods; the median is interpolated between the ten-day boundaries around 50% |
+| Time to fill | Dashboard #5's method: ten-day periods; a filled job counts through the period it was filled, an open or canceled one through its last fully observed period; at most 21 periods; the median is interpolated between the ten-day boundaries around 50% |
 
 Status words and stage names the page does not know get a short dropdown, so the visitor decides how each one reads.
 
@@ -80,8 +80,8 @@ Run from the repository root:
 | --- | --- |
 | `python seats/export_sample.py` | Writes the four sample CSVs |
 | `python seats/test_export_sample.py` | The export: it writes the four files again, then checks their shapes and dashboard #5's numbers from the four CSVs alone (902, 1,275, 3,090, 43 days, 92.1% and the level bands) |
-| `node --test "seats/test/*.test.mjs"` | `engine.test.mjs`: the counts, time to fill, the level bands and the zones on the sample. `page.test.mjs`: the built page equals its sources, the search text and thumbnail, the links, the writing rules and the intake read-back on the sample and on the visitor fixtures |
-| `python seats/build_artifact.py --check` | `artifact/index.html` and the four CSV copies are the current build |
+| `node --test "seats/test/*.test.mjs"` | `engine.test.mjs`: the counts, time to fill, the level bands and the zones on the sample, and the CSV reader (semicolons, tabs, a byte order mark, CRLF, quoted commas, empty files, 200,000 rows). `intake.test.mjs`: Excel dates, repeated seat ids, a person on two seats, a status of Filled with no person column, the read-back without zero clauses. `page.test.mjs`: the built page equals its sources, the search text and thumbnail, the links, the writing rules and the intake read-back on the sample and on the visitor fixtures |
+| `python seats/build_artifact.py --check` | `artifact/index.html` is the current build |
 | `python seats/test/test_page_play.py` | Interaction checks in a real browser (Playwright, Chromium) at 1440, 1280 and 390 px, light and dark: the numbers, picks, seat cards, Play again, reduced motion, the visitor flow with `test/fixtures/` and both downloads. Run locally; CI has no browsers installed |
 
 The quoted glob is needed: the directory form of `node --test` fails on Node 22. CI (`.github/workflows/pipeline.yml`) runs the export tests, a drift check that the committed CSVs equal the fresh export, the Node tests and the page drift check.
@@ -90,7 +90,7 @@ The quoted glob is needed: the directory form of `node --test` fails on Node 22.
 
 ```
 python seats/export_sample.py                       # writes the four sample CSVs
-python seats/build_artifact.py                      # inlines engine.js, intake.js and the usher into artifact/index.html
+python seats/build_artifact.py                      # inlines engine.js, intake.js and the usher into artifact/index.html; copies the CSVs
 node --test "seats/test/*.test.mjs"
 python seats/test/test_page_play.py                 # local only
 python seats/test/test_page_play.py thumb FONTS     # redraws artifact/thumb.png; FONTS is a folder with the Instrument fonts
@@ -100,7 +100,7 @@ Edit `artifact/template.html`, `engine.js` or `intake.js`, never `artifact/index
 
 ### Publishing files
 
-The page is published from files. These are the ones it needs, beside each other:
+The page is published from files. Run `python seats/build_artifact.py` first: it copies the four CSVs beside `index.html` (the copies are git-ignored). These are the files the page needs, beside each other:
 
 - `artifact/index.html`
 - `artifact/seats_2026-06-30.csv`, `artifact/people_2026-06-30.csv`, `artifact/candidates_2026-06-30.csv` and `artifact/fills_2026-06-30.csv` (copied by the build)
