@@ -48,6 +48,36 @@ def click_canvas(page, pt, touch=False):
     page.wait_for_timeout(150)
 
 
+def expected_intake():
+    """The intake the page must write for the visitor test files, computed here from the CSVs alone: seats_renamed
+    with candidates_orphan and fills_nofilled (no filled_date, so no time sentence; no people file)."""
+    import csv
+    seats = list(csv.DictReader(open(TEST / "seats_renamed.csv")))
+    kind = {}
+    for r in seats:
+        st = r["Position Status"].strip().lower()
+        kind[r["Position ID"]] = ("filled" if r["Worker ID"] else "hiring" if r["Req Approved Date"] or st == "approved"
+                                  else "frozen" if st in ("frozen", "on hold") else "waiting")
+    n = lambda k: sum(1 for v in kind.values() if v == k)
+    f = lambda x: f"{x:,}"
+    empty = len(seats) - n("filled")
+    best = {}
+    active = 0
+    order = ["Applied", "Screen", "Interview", "Offer"]
+    for c in csv.DictReader(open(TEST / "candidates_orphan.csv")):
+        if c["stage"] in order and kind.get(c["position_id"]) == "hiring":
+            active += 1
+            best[c["position_id"]] = max(best.get(c["position_id"], -1), order.index(c["stage"]))
+    offer = sum(1 for v in best.values() if v == 3)
+    none = n("hiring") - len(best)
+    are = lambda x: "is" if x == 1 else "are"
+    s1 = (f"Your files have {f(len(seats))} seats and {f(n('filled'))} people, so {f(empty)} seats are empty: "
+          f"{f(n('hiring'))} are open jobs, {f(n('frozen'))} {are(n('frozen'))} frozen and {f(n('waiting'))} {are(n('waiting'))} waiting for approval.")
+    tail = f"{f(none)} {'has' if none == 1 else 'have'} no one yet." if none else "every open job has someone in line."
+    s2 = f"{f(active)} candidates are in line for the open jobs, {f(offer)} {'seat has' if offer == 1 else 'seats have'} an offer out and {tail}"
+    return s1 + " " + s2
+
+
 def main():
     SHOTS.mkdir(exist_ok=True)
     with socket.socket() as s:
@@ -192,6 +222,8 @@ def main():
                 page.screenshot(path=str(SHOTS / f"visitor_{view}_2_run.png"))
                 page.locator(".filesband").screenshot(path=str(SHOTS / f"visitor_{view}_3_intake.png"))
                 v["intake"] = page.inner_text("#intake")
+                v["intake_expected"] = expected_intake()
+                v["intake_matches"] = v["intake"].strip() == v["intake_expected"]
                 v["notices"] = page.inner_text("#notices")
                 v["zones"] = page.evaluate("window.__seats.zones")
                 v["ttf"] = page.inner_text("#ttfLine")
@@ -214,6 +246,15 @@ def main():
                 v["nolevel_cap"] = page.evaluate("window.__seats.cap")
                 v["nolevel_zlabs"] = page.locator(".zlab").count()
                 report[f"visitor_{view}"] = v
+                ctx.close()
+        # the stage at device pixel ratios 1 and 2, for the crispness check
+        if not only or "wide" in only:
+            for dpr in (1, 2):
+                ctx = b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=dpr)
+                page = ctx.new_page(); page.route("**/fonts.*/**", lambda r: r.abort()); page.goto(url)
+                page.wait_for_function("window.__seats && window.__seats.done", timeout=30000)
+                page.locator("#stage").screenshot(path=str(SHOTS / f"stage_dpr{dpr}.png"))
+                report[f"stage_dpr{dpr}"] = {"capacity": page.evaluate("window.__seats.capacity")}
                 ctx.close()
         b.close()
     httpd.shutdown()

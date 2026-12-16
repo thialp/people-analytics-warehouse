@@ -342,3 +342,99 @@ Checked every state at 1440x900, 1280x800 and 390x844 in light and dark, switchi
 
 - **The phone hall is small:** 343x282 px with 0.77 px seat pitch. Without the name rows it is shorter, so it reads as a picture more than a map to tap seat by seat. Group picks come through the seat card or a tap between seats.
 - **The right floor column's Technology block** is tall and narrow at 1280 (both columns are 1 column of blocks by design). More floor width would make blocks squarer but shrink every seat.
+
+## Round 6 (Dec 16, 2026)
+
+The owner's final adjustments before production, with a real stadium concert map as the reference for proportions and layout (no brand, numbers or artwork copied).
+
+### What changed
+
+1. **Full stadium, stage at the top.**
+   - **Building:** a rectangle with round corners that follow the rings.
+   - **Main stage:** sits inside the field at the top. It is about three quarters of the floor's width and a third of its depth (sw = 0.74 x floor width, sh = 0.34 x floor depth, 56 to 140 px on desktop). The runway runs down the floor to the diamond B-stage and ends in a short bar (the T). The Leaders floor columns sit on both sides of the runway.
+   - **Rings:** both now wrap all four sides, including beside and behind the stage. A ring is a closed loop measured from the top of the left side; positions wrap, so sections can sit anywhere on the loop.
+   - **Ring size:** each ring is sized so its file fills about 72% of it. Its seats run from the back, centered behind the floor, toward the stage in the same group wedge order. The rest of the loop is empty capacity: sections drawn in a quieter fill (--cap) with faint seat marks (--cap-dot). These are not clickable, and they are not in the hit grid or the section picks.
+   - **Capacity on the sample:** 40,772 seats for 31,280 (1.30x), floor full. The grey sections are the ones beside and behind the stage. A bigger file extends the used arc toward the stage before the ring has to grow.
+   - **Seniority still reads at once:** Leaders sit right under the stage, the rings come after, and the grey is at the far end around the stage, away from the filled back.
+2. **Crisp at every DPR.** The building's rectangle, the stage, runway, B-stage and bar are placed on whole device pixels. The lit stage edge is one device pixel wide and centered on one. Section outlines are one device pixel. "Stage" is 14 px semibold. Checked at DPR 1 and 2 (shots/stage_dpr1.png, stage_dpr2.png) and 3 on the phone.
+3. **Who is in line is a light card,** like How long a seat waits; only the terminal box stays dark.
+   - The ladder became the column heads of one table: Group | Open jobs | No one yet | Applied | Screen | Interview | Offer.
+   - The totals (902 / 97 / 20 / 183 / 417 / 185) are large figures right above their columns.
+   - Rows are seats hiring now by their furthest candidate, per group, inside a picked level, with the picked group marked.
+   - On a phone the table scrolls sideways inside the card, with the Group column fixed.
+4. **No lines under the four numbers.** The intake is now a short read-back of two or three sentences, every number from the files loaded. On the sample it reads word for word like the owner's example. Sentences drop out with their file: no candidates means no candidate sentence, no fills (or no filled_date) means no time sentence. A people-file mismatch adds a short fourth sentence.
+   - The intake has no zone sentence, even with levels, to match the example. The old "a level column splits it by seniority" hint is now a calm notice when the seats file has no level column.
+   - shoot.py has an intake test: it recomputes the expected text from the visitor test files in Python and checks it matches exactly (both widths: match).
+5. **GitHub link.** Under the button: "Sample files are on GitHub" links to the seats folder. The old "Sample files loaded." line is merged away, since the button's hint already says the hall shows the sample files. After a visitor's pick, "Your files are loaded. They stay in this browser." comes first.
+- **.md PDF spec:** full stadium, empty capacity, the light queue table with its totals as column heads.
+
+### Sizes
+
+| View | Hall | Share of screen | Seat pitch |
+|---|---|---|---|
+| 1440x900 | 903x750 px | 52% | 2.21 px |
+| 1280x800 | 829x650 px | 53% | 1.83 px |
+| 390 phone | 343x439 px | | 1.07 px (was 0.77) |
+
+### Checked
+
+- Playwright at 1440, 1280 and 390, light and dark: no console errors, no horizontal scroll, every engine number present (902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, 4,527 / 12,202 / 14,551).
+- Clicks: group, zone and both (Technology with Leaders: 1,737 seats, 62 empty), second clicks, Escape, the five seat kinds, hover, data-theme and Play again.
+- Visitor flow: the button is grey at the start and enabled after a pick, and nothing redraws before the press. Zones come out 88 / 250 / 262, the intake matches the computed text, both downloads work, and the CSV has 600 rows.
+- Phone frame time: 1.1 to 1.3 ms mean, worst 3.5 ms. Desktop up to 1.6 ms mean, worst 9.1 ms.
+- Both test suites pass.
+
+### Not sure about
+
+- **The 600-seat visitor file** still uses the looser fallback plan. It is readable, with large seats, grey capacity at the stage end and a few queues standing in the aisles.
+- **Thin floor blocks:** the small groups' floor blocks in the left column are one or two rows. This was already so; it follows from mirrored columns with Technology split.
+- **Capacity target:** the venue holds about 30% more seats than the file (USE = 0.72 per ring). A lower USE shows more grey.
+
+## Detail check, round 6 (Dec 16, 2026)
+
+Checked at 1440x900, 1280x800 and 390x844, in light and dark (prefers-color-scheme and `data-theme`). Covered:
+- DPR 1, 2 and 3.
+- The visitor flow, where the intake matches the text computed from the test files.
+- Both downloads.
+- Every click state.
+
+### Lead findings
+
+1. **Stage against the top of the field, large.**
+   - The stage top now sits 6 px (4 on a phone) under the lower ring's inner edge, so the dark band above it is gone.
+   - It is 70% of the field's width (the floor plus the concourses beside it), capped at the floor's width. Its depth is 0.42 of its width: 194x81 px at 1440, was 160x62.
+   - The runway, diamond and end bar run down from it into the Leaders floor, which fills the field below and beside the runway.
+   - Seat pitch rose slightly: 2.27 px at 1440 (was 2.21), 1.88 at 1280 (was 1.83). On the phone it is 1.04 (was 1.07), with the hall 343x416.
+   - The end bar is now kept inside the floor's back edge; on the 600-seat file it touched the "Leaders" name.
+2. **Side labels point at their groups.**
+   - A new hook (`leaderHits`) walks inward from each leader line's start to the first live section it meets.
+   - All eight land on their own group at 1440 and 1280. Technology, which sits only at the back, keeps its label at the bottom.
+3. **Grey capacity sections.**
+   - They use the same outline as live sections, with a quieter fill and faint seat marks.
+   - Hovering one shows a default cursor and no tip. Clicking one opens no card and picks nothing.
+   - Every section's corner had a small tick: `arcTo` doubled back where the arc points sat closer to the corner than its radius. The tick showed on grey sections most. `roundPoly` now drops those in-between points, so the corners are clean.
+4. **Stage crispness after the change.** At DPR 1, 2 and 3 (and 3 on the phone), the stage, runway, diamond, bar and lit front edge stay sharp; "Stage" is 14 px semibold.
+
+### Other findings and fixes
+
+5. **The phone queue table looked cut off.** It scrolls sideways, but nothing said so, and a half letter of "Applied" showed at the edge.
+   - The right edge now fades while more columns sit past it.
+   - A line under the table reads "Swipe the table to see every stage."
+   - Group names wrap at 88 px so three columns show at once.
+   - The last column has 6 px of right padding, so "185" and "Offer" no longer touch the edge.
+6. **Amber text contrast in light mode.** The highlighted seat_id and the "No one yet" figures measured 3.8:1 on the key fill and 4.1:1 on paper. They now use a new `--seats-text` (#945E0F, 4.6 to 5:1). Dark mode keeps #E8AE58. The amber rules and lamps are unchanged.
+
+### Checked and clean
+
+- No console errors and no horizontal scroll.
+- Every engine number shows: 902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, zones 4,527 / 12,202 / 14,551. Technology with Leaders: 1,737 seats, 62 empty. Capacity is 40,888 seats.
+- All five seat kinds open and close.
+- Visitor intake equals the expected text at both widths; the CSV has 600 rows, and the .md asks for both outputs.
+- No text under 13 px. The word scan is clean ("landscape" is the page orientation).
+- Phone frame time: 1.4 to 1.7 ms mean, worst frame 5.3 to 6.9 ms. Desktop: at most 1.9 ms mean, worst 10.7 ms.
+- Both test suites pass.
+
+### Left for the owner
+
+- **The 600-seat visitor file** still uses the looser plan. It is readable, but a few queues stand in the aisles.
+- **Beside the stage,** a strip of dark field about 40 px wide remains on each side, as on the reference map. Floor blocks beside the stage would fill it but break the mirrored columns.

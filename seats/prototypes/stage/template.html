@@ -17,9 +17,9 @@
   --accent:#A86A12; --line:rgba(58,46,38,.14); --veil:rgba(44,38,34,.74);
   --door-frame:#C9BBA8; --door-leaf:#4B3F36;
   /* the hall stays dark in both modes */
-  --hall:#2C2622; --hall-edge:transparent; --sect:#3A312B; --sect-edge:rgba(255,242,218,.08); --slot:#50463E; --stagef:#4C423A; --hall-text:#ABA092; --door-lit:#F7E7C8;
+  --hall:#2C2622; --hall-edge:transparent; --sect:#3A312B; --sect-edge:rgba(255,242,218,.08); --cap:#322B26; --cap-dot:rgba(255,242,218,.07); --slot:#50463E; --stagef:#4C423A; --hall-text:#ABA092; --door-lit:#F7E7C8;
   /* file colors: on the hall, and their ink on the page */
-  --seats:#F4B860; --seats-ink:#A86A12; --glow:244,184,96;
+  --seats:#F4B860; --seats-ink:#A86A12; --seats-text:#945E0F; --glow:244,184,96;
   --people:#8E7F6F; --people-ink:#7A6B5C;
   --cand:#FFF2DA; --cand-ink:#B8A27A;
   --fills:#6F7D5E; --fills-ink:#5E6B4E;
@@ -31,8 +31,8 @@
     --field:#1C1815; --paper:#24201C; --head:#F1E7DA; --ink:#DACEC0; --soft:#ABA092; --support:#6E6157;
     --accent:#E8AE58; --line:rgba(241,231,218,.12);
     --door-frame:#2E2823; --door-leaf:#9A8B7C;
-    --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --sect:#3D352F; --sect-edge:rgba(255,242,218,.09); --slot:#544A41; --stagef:#4F453D;
-    --seats-ink:#E8AE58; --cand-ink:#FFF2DA; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
+    --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --sect:#3D352F; --sect-edge:rgba(255,242,218,.09); --cap:#352E29; --cap-dot:rgba(255,242,218,.07); --slot:#544A41; --stagef:#4F453D;
+    --seats-ink:#E8AE58; --seats-text:#E8AE58; --cand-ink:#FFF2DA; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
     color-scheme:dark;
   }
 }
@@ -40,8 +40,8 @@
   --field:#1C1815; --paper:#24201C; --head:#F1E7DA; --ink:#DACEC0; --soft:#ABA092; --support:#6E6157;
   --accent:#E8AE58; --line:rgba(241,231,218,.12);
   --door-frame:#2E2823; --door-leaf:#9A8B7C;
-  --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --sect:#3D352F; --sect-edge:rgba(255,242,218,.09); --slot:#544A41; --stagef:#4F453D;
-  --seats-ink:#E8AE58; --cand-ink:#FFF2DA; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
+  --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --sect:#3D352F; --sect-edge:rgba(255,242,218,.09); --cap:#352E29; --cap-dot:rgba(255,242,218,.07); --slot:#544A41; --stagef:#4F453D;
+  --seats-ink:#E8AE58; --seats-text:#E8AE58; --cand-ink:#FFF2DA; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
@@ -80,7 +80,7 @@ button,input,select{font:inherit;color:inherit}
 .filesband{padding-top:64px}
 .filesband h2{margin-bottom:6px}
 .join{margin:0 0 16px;font-size:15px;color:var(--soft)}
-.key{font-family:var(--mono);font-weight:600;font-size:max(13px,.92em);color:var(--seats-ink);background:rgba(244,184,96,.16);border-radius:4px;padding:0 3px}
+.key{font-family:var(--mono);font-weight:600;font-size:max(13px,.92em);color:var(--seats-text);background:rgba(244,184,96,.16);border-radius:4px;padding:0 3px}
 .files{display:grid;grid-template-columns:minmax(0,1fr);gap:22px var(--cg)}
 @media (min-width:560px){.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.files{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -172,16 +172,27 @@ button,input,select{font:inherit;color:inherit}
 .card.dark{background:var(--hall);border-color:var(--hall-edge);color:#DACEC0}
 .card.dark h3{color:#F1E7DA}
 .card.dark .sub{color:#ABA092}
-.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px;max-width:520px}
-.ladder div{border-top:2px solid rgba(255,242,218,.28);padding-top:7px}
-.ladder div.s3{border-top-color:var(--cand)}
-.ladder div.none0{border-top-color:var(--seats)}
-.ladder .n{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:30px;line-height:1.05;color:var(--cand)}
-.ladder div.none0 .n{color:var(--seats)}
-.ladder .t{display:block;font-size:13px;color:#ABA092;line-height:1.25}
 .curve{display:block;margin-top:14px;width:100%;max-width:440px;height:auto}
 .card .ttfk{color:var(--fills-ink)}
-/* small tables under the ladder and the curve: one row per group, one row per level */
+/* Who is in line: the totals are the column heads; the group column stays put when the table scrolls on a phone */
+.qscroll{overflow-x:auto;margin-top:16px;-webkit-overflow-scrolling:touch}
+/* when more columns sit to the right, the edge fades and a short line says so */
+.qscroll.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
+.qhint{font-size:13px;color:var(--soft);margin:8px 0 0}
+.qtab{width:100%;min-width:520px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.qtab th,.qtab td{text-align:right;padding:4px 0 4px 12px;white-space:nowrap}
+.qtab th:last-child,.qtab td:last-child{padding-right:6px}
+.qtab .g{text-align:left;padding-left:0;position:sticky;left:0;background:var(--paper);font-weight:400;color:var(--ink);padding-right:10px}
+.qtab tr.tot th{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:28px;line-height:1.05;color:var(--head);padding-bottom:2px}
+.qtab tr.tot th.none{color:var(--seats-ink)}
+.qtab tr.lab th{font-weight:400;font-size:13px;color:var(--soft);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.qtab tbody td,.qtab tbody th{border-top:1px solid var(--line);color:var(--ink)}
+.qtab tbody tr:first-child td,.qtab tbody tr:first-child th{border-top:0}
+.qtab td.none{color:var(--seats-text);font-weight:600}
+.qtab tr.on td,.qtab tr.on th{color:var(--head);font-weight:600}
+.qtab tr.off td,.qtab tr.off th{opacity:.55}
+@media (max-width:560px){.qtab{min-width:430px;font-size:13px}.qtab th,.qtab td{padding-left:9px}.qtab .g{white-space:normal;width:88px;max-width:88px;line-height:1.25}.qtab tr.tot th{font-size:22px}}
+/* small tables under the curve: one row per level */
 .mini{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px;font-variant-numeric:tabular-nums}
 .mini th{font-weight:400;font-size:13px;color:var(--soft);text-align:right;padding:0 0 6px 10px;vertical-align:bottom;line-height:1.25}
 .mini th:first-child,.mini td:first-child{text-align:left;padding-left:0}
@@ -196,8 +207,6 @@ button,input,select{font:inherit;color:inherit}
 @media (min-width:900px){.cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:599px){.slab{padding:4px 4px;min-height:24px}}
 @media (max-width:640px){.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.four .big{font-size:44px}.four .lab{font-size:16px}}
-@media (max-width:560px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.ladder .n{font-size:26px}}
-
 /* take-away */
 .take{padding-top:96px}
 .take .lede{max-width:44em}
@@ -283,8 +292,6 @@ button,input,select{font:inherit;color:inherit}
     <div class="who" style="--cue:var(--seats-ink)"><span class="big" id="nRec"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--slot)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span id="wRec">open jobs</span></p><p class="sub">What recruiting sees</p></div>
     <div class="who" style="--cue:var(--cand-ink)"><span class="big" id="nCand"></span><p class="lab"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><circle cx="7" cy="10" r="2" fill="var(--seats)"/><g fill="var(--cand)"><circle cx="12.5" cy="10" r="1.7"/><circle cx="17.5" cy="10" r="1.7" opacity=".8"/><circle cx="22.5" cy="10" r="1.7" opacity=".6"/></g></svg><span id="wCand">candidates in line</span></p><p class="sub" id="sCand">For the open jobs</p></div>
   </div>
-  <p class="gapline" id="gapLine"></p>
-  <p class="gapline" id="candLine"></p>
 </section>
 
 <section class="wrap filesband" aria-labelledby="filesH">
@@ -327,7 +334,7 @@ button,input,select{font:inherit;color:inherit}
     </div>
     <div class="runrow"><div>
     <div class="run"><button class="btn solid" id="runBtn" type="button">Refresh the hall with my files</button><span class="hint" id="runHint" aria-live="polite"></span></div>
-    <p class="foot" id="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" target="_blank" rel="noopener">Sample files</a> loaded.</p>
+    <p class="foot" id="foot"><span id="footMsg"></span><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" target="_blank" rel="noopener">Sample files are on GitHub</a></p>
     <ul class="notices" id="notices" aria-live="polite" hidden></ul>
     <div class="maps" id="maps" hidden></div>
     </div>
@@ -338,11 +345,11 @@ button,input,select{font:inherit;color:inherit}
 
 <section class="wrap detail" aria-label="Who is in line and how long a seat waits">
   <div class="cards">
-    <div class="card dark">
+    <div class="card">
       <h3>Who is in line</h3>
       <p id="furLine"></p>
-      <div class="ladder" id="fur" aria-label="Seats hiring now, by their furthest candidate"></div>
-      <table class="mini" id="byGroup" aria-label="Open jobs and candidates in line, by group"></table>
+      <div class="qscroll"><table class="qtab" id="byGroup" aria-label="Seats hiring now, by group and by their furthest candidate"></table></div>
+      <p class="qhint" id="qhint" hidden>Swipe the table to see every stage.</p>
     </div>
     <div class="card">
       <h3>How long a seat waits</h3>
@@ -495,7 +502,7 @@ button,input,select{font:inherit;color:inherit}
       F[which] = { name: file.name, rows: sh.rows, cols: sh.cols, user: true, fresh: true };
       setName(which);
       pending = true;
-      $('foot').textContent = F.seats && F.seats.user ? 'Your files are loaded. They stay in this browser.' : 'Your file is loaded beside the sample seats. They stay in this browser.';
+      $('footMsg').textContent = (F.seats && F.seats.user ? 'Your files are loaded. They stay in this browser.' : 'Your file is loaded beside the sample seats. They stay in this browser.') + ' ';
       updateRun();
     }, () => { $('runHint').textContent = 'The browser could not read ' + file.name + '.'; });
   }
@@ -529,6 +536,7 @@ button,input,select{font:inherit;color:inherit}
         if (off.length) out.push(['Not found in the seats file:', plural(off.length, one + ' points', many + ' point') + ' to a seat that is not there, for example ' + (mask(off[0].seat_id) || 'a blank seat') + '. The page counts ' + (off.length === 1 ? 'it' : 'them') + ' apart.']);
       });
     }
+    if (usable('seats') && !F.seats.cols.level) out.push(['No level column:', 'the hall is one zone. A level column splits it by seniority.']);
     if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number or level word, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' with leads and managers.']);
     return out;
   }
@@ -687,16 +695,17 @@ button,input,select{font:inherit;color:inherit}
   function pickName() { const z = sel.zone >= 0 && D.hasLevel ? D.zones[sel.zone] : null; return [sel.group, z ? z.name + ' (' + z.lv + ')' : null].filter(Boolean).join(', '); }
 
   // ---- the intake: the files read back in plain sentences, counts only
+  // a short read-back in plain sentences, every number from the files loaded; a sentence drops out when its
+  // file is missing
   function renderIntake() {
-    const L = D.ledger, s = [];
-    s.push('Your files have ' + fmt(L.seats) + ' seats and ' + fmt(L.filled) + ' people in them, so ' + (L.empty ? plural(L.empty, 'seat is', 'seats are') + ' empty.' : 'every seat is filled.'));
-    if (L.empty) s.push(fmt(L.hiring) + ' of them ' + (L.hiring === 1 ? 'is an open job' : 'are open jobs') + ', ' + fmt(L.frozen) + ' ' + (L.frozen === 1 ? 'is' : 'are') + ' frozen and ' + fmt(L.waiting) + ' ' + (L.waiting === 1 ? 'is' : 'are') + ' waiting for approval.');
-    if (D.hasLevel) s.push('By level, ' + fmt(D.zones[0].n) + ' seats are for leaders (L6 and up), ' + fmt(D.zones[1].n) + ' for leads and managers (L4 to L5) and ' + fmt(D.zones[2].n) + ' for associates, professionals and seniors (L1 to L3).');
-    else s.push('The seats file has no level column, so the hall is one zone. A level column splits it by seniority.');
+    const L = D.ledger, s = [], are = (n) => (n === 1 ? 'is' : 'are');
+    let a = 'Your files have ' + plural(L.seats, 'seat', 'seats') + (L.filled || usable('people') || F.seats.cols.person_id ? ' and ' + plural(L.filled, 'person', 'people') : '') + ', so ';
+    if (!L.empty) a += 'every seat is filled.';
+    else a += plural(L.empty, 'seat is', 'seats are') + ' empty: ' + fmt(L.hiring) + ' ' + are(L.hiring) + (L.hiring === 1 ? ' an open job' : ' open jobs') + ', ' + fmt(L.frozen) + ' ' + are(L.frozen) + ' frozen and ' + fmt(L.waiting) + ' ' + are(L.waiting) + ' waiting for approval.';
+    s.push(a);
     if (usable('candidates') && L.hiring) {
-      const f = L.furthest;
-      const none = f['No one yet'];
-      s.push(fmt(L.active) + ' ' + (L.active === 1 ? 'candidate is' : 'candidates are') + ' in line for the open jobs: ' + plural(f.Offer, 'seat has', 'seats have') + ' an offer out and ' + (none ? fmt(none) + ' ' + (none === 1 ? 'has' : 'have') + ' no one yet.' : 'every open job has someone in line.'));
+      const f = L.furthest, none = f['No one yet'];
+      s.push(plural(L.active, 'candidate is', 'candidates are') + ' in line for the open jobs, ' + plural(f.Offer, 'seat has', 'seats have') + ' an offer out and ' + (none ? fmt(none) + ' ' + (none === 1 ? 'has' : 'have') + ' no one yet.' : 'every open job has someone in line.'));
     }
     if (D.ttf && D.ttf.median !== null) s.push('Half the jobs approved in the last year were filled within ' + Math.round(D.ttf.median) + ' days.');
     const pn = D.pplNote;
@@ -714,23 +723,10 @@ button,input,select{font:inherit;color:inherit}
     $('wFin').textContent = L.finance === 1 ? 'empty seat' : 'empty seats'; $('wRec').textContent = L.recruiting === 1 ? 'open job' : 'open jobs';
     if (usable('candidates')) { $('nCand').textContent = fmt(L.active); $('wCand').textContent = L.active === 1 ? 'candidate in line' : 'candidates in line'; $('sCand').textContent = 'For the open jobs'; }
     else { $('nCand').textContent = '0'; $('wCand').textContent = 'candidates counted'; $('sCand').textContent = 'Add a candidates file to see who is in line'; }
-    const gap = L.finance - L.recruiting;
-    $('gapLine').textContent = gap ? 'The ' + fmt(gap) + ' between them ' + (gap === 1 ? 'is ' : 'are ') + plural(L.frozen, 'frozen seat', 'frozen seats') + ' and ' + fmt(L.waiting) + ' waiting for approval.'
-      : 'Every empty seat here is hiring now, so the two counts agree.';
-    const fur = $('fur'); fur.textContent = '';
-    if (!usable('candidates')) {
-      $('candLine').textContent = '';
-      $('furLine').textContent = 'Add a candidates file to see who is in line for each open job.'; fur.hidden = true;
-    } else {
-      const sc = L.stageCounts, f = L.furthest, io = f.Interview + f.Offer;
-      $('candLine').textContent = 'By stage: Applied ' + fmt(sc.Applied) + ', Screen ' + fmt(sc.Screen) + ', Interview ' + fmt(sc.Interview) + ', Offer ' + fmt(sc.Offer) + '.';
-      $('furLine').textContent = 'Of ' + fmt(L.hiring) + ' seats hiring now, ' + fmt(io) + ' have someone at interview or offer; ' + fmt(f.Offer) + ' have an offer out; ' + fmt(f['No one yet']) + ' have no one yet.';
-      fur.hidden = false;
-      ['No one yet', 'Applied', 'Screen', 'Interview', 'Offer'].forEach((k, i) => {
-        const d = el('div', i === 0 ? 'none0' : 's' + (i - 1));
-        d.append(el('span', 'n', fmt(f[k])), el('span', 't', k));
-        fur.append(d);
-      });
+    if (!usable('candidates')) $('furLine').textContent = 'Add a candidates file to see who is in line for each open job.';
+    else {
+      const f = L.furthest, io = f.Interview + f.Offer;
+      $('furLine').textContent = 'Seats hiring now, by their furthest candidate. ' + fmt(io) + ' of ' + fmt(L.hiring) + ' have someone at interview or offer.';
     }
     const cv = $('curve'); cv.textContent = '';
     if (F.fills && !usable('fills')) { $('ttfLine').textContent = 'The fills file has no ' + NEED.fills.filter((c) => !F.fills.cols[c]).join(' or ') + ' column, so time to fill is left out.'; cv.style.display = 'none'; }
@@ -741,7 +737,7 @@ button,input,select{font:inherit;color:inherit}
       $('ttfLine').append('Half the jobs approved in the last year were filled within ', el('span', 'ttfk', Math.round(t.median) + ' days'), '; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.');
       cv.style.display = ''; drawCurve(cv, t);
     }
-    renderByGroup(); renderByZone();
+    renderByGroup(); renderByZone(); qEdge();
     $('ttfFrom').textContent = usable('fills') && t ? 'Counted from ' + plural(t.n, 'job', 'jobs') + ' approved in the last year' + (sel.group || sel.zone >= 0 ? ' in this pick' : '') + ', ' + fmt(t.n - countFilled(sel.group, sel.zone)) + ' of them still open or cancelled.' : '';
     const pn = D.pplNote;
     $('peopleLine').textContent = !pn ? 'Add a people file to check that every person sits on one seat.'
@@ -757,14 +753,28 @@ button,input,select{font:inherit;color:inherit}
     rows.forEach(({ cells, cls }) => { const tr = el('tr', cls || ''); cells.forEach(([v, c]) => tr.append(el('td', c || '', v))); tb.append(tr); });
     tb.hidden = !rows.length;
   }
-  // Who is in line, by group: open jobs, candidates per open job and seats with no one yet, inside the picked level
+  // Who is in line: one row per group, inside the picked level, and the totals as the column heads, so each
+  // total sits over its own column: open jobs, then the open jobs by their furthest candidate
+  const QCOLS = [['Open jobs', 'hiring'], ['No one yet', 'No one yet'], ['Applied', 'Applied'], ['Screen', 'Screen'], ['Interview', 'Interview'], ['Offer', 'Offer']];
   function renderByGroup() {
-    if (!usable('candidates') || D.groups.length < 2) { miniTable($('byGroup'), [], []); return; }
-    const rows = D.groups.map((g) => {
-      const L = countsFor(g.name, sel.zone).L, cls = sel.group ? (sel.group === g.name ? 'on' : 'off') : '';
-      return { cls, cells: [[g.name], [fmt(L.hiring)], [L.hiring ? (L.active / L.hiring).toFixed(1) : '0'], [fmt(L.furthest['No one yet']), L.furthest['No one yet'] ? 'none' : '']] };
+    const tb = $('byGroup'); tb.textContent = '';
+    if (!usable('candidates')) { tb.hidden = true; return; }
+    tb.hidden = false;
+    const val = (L, k) => (k === 'hiring' ? L.hiring : L.furthest[k]);
+    const tot = picked().L, thead = el('thead'), r1 = el('tr', 'tot'), r2 = el('tr', 'lab');
+    r1.append(el('th', 'g', ''));
+    QCOLS.forEach(([lab, k], j) => { const th = el('th', j === 1 ? 'none' : j === 5 ? 'offer' : '', fmt(val(tot, k))); th.scope = 'col'; r1.append(th); });
+    r2.append(el('th', 'g', 'Group'));
+    QCOLS.forEach(([lab]) => { const th = el('th', '', lab); th.scope = 'col'; r2.append(th); });
+    thead.append(r1, r2); tb.append(thead);
+    const body = el('tbody');
+    D.groups.forEach((g) => {
+      const L = countsFor(g.name, sel.zone).L, tr = el('tr', sel.group ? (sel.group === g.name ? 'on' : 'off') : '');
+      const th = el('th', 'g', g.name); th.scope = 'row'; tr.append(th);
+      QCOLS.forEach(([, k], j) => { const v = val(L, k); tr.append(el('td', j === 1 && v ? 'none' : '', fmt(v))); });
+      body.append(tr);
     });
-    miniTable($('byGroup'), ['Group', 'Open jobs', 'In line per job', 'No one yet'], rows);
+    tb.append(body);
   }
   // How long a seat waits, by level, inside the picked group
   function renderByZone() {
@@ -795,13 +805,23 @@ button,input,select{font:inherit;color:inherit}
     tx(x0, y0 + fs * 1.35, '0'); tx(X(90), y0 + fs * 1.35, '90 days', 'middle'); tx(X(180), y0 + fs * 1.35, '180', 'middle');
   }
 
+  // the queue table on a phone: fade the right edge while more columns sit past it
+  function qEdge() {
+    const q = document.querySelector('.qscroll'); if (!q) return;
+    const over = q.scrollWidth > q.clientWidth + 2;
+    q.classList.toggle('more', over && q.scrollLeft + q.clientWidth < q.scrollWidth - 2);
+    $('qhint').hidden = !over;
+  }
+  document.querySelector('.qscroll').addEventListener('scroll', qEdge, { passive: true });
+  window.addEventListener('resize', qEdge);
+
   // ---- the hall
   const cvs = $('hall'), ctx = cvs.getContext('2d');
   const sel = { group: null, zone: -1, seat: -1 };
   let G = null, A = null, C = {};
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
-    ['field', 'hall', 'hall-edge', 'slot', 'sect', 'sect-edge', 'stagef', 'hall-text', 'door-lit', 'seats', 'glow', 'people', 'cand', 'soft', 'support', 'head', 'veil'].forEach((k) => { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    ['field', 'hall', 'hall-edge', 'slot', 'sect', 'sect-edge', 'cap', 'cap-dot', 'stagef', 'hall-text', 'door-lit', 'seats', 'glow', 'people', 'cand', 'soft', 'support', 'head', 'veil'].forEach((k) => { C[k] = cs.getPropertyValue('--' + k).trim(); });
     C.veil = 'rgba(' + hexRgb(C.hall) + ',.76)';
   }
   function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return '44,38,34'; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].join(','); }
@@ -856,11 +876,26 @@ button,input,select{font:inherit;color:inherit}
   // the floor may be up to this many times as tall as it is wide
   const FH_MAX = 2.2;
   const mctx = document.createElement('canvas').getContext('2d');
+  // for each group name: the group of the first live section met going inward from the leader's start
+  hook.leaderHits = () => G && G.leaders.map(([ax, ay, lx, ly, gs]) => {
+    const dir = ax < G.W / 2 ? 1 : -1, horiz = Math.abs(ay - (G.H - 1)) > 40 && ay !== ly || Math.abs(lx - ax) > 3;
+    for (let t = 0; t < 300; t++) {
+      const x = horiz ? ax + dir * t : ax, y = horiz ? ay : ay - t;
+      const sc = G.sections.find((u) => !u.grey && mctx.isPointInPath(u.path, x, y));
+      if (sc) return [G.order[gs].name, G.order[sc.s].name];
+    }
+    return [G.order[gs].name, null];
+  });
   hook.floorCells = () => G && G.B.cells.map((c) => [G.order[c.s].name, c.col, c.m, Math.round(c.ya), Math.round(c.h)]);
   hook.layoutInfo = () => G && { loose: G.B.loose, sl: G.B.sl, p: G.p, fw: G.B.fw, fh: G.B.fh, floor: [G.B.Rf, G.B.Cc], d1: G.B.Z1 && G.B.Z1.dOut, d2: G.B.Z2 && G.B.Z2.dOut,
     sections: G.sections.length, stage: G.B.sw, building: G.B.bx1 - G.B.bx0, W: G.W, Wt: G.B.Wt, Ht: G.B.Ht };
+  // A ring is a closed loop around the field (the stage end and the floor), at depth d outside it. Its length is
+  // measured from the top of the left side: down the left side, round the back, up the right side, then round
+  // the stage end behind the stage. s may run past one loop; it wraps.
+  function loopLen(R, d) { return 2 * R.hs + 2 * R.fw + 2 * Math.PI * d; }
   function ringPoint(R, d, s) {
-    const { x0, x1, y1, yTop, hs, fw } = R, q = Math.PI / 2 * d;
+    const { x0, x1, y1, yTop, hs, fw } = R, q = Math.PI / 2 * d, L = loopLen(R, d);
+    s = ((s % L) + L) % L;
     if (s <= hs) return [x0 - d, yTop + s, -1, 0];
     s -= hs;
     if (s <= q) { const a = s / d; return [x0 - d * Math.cos(a), y1 + d * Math.sin(a), -Math.cos(a), Math.sin(a)]; }
@@ -869,19 +904,34 @@ button,input,select{font:inherit;color:inherit}
     s -= fw;
     if (s <= q) { const a = s / d; return [x1 + d * Math.sin(a), y1 + d * Math.cos(a), Math.sin(a), Math.cos(a)]; }
     s -= q;
-    return [x1 + d, y1 - s, 1, 0];
+    if (s <= hs) return [x1 + d, y1 - s, 1, 0];
+    s -= hs;
+    if (s <= q) { const a = s / d; return [x1 + d * Math.cos(a), yTop - d * Math.sin(a), Math.cos(a), -Math.sin(a)]; }
+    s -= q;
+    if (s <= fw) return [x1 - s, yTop - d, 0, -1];
+    s -= fw;
+    const a = Math.min(1, s / q) * Math.PI / 2;
+    return [x0 - d * Math.sin(a), yTop - d * Math.cos(a), -Math.sin(a), -Math.cos(a)];
   }
-  // phi (length along the reference row at Rref) to s (length along the row at depth d)
+  // phi (length along the reference row at Rref) to s (length along the row at depth d); straight stretches keep
+  // their length, corners scale with depth, so the aisles run straight out from the field
   function sAt(R, phi, d, Rref) {
-    const { hs, fw } = R, qr = Math.PI / 2 * Rref, qd = Math.PI / 2 * d;
-    if (phi <= hs) return phi;
-    if (phi <= hs + qr) return hs + (phi - hs) * d / Rref;
-    if (phi <= hs + qr + fw) return phi - qr + qd;
-    if (phi <= hs + 2 * qr + fw) return hs + qd + fw + (phi - hs - qr - fw) * d / Rref;
-    return phi - 2 * qr + 2 * qd;
+    const { hs, fw } = R, qr = Math.PI / 2 * Rref, qd = Math.PI / 2 * d, P = loopLen(R, Rref), k = Math.floor(phi / P);
+    let f = phi - k * P, out = k * loopLen(R, d);
+    const segs = [[hs, 1], [qr, d / Rref], [fw, 1], [qr, d / Rref], [hs, 1], [qr, d / Rref], [fw, 1], [qr, d / Rref]];
+    for (const [len, sc] of segs) { const t = Math.min(f, len); out += t * sc; f -= t; if (f <= 0) break; }
+    return out;
   }
   // a polygon with rounded corners at the given points
-  function roundPoly(path, pts, corners, r) {
+  function roundPoly(path, pts0, corners0, r) {
+    // drop the in-between points that sit closer to a corner than its rounding needs, else arcTo turns back on
+    // itself there and leaves a small tick at the corner
+    const cs = [...corners0].map((c) => pts0[c]), pts = [], corners = new Set();
+    pts0.forEach((q, k) => {
+      if (corners0.has(k)) { corners.add(pts.length); pts.push(q); return; }
+      if (cs.some((c) => Math.hypot(q[0] - c[0], q[1] - c[1]) < r * 2.2)) return;
+      pts.push(q);
+    });
     const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     path.moveTo(...mid(pts[0], pts[1]));
     for (let k = 1; k <= n; k++) {
@@ -1013,35 +1063,60 @@ button,input,select{font:inherit;color:inherit}
     // a floor close to square, wider than it is tall rather than a column of slivers
     if (!loose && rings && (fh > fw * FH_MAX || fh < fw * 0.35)) return null;
     const ch = 0, sr = 0;
-    // the bowls' straight sides run up to the stage, level with its front; the floor sits one gap below it
+    // the field holds a large main stage at the top, about two thirds of the floor's width and a quarter of its
+    // depth, and the floor below it; the rings wrap the field on all four sides
     lead = narrow ? 12 : 18;
-    // the bowls' straight sides run past the floor's front by lead, beside an open pit in front of the stage
-    const R = { x0: -fw / 2, x1: fw / 2, y1: fh, yTop: -lead, hs: fh + lead, fw };
+    // the stage sits against the top end of the field (a few px under the lower ring's inner edge), about 70% of
+    // the field's width (floor plus the concourses beside it) and a little under half as deep as it is wide
+    const fieldW = fw + 2 * CON;
+    const sw = rings ? Math.min(fw, Math.max(GAPW + 40, fieldW * 0.7)) : fw * 0.6;
+    const sh = narrow ? Math.max(30, Math.min(80, sw * 0.42)) : Math.max(56, Math.min(150, sw * 0.42));
+    const yStageTop = -lead - sh, yTop = rings ? yStageTop + CON - (narrow ? 4 : 6) : yStageTop - (narrow ? 8 : 14);
+    const R = { x0: -fw / 2, x1: fw / 2, y1: fh, yTop, hs: fh - yTop, fw };
+    // the seats fill each ring from the back, centered behind the floor; the rest of the loop (beside and behind
+    // the stage on the sample) is empty capacity. Each ring is sized so the file uses about 74% of it.
+    const USE = 0.72, phC = (Rref) => R.hs + Math.PI / 2 * Rref + fw / 2;
     const ring = (z, dIn) => {
-      const n = nz[z], N = Nz[z], runsIdx = order.map((g, s) => s).filter((s) => n[s] > 0);
-      if (!N) return { z, R, dIn, dOut: dIn, rows: [], runs: [], Rref: dIn + 1, Phi: 1 };
-      let Rref = dIn + 10;
-      for (let it = 0; it < 3; it++) { const Phi = 2 * R.hs + fw + Math.PI * Rref; Rref = dIn + N * p * p / (Phi * 0.8) / 2; }
-      const Phi = 2 * R.hs + fw + Math.PI * Rref, target = narrow ? 50 : 74;
-      const Kz = Math.max(Math.ceil(runsIdx.length * 1.5), Math.round(Phi / target)), cz = apportion(Kz, runsIdx.map((s) => n[s]));
-      const usable = Phi - (runsIdx.length - 1) * AG;
-      // a run's length follows its seats; a small group's one section is never much shorter than the others
-      const wt = runsIdx.map((s, j) => Math.max(n[s] / N, 0.8 * cz[j] / Kz)), wsum = wt.reduce((a, b) => a + b, 0);
-      const runs = []; let phi = 0;
-      runsIdx.forEach((s, j) => {
-        const L = usable * wt[j] / wsum, m = cz[j], sub = (L - (m - 1) * A) / m, subs = [];
-        for (let u = 0; u < m; u++) { const a = phi + u * (sub + A); subs.push({ pa: a, pb: a + sub, caps: [] }); }
-        runs.push({ s, n: n[s], pa: phi, pb: phi + L, subs });
-        phi += L + AG;
-      });
-      const rows = []; let d = dIn + pad, guard = 0;
-      while (runs.some((r) => r.subs.reduce((a, sb) => a + sb.caps.reduce((x, y) => x + y, 0), 0) < r.n)) {
-        if (guard++ > 600) return null;
-        rows.push(d);
-        runs.forEach((r) => r.subs.forEach((sb) => { const len = sAt(R, sb.pb, d, Rref) - sAt(R, sb.pa, d, Rref) - 2 * pad; sb.caps.push(Math.max(0, Math.floor(len / p) + 1)); }));
-        d += p;
+      const n = nz[z], N = Nz[z], runsIdx = order.map((g, s) => s).filter((s) => n[s] > 0), target = narrow ? 50 : 74;
+      if (!N) return { z, R, dIn, dOut: dIn, rows: [], runs: [], grey: [], Rref: dIn + 1, Phi: 1, cap: 0 };
+      // rows: enough that the file fills about USE of the loop
+      let rowsN = 1;
+      for (let it = 0; it < 4; it++) { const Rref = dIn + pad + (rowsN - 1) * p / 2, Phi = loopLen(R, Rref); rowsN = Math.max(1, Math.ceil(N * p / (USE * Phi * 0.86))); }
+      const capOf = (pa, pb, Rref, rows) => rows.map((d) => Math.max(0, Math.floor((sAt(R, pb, d, Rref) - sAt(R, pa, d, Rref) - 2 * pad) / p) + 1));
+      for (let grow = 0; grow < 40; grow++, rowsN++) {
+        const rows = Array.from({ length: rowsN }, (_, k) => dIn + pad + k * p), Rref = (rows[0] + rows[rows.length - 1]) / 2, Phi = loopLen(R, Rref);
+        // the runs of a used arc of length Lu, centered behind the floor; each group's run sized by its seats
+        const build = (Lu) => {
+          const Kz = Math.max(Math.ceil(runsIdx.length * 1.5), Math.round(Lu / target)), cz = apportion(Kz, runsIdx.map((s) => n[s]));
+          if (!cz) return null;
+          const usable = Lu - (runsIdx.length - 1) * AG;
+          const wt = runsIdx.map((s, j) => Math.max(n[s] / N, 0.8 * cz[j] / Kz)), wsum = wt.reduce((a, b) => a + b, 0);
+          const runs = []; let phi = phC(Rref) - Lu / 2, ok = true;
+          runsIdx.forEach((s, j) => {
+            const L = usable * wt[j] / wsum, m = cz[j], sub = (L - (m - 1) * A) / m, subs = [];
+            for (let u = 0; u < m; u++) { const a = phi + u * (sub + A); subs.push({ pa: a, pb: a + sub, caps: capOf(a, a + sub, Rref, rows) }); }
+            const capT = subs.reduce((t, sb) => t + sb.caps.reduce((x, y) => x + y, 0), 0);
+            if (capT < n[s]) ok = false;
+            runs.push({ s, n: n[s], pa: phi, pb: phi + L, subs });
+            phi += L + AG;
+          });
+          return ok ? runs : null;
+        };
+        const maxL = Phi - 2 * AG - target * 0.6;
+        if (!build(maxL)) continue;
+        let lo = Math.min(maxL, runsIdx.length * (target * 0.4 + AG)), hi = maxL, runs = build(hi);
+        if (build(lo)) { hi = lo; runs = build(lo); }
+        for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2, r = build(m); if (r) { hi = m; runs = r; } else lo = m; }
+        // the rest of the loop: empty capacity, in sections of about the same size
+        const g0 = runs[runs.length - 1].pb + AG, g1 = runs[0].pa - AG + Phi, G = g1 - g0, grey = [];
+        if (G > target * 0.3) {
+          const m = Math.max(1, Math.round(G / target)), sub = (G - (m - 1) * A) / m;
+          for (let u = 0; u < m; u++) { const a = g0 + u * (sub + A); grey.push({ pa: a, pb: a + sub, caps: capOf(a, a + sub, Rref, rows) }); }
+        }
+        const cap = runs.concat([{ subs: grey }]).reduce((t, r) => t + r.subs.reduce((u, sb) => u + sb.caps.reduce((x, y) => x + y, 0), 0), 0);
+        return { z, R, dIn, dOut: rows[rows.length - 1] + pad, rows, runs, grey, Rref, Phi, cap, used: hi / Phi };
       }
-      return { z, R, dIn, dOut: rows[rows.length - 1] + pad, rows, runs, Rref, Phi };
+      return null;
     };
     let Z1 = null, Z2 = null, dOut = 0;
     if (rings) {
@@ -1060,8 +1135,7 @@ button,input,select{font:inherit;color:inherit}
       sl[1] = signLines(1, room1);
       if (!loose && sl[1].length > 1) return null;
     }
-    const sw = fw + 2 * (rings ? dOut : 0), sh = narrow ? 30 : Math.max(36, Math.min(54, sw * 0.07));
-    const gTop = 0, yStageTop = -lead - sh, by0 = yStageTop - WALK;
+    const gTop = 0, by0 = yTop - dOut - WALK;
     let WALK_B = 16, sy2 = 0;
     if (rings) {
       // the upper bowl's sign sits in the walkway behind the back of the ring: clear of the ring's outer row at
@@ -1096,7 +1170,7 @@ button,input,select{font:inherit;color:inherit}
       if (!pt) { const cs = cells.filter((u) => u.s === s); if (cs.length) { const x = (Math.min(...cs.map((u) => u.xa)) + Math.max(...cs.map((u) => u.xa + u.w))) / 2; pt = { x, y: fh, nx: 0, ny: 1, mx: x, my: fh / 2, inside: false }; } }
       if (!pt) return null;
       // on a phone the names sit in rows under the building, in the venue's clockwise order, so none covers a seat
-      const side = narrow ? 'row' : pt.nx < -0.75 ? 'l' : pt.nx > 0.75 ? 'r' : 'b';
+      const side = narrow ? 'row' : pt.nx < -0.75 ? 'l' : pt.nx > 0.75 ? 'r' : pt.ny < -0.5 ? (pt.x < 0 ? 'l' : 'r') : 'b';
       return { s, ...pt, side };
     });
     // a side holds only as many names as its height; the lowest ones join the bottom row
@@ -1118,8 +1192,8 @@ button,input,select{font:inherit;color:inherit}
     }
     const lw = sideW('l'), rw = sideW('r');
     const Wt = (bx1 - bx0) + lw + rw, Ht = (by1 - by0) + bhgt + 4;
-    const yD = fh * 0.6, dH = GAPW / 2 - 2;
-    return { GAPW, yD, dH, loose, p, fw, fh, Rf, Cc, lead, gTop, sc, sr, cw, ch, cells, sl, A, AG, pad, CON, rings, gF, sw, sh, yStageTop, y1: fh, R, Z1, Z2,
+    const yD = fh * 0.55, dH = GAPW / 2 - 2, capacity = (rings ? Z1.cap + Z2.cap : 0) + Nz[0];
+    return { capacity, GAPW, yD, dH, loose, p, fw, fh, Rf, Cc, lead, gTop, sc, sr, cw, ch, cells, sl, A, AG, pad, CON, rings, gF, sw, sh, yStageTop, y1: fh, R, Z1, Z2,
       WALK, WALK_B, sy2, bx0, bx1, by0, by1, anchors, rowsOfNames, lw, rw, bhgt, Wt, Ht };
   }
 
@@ -1205,7 +1279,7 @@ button,input,select{font:inherit;color:inherit}
           for (let k = 0; k <= N; k++) { const s = sA(dI) + (sB(dI) - sA(dI)) * k / N, [x, y] = ringPoint(R, dI, s); pts.push(T(x, y)); }
           for (let k = N; k >= 0; k--) { const s = sA(dO) + (sB(dO) - sA(dO)) * k / N, [x, y] = ringPoint(R, dO, s); pts.push(T(x, y)); }
           roundPoly(path, pts, new Set([0, N, N + 1, 2 * N + 1]), Math.min(5, (dO - dI) / 3));
-          sections.push({ z: zi, s: run.s, kind: 'ring', path, pa: sb.pa, pb: sb.pb, Zr, first: sb.pa < 1, last: sb.pb > Zr.Phi - B.A * 1.5 });
+          sections.push({ z: zi, s: run.s, kind: 'ring', path, pa: sb.pa, pb: sb.pb, Zr, first: false, last: false });
           return sections.length - 1;
         });
         let ptr = 0;
@@ -1221,13 +1295,33 @@ button,input,select{font:inherit;color:inherit}
         });
       });
     });
+    // empty capacity: the ring sections the file does not reach, drawn quiet, with faint seat marks; not clickable
+    const capSecs = [], capDots = [];
+    [B.Z1, B.Z2].forEach((Zr) => {
+      if (!Zr || !Zr.rows.length) return;
+      const dI = Zr.rows[0] - B.pad, dO = Zr.dOut;
+      Zr.grey.forEach((sb) => {
+        const path = new Path2D(), pts = [], N = 16;
+        const sA = (d) => sAt(R, sb.pa, d, Zr.Rref), sB = (d) => sAt(R, sb.pb, d, Zr.Rref);
+        for (let k = 0; k <= N; k++) { const s = sA(dI) + (sB(dI) - sA(dI)) * k / N, [x, y] = ringPoint(R, dI, s); pts.push(T(x, y)); }
+        for (let k = N; k >= 0; k--) { const s = sA(dO) + (sB(dO) - sA(dO)) * k / N, [x, y] = ringPoint(R, dO, s); pts.push(T(x, y)); }
+        roundPoly(path, pts, new Set([0, N, N + 1, 2 * N + 1]), Math.min(5, (dO - dI) / 3));
+        capSecs.push({ z: Zr.z, path });
+        Zr.rows.forEach((d, j) => {
+          const m = sb.caps[j], a = sA(d) + B.pad, b = sB(d) - B.pad, step = m > 1 ? (b - a) / (m - 1) : 0;
+          for (let v = 0; v < m; v++) { const [x, y] = ringPoint(R, d, (m > 1 ? a : (a + b) / 2) + v * step); capDots.push(T(x, y)); }
+        });
+      });
+    });
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px';
     stage.style.minHeight = H + 'px';
-    G = { W, H, dpr, p, fw: B.fw, B, R, ox, oy, T, order, X, Y, UX, UY, TF, SEC, RD, RS, sections, narrow, hz: -1, signs: [], leaders: [] };
-    // the building: straight sides and a round back
-    const bp = new Path2D(), [bx, by] = T(B.bx0, B.by0), bw = B.bx1 - B.bx0, bhh = B.by1 - B.by0, rad = B.rings ? Math.min(B.Z2.dOut + B.WALK, bw / 2, bhh / 2) : 18;
-    if (bp.roundRect) bp.roundRect(bx, by, bw, bhh, [16, 16, rad, rad]); else bp.rect(bx, by, bw, bhh);
+    G = { W, H, dpr, p, fw: B.fw, B, R, ox, oy, T, order, X, Y, UX, UY, TF, SEC, RD, RS, sections, capSecs, capDots, narrow, hz: -1, signs: [], leaders: [] };
+    hook.capacity = B.capacity;
+    // the building: a stadium, a rectangle with round corners that follow the rings; edges on whole device pixels
+    const snap = (v) => Math.round(v * dpr) / dpr;
+    const bp = new Path2D(), bx = snap(T(B.bx0, B.by0)[0]), by = snap(T(B.bx0, B.by0)[1]), bw = snap(B.bx1 - B.bx0), bhh = snap(B.by1 - B.by0), rad = B.rings ? Math.min(B.Z2.dOut + B.WALK, bw / 2, bhh / 2) : 18;
+    if (bp.roundRect) bp.roundRect(bx, by, bw, bhh, rad); else bp.rect(bx, by, bw, bhh);
     G.building = bp;
     if (B.rings) {
       mctx.font = SIGN_FONT;
@@ -1258,7 +1352,7 @@ button,input,select{font:inherit;color:inherit}
       items.forEach((it) => {
         const lx = sd === 'l' ? bL - 14 - it.w : bR + 14;
         Object.assign(labs[it.a.s].style, { left: lx + 'px', top: (it.c - it.h / 2) + 'px' });
-        G.leaders.push([sd === 'l' ? bL - 2 : bR + 2, it.ay, sd === 'l' ? bL - 12 : bR + 12, it.c]);
+        G.leaders.push([sd === 'l' ? bL - 2 : bR + 2, it.ay, sd === 'l' ? bL - 12 : bR + 12, it.c, it.a.s]);
       });
     });
     {
@@ -1266,7 +1360,7 @@ button,input,select{font:inherit;color:inherit}
       push1d(items, 2, W - 2);
       items.forEach((it) => {
         Object.assign(labs[it.a.s].style, { left: Math.max(0, Math.min(W - it.w, it.c - it.w / 2)) + 'px', top: (bB + 6) + 'px' });
-        G.leaders.push([it.ax, bB + 1, it.c, bB + 6]);
+        G.leaders.push([it.ax, bB + 1, it.c, bB + 6, it.a.s]);
       });
     }
     // phone: the names in centered rows under the building
@@ -1379,8 +1473,15 @@ button,input,select{font:inherit;color:inherit}
     const g = G;
     x.fillStyle = C.hall; x.fill(g.building);
     if (C['hall-edge'] && C['hall-edge'] !== 'transparent') { x.strokeStyle = C['hall-edge']; x.lineWidth = 1; x.stroke(g.building); }
-    // sections: a lighter floor with a fine edge
-    x.fillStyle = C.sect; x.strokeStyle = C['sect-edge']; x.lineWidth = 1;
+    // sections: a lighter floor with a fine edge; empty capacity quieter, with faint seat marks
+    x.lineWidth = 1 / g.dpr * Math.max(1, Math.round(g.dpr * 0.75));
+    x.fillStyle = C.cap; x.strokeStyle = C['sect-edge'];
+    g.capSecs.forEach((sc) => { x.fill(sc.path); x.stroke(sc.path); });
+    if (g.capDots.length) {
+      const r = Math.min(g.p * 0.3, 2.4); x.fillStyle = C['cap-dot']; x.beginPath();
+      g.capDots.forEach(([cx, cy]) => { x.moveTo(cx + r, cy); x.arc(cx, cy, r, 0, 6.2832); }); x.fill();
+    }
+    x.fillStyle = C.sect;
     g.sections.forEach((sc) => { x.fill(sc.path); x.stroke(sc.path); });
     drawStage(x);
     // tunnels: a short lit mark in the outer wall at every aisle of the upper bowl
@@ -1389,7 +1490,6 @@ button,input,select{font:inherit;color:inherit}
       x.fillStyle = C['door-lit']; x.globalAlpha = 0.3;
       const dW = B.Z2.dOut + B.WALK * 0.5;
       B.Z2.runs.forEach((r) => r.subs.forEach((sb) => [sb.pa - B.A / 2, sb.pb + B.A / 2].forEach((ph) => {
-        if (ph < B.A || ph > B.Z2.Phi - B.A * 1.5) return;
         const [px, py] = g.T(...ringPoint(B.Z2.R, dW, sAt(B.Z2.R, ph, dW, B.Z2.Rref)).slice(0, 2));
         x.beginPath(); x.arc(px, py, 2, 0, 6.2832); x.fill();
       })));
@@ -1399,23 +1499,28 @@ button,input,select{font:inherit;color:inherit}
     x.strokeStyle = C.support; x.lineWidth = 0.8;
     g.leaders.forEach(([ax, ay, lx, ly]) => { x.beginPath(); x.moveTo(ax, ay); x.lineTo(lx, ly); x.stroke(); });
   }
+  // the stage, the runway, the diamond B-stage and the bar at its end, on whole device pixels so they stay crisp
   function drawStage(x) {
-    const g = G, B = g.B, [sx, sy] = g.T(-B.sw / 2, B.yStageTop);
+    const g = G, B = g.B, d = g.dpr, snap = (v) => Math.round(v * d) / d;
+    const sx = snap(g.T(-B.sw / 2, 0)[0]), sy = snap(g.T(0, B.yStageTop)[1]), sw = snap(B.sw), sh = snap(B.sh);
     x.fillStyle = C.stagef;
-    const path = new Path2D(); if (path.roundRect) path.roundRect(sx, sy, B.sw, B.sh, [6, 6, 12, 12]); else path.rect(sx, sy, B.sw, B.sh);
+    const path = new Path2D(); if (path.roundRect) path.roundRect(sx, sy, sw, sh, [4, 4, 10, 10]); else path.rect(sx, sy, sw, sh);
     if (B.rings) {
-      // a modern concert stage: the main stage, a runway down the middle of the floor, a diamond B-stage at its end
-      const rw = Math.max(5, B.GAPW * 0.2), [rx, ry] = g.T(-rw / 2, B.yStageTop + B.sh - 2), [, yd] = g.T(0, B.yD), [cx] = g.T(0, 0);
-      path.rect(rx, ry, rw, yd - ry);
-      path.moveTo(cx, yd - B.dH); path.lineTo(cx + B.dH, yd); path.lineTo(cx, yd + B.dH); path.lineTo(cx - B.dH, yd); path.closePath();
+      const [cx] = g.T(0, 0), rw = snap(Math.max(4, B.GAPW * 0.18)), rx = snap(cx - rw / 2), yd = snap(g.T(0, B.yD)[1]), dh = snap(B.dH);
+      const bh = snap(Math.max(4, rw * 0.9)), bw = snap(Math.max(rw * 3, B.GAPW - 8));
+      // the bar ends the runway inside the floor, never past its back edge (where the Leaders name sits)
+      const yBar = snap(Math.min(yd + dh + Math.max(10, dh * 0.9), g.T(0, B.fh)[1] - bh - 2));
+      path.rect(rx, sy + sh - 2, rw, yBar - (sy + sh - 2));
+      path.moveTo(snap(cx), yd - dh); path.lineTo(snap(cx) + dh, yd); path.lineTo(snap(cx), yd + dh); path.lineTo(snap(cx) - dh, yd); path.closePath();
+      path.rect(snap(cx - bw / 2), yBar, bw, bh);
     }
-    x.fill(path);
-    // a faint lit edge along the stage front
-    x.strokeStyle = C['hall-text']; x.globalAlpha = 0.5; x.lineWidth = 1.2; x.beginPath();
-    x.moveTo(sx + 16, sy + B.sh - 0.5); x.lineTo(sx + B.sw / 2 - B.GAPW * 0.2, sy + B.sh - 0.5);
-    x.moveTo(sx + B.sw / 2 + B.GAPW * 0.2, sy + B.sh - 0.5); x.lineTo(sx + B.sw - 16, sy + B.sh - 0.5); x.stroke(); x.globalAlpha = 1;
-    x.fillStyle = C['hall-text']; x.font = SIGN_FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('Stage', sx + B.sw / 2, sy + B.sh / 2 + 1);
+    x.fill(path, 'nonzero');
+    // a faint lit edge along the stage front, centered on device pixels
+    const ly = sy + sh - 0.5 / d * Math.max(1, Math.round(d));
+    x.strokeStyle = C['hall-text']; x.globalAlpha = 0.5; x.lineWidth = Math.max(1, Math.round(d)) / d; x.beginPath();
+    x.moveTo(sx + 12, ly); x.lineTo(sx + sw - 12, ly); x.stroke(); x.globalAlpha = 1;
+    x.fillStyle = C['hall-text']; x.font = '600 14px "Instrument Sans", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('Stage', sx + sw / 2, snap(sy + sh / 2) + 1);
   }
   // zone names in the aisles; the picked one in cream with an amber rule, the hovered one brighter
   function drawSigns(x) {
@@ -1748,30 +1853,31 @@ button,input,select{font:inherit;color:inherit}
       '3. Build seats_one_pager.pdf: one page, US Letter landscape, in Python (matplotlib is fine). It should look like',
       '   the seats page, using the colors in how_we_count_seats.md:',
       '   - Title "How many seats can you fill?" in a serif, and one line under it: the as-of date and the file names.',
-      '   - Left, about two thirds of the page: the venue seen from above as a seat map, like a ticket site: a dark',
-      '     U-shaped building (straight sides, round back). At the top, a modern concert stage spans the open end;',
-      '     a narrow runway runs from its middle down the floor and ends in a small diamond B-stage. Write "Stage" on',
-      '     the stage and nothing else on it. The floor, right in front of the stage, holds Leaders in two mirrored',
-      '     columns of equal width, one on each side of the runway, tops level just below the stage and bottoms level',
-      '     at the back. Each group is one block of full rows: the left column holds the first groups from the stage',
-      '     down, the right column the last groups from the back up, and the group at the turn is split across the',
-      '     backs of both columns. The B-stage may cut a little into the blocks beside it, never into a seat.',
-      '     The lower bowl is one ring of constant depth around the floor on three sides for Leads and managers; the',
-      '     upper bowl is a second ring outside it for Associates, professionals and seniors. Both rings run up to the',
-      '     stage. Ring depths follow the seat counts at one seat pitch; keep a concourse of constant width between',
-      '     floor, lower and upper. Bowl sections have rounded corners and are similar in size: rectangles on the',
-      '     straight sides, wedges on the curve, thin aisles between them and wider ones between groups. Each group',
-      '     takes a run of sections in every zone, in the same clockwise order from the stage\'s left, so a group',
-      '     reads as a wedge from the floor outward. One small dot per seat. Label each zone small, in place, with',
-      '     its level name only ("Leaders" in the concourse behind the floor, "Leads and managers" behind the lower',
-      '     bowl, "Associates, professionals and seniors" behind the upper bowl), and name each group outside the',
-      '     building at the middle of its upper-bowl run. Nothing under the map. Filled seats taupe; empty seats',
-      '     amber; candidates as small cream dots queued along the row and into the aisle beside their seat, Offer',
-      '     touching it. No legend box.',
+      '   - Left, about two thirds of the page: the venue seen from above as a stadium seat map, like a ticket site:',
+      '     a dark building, a rectangle with round corners. At the top of the field, a large main stage (about three',
+      '     quarters of the floor\'s width and a third of its depth); a narrow runway runs from its middle down the',
+      '     floor to a small diamond B-stage and ends in a short bar. Write "Stage" on the stage and nothing else on it.',
+      '     The floor, right in front of the stage, holds Leaders in two mirrored columns, one on each side of the',
+      '     runway; each group is one block of full rows, the left column from the stage down and the right column',
+      '     from the back up. Two rings wrap the field on all four sides, including beside and behind the stage: the',
+      '     lower bowl for Leads and managers, the upper bowl outside it for Associates, professionals and seniors,',
+      '     with a concourse of constant width between floor, lower and upper. Each ring is sized so the file fills',
+      '     about 72% of it: its seats run from the back, centered behind the floor, toward the stage; the sections',
+      '     the file does not reach (beside and behind the stage) are drawn as empty capacity, a quieter fill with',
+      '     faint seat marks. Sections have rounded corners and are similar in size: rectangles on the straight',
+      '     sides, wedges on the curve, thin aisles between them and wider ones between groups. Each group takes a',
+      '     run of sections in every zone, in the same order from the stage\'s left, so a group reads as a wedge from',
+      '     the floor outward. One small dot per seat. Label each zone small, in place, with its level name only',
+      '     ("Leaders" behind the floor, "Leads and managers" behind the lower bowl, "Associates, professionals and',
+      '     seniors" behind the upper bowl), and name each group outside the building at the middle of its upper-bowl',
+      '     run. Nothing under the map. Filled seats taupe; empty seats amber; candidates as small cream dots queued',
+      '     along the row and into the aisle beside their seat, Offer touching it. No legend box.',
       '   - Right third: four numbers in large type, one under another: N seats, N empty seats (what Finance',
       '     sees), N open jobs (what recruiting sees) and N candidates in line; then one line on the frozen and waiting seats',
-      '     that make up the gap between empty seats and open jobs, a small table of seats and empty seats by zone and group, the seats hiring now by',
-      '     furthest stage, a small table of open jobs, candidates per open job and seats with no one yet by group,',
+      '     that make up the gap between empty seats and open jobs, a small table of seats and empty seats by zone',
+      '     and group, and a light table "Who is in line" with one row per group and the columns Open jobs, No one',
+      '     yet, Applied, Screen, Interview, Offer (seats hiring now by their furthest candidate), the totals printed',
+      '     large right above their columns,',
       '     and the time-to-fill curve in sage with the median day marked and a line per zone with its median.',
       '   - Text in ' + HEX.text + ' on ' + HEX.page + '. Plain sentences, no bold.',
       '   Check that the PDF is one page and that every number on it matches seat_ledger.csv.',
