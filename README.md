@@ -1254,6 +1254,7 @@ Details: [`docs/setup/docker_compose_guide.md`](docs/setup/docker_compose_guide.
 ├── forecast/             the PID fill forecast: survival model, simulation, backtest, check tables (Python)
 ├── benchmarks/           grain benchmark for the headcount walk
 ├── two_lists/            "Do your two lists agree?" page: export of the June 2026 close, comparison engine, built page (see two_lists/README.md; live at https://claude.ai/artifact/BmMAU2u2EgzABNgz2gr5Fo)
+├── seats/                "How many seats can you fill?" page: export of the Jun 30, 2026 seats, people, candidates and fills, counting engine, built page (see seats/README.md)
 ├── sqlserver/            SQL Server (T-SQL) build: raw → dw → rpt, validation, and the DuckDB checker
 ├── compose.yaml          SQL Server + warehouse build as a Docker Compose stack
 ├── tableau/              Tableau Custom SQL, connection settings and the workbook builders (Seats to Fill, Cost Bridge, Who Leads Where)

@@ -28,7 +28,5 @@ two_lists/artifact/bridgeway_2026-06-30.csv
 two_lists/artifact/keystone_2026-06-30.csv
 two_lists/test/shots/
 
-# Seats page prototypes: the build copies the sample CSVs and snapshot beside each index.html; screenshots
-seats/prototypes/*/*_2026-06-30.csv
-seats/prototypes/*/img/
-seats/prototypes/*/shots/
+# Seats page: Playwright screenshots (the CSV copies beside index.html are committed, so the CI drift check can read them)
+seats/test/shots/

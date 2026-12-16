@@ -85,5 +85,8 @@ jobs:
       - name: Check committed seats sample files match the warehouse
         run: git diff --stat --exit-code seats/seats_2026-06-30.csv seats/people_2026-06-30.csv seats/candidates_2026-06-30.csv seats/fills_2026-06-30.csv
 
-      - name: Test the seats engine
+      - name: Test the seats engine and page
         run: node --test "seats/test/*.test.mjs"
+
+      - name: Check the seats page matches its sources
+        run: python seats/build_artifact.py --check
