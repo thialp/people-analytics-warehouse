@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 SHOTS = HERE / "shots"
 TEST = HERE / "test_files"
 VIEWS = {"wide": (1440, 900), "desk": (1280, 800), "phone": (390, 844)}
-MUST = ["902", "1,275", "252", "121", "3,090", "185", "97", "43 days", "92.1%", "10,326", "13,339", "7,615"]
+MUST = ["902", "1,275", "252", "121", "3,090", "185", "97", "43 days", "92.1%", "4,527", "12,202", "14,551"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -91,7 +91,7 @@ def main():
                 page.screenshot(path=str(SHOTS / f"{tag}_4_group.png"))
                 r["group"] = page.inner_text("#cap")
                 page.locator(".slab", has_text="Technology").click()
-                page.locator(".zlab", has_text="Managers and leaders").click(); page.wait_for_timeout(150)
+                page.locator(".zlab", has_text="Leaders").click(); page.wait_for_timeout(150)
                 page.screenshot(path=str(SHOTS / f"{tag}_5_zone.png"))
                 r["zone"] = page.inner_text("#cap")
                 page.locator(".slab", has_text="Technology").click(); page.wait_for_timeout(150)
@@ -102,7 +102,7 @@ def main():
                 r["after_escape"] = page.inner_text("#cap")
                 # a second click on the same label clears it
                 page.locator(".slab", has_text="Technology").click(); page.locator(".slab", has_text="Technology").click()
-                page.locator(".zlab", has_text="Associates and professionals").click(); page.locator(".zlab", has_text="Associates and professionals").click()
+                page.locator(".zlab", has_text="Associates, professionals and seniors").click(); page.locator(".zlab", has_text="Associates, professionals and seniors").click()
                 page.wait_for_timeout(100)
                 r["second_click_clears"] = page.inner_text("#cap")
                 # every kind of seat: filled, hiring with candidates, hiring with no one yet, frozen, waiting

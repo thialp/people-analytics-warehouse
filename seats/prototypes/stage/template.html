@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How many seats can you fill?</title>
-<meta name="claude:search" content="A page that counts seats and people from the same files. It puts four lists together by position ID (seats, people, candidates and fills) and draws a dark concert hall seen from above, one dot per seat: three zones by level with the most senior nearest the stage, one section per group. People fill the seats from the back, the open jobs keep an amber lamp on, and candidates walk down the aisles to queue beside each one. Finance sees 1,275 empty seats and recruiting sees 902 open jobs on a synthetic sample from a fictional company, Arcadia Systems.">
+<meta name="claude:search" content="A page that counts seats and people from the same files. It puts four lists together by position ID (seats, people, candidates and fills) and draws a dark concert venue seen from above, like a ticket site's seat map, one dot per seat: leaders on the floor in front of the stage, leads and managers in the lower bowl, associates, professionals and seniors in the upper bowl, each group a slice of sections. People fill the seats from the upper bowl down, the open jobs keep an amber lamp on, and candidates walk in from the tunnels to queue beside each one. Finance sees 1,275 empty seats and recruiting sees 902 open jobs on a synthetic sample from a fictional company, Arcadia Systems.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
@@ -17,7 +17,7 @@
   --accent:#A86A12; --line:rgba(58,46,38,.14); --veil:rgba(44,38,34,.74);
   --door-frame:#C9BBA8; --door-leaf:#4B3F36;
   /* the hall stays dark in both modes */
-  --hall:#2C2622; --hall-edge:transparent; --slot:#3D3530; --stagef:#3A322C; --hall-text:#ABA092; --door-lit:#F7E7C8;
+  --hall:#2C2622; --hall-edge:transparent; --sect:#3A312B; --sect-edge:rgba(255,242,218,.08); --slot:#50463E; --stagef:#4C423A; --hall-text:#ABA092; --door-lit:#F7E7C8;
   /* file colors: on the hall, and their ink on the page */
   --seats:#F4B860; --seats-ink:#A86A12; --glow:244,184,96;
   --people:#8E7F6F; --people-ink:#7A6B5C;
@@ -31,7 +31,7 @@
     --field:#1C1815; --paper:#24201C; --head:#F1E7DA; --ink:#DACEC0; --soft:#ABA092; --support:#6E6157;
     --accent:#E8AE58; --line:rgba(241,231,218,.12);
     --door-frame:#2E2823; --door-leaf:#9A8B7C;
-    --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --slot:#413933; --stagef:#3D352F;
+    --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --sect:#3D352F; --sect-edge:rgba(255,242,218,.09); --slot:#544A41; --stagef:#4F453D;
     --seats-ink:#E8AE58; --cand-ink:#FFF2DA; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
     color-scheme:dark;
   }
@@ -40,7 +40,7 @@
   --field:#1C1815; --paper:#24201C; --head:#F1E7DA; --ink:#DACEC0; --soft:#ABA092; --support:#6E6157;
   --accent:#E8AE58; --line:rgba(241,231,218,.12);
   --door-frame:#2E2823; --door-leaf:#9A8B7C;
-  --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --slot:#413933; --stagef:#3D352F;
+  --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --sect:#3D352F; --sect-edge:rgba(255,242,218,.09); --slot:#544A41; --stagef:#4F453D;
   --seats-ink:#E8AE58; --cand-ink:#FFF2DA; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
   color-scheme:dark;
 }
@@ -125,6 +125,8 @@ button,input,select{font:inherit;color:inherit}
 .slab,.zlab{position:absolute;pointer-events:auto;background:none;border:0;padding:5px 4px;margin:0;font-size:13px;font-weight:500;line-height:1.2;color:var(--soft);cursor:pointer;white-space:nowrap;border-radius:4px;text-align:left}
 .zlab{color:transparent;padding:0;text-align:center;overflow:hidden}
 .slab.wrap2{white-space:normal}
+.slab.pill{background:none;color:#F1E7DA;padding:2px 3px;min-height:24px;max-width:78px;white-space:normal;text-align:center;line-height:1.15;text-shadow:0 0 3px #2C2622,0 0 3px #2C2622,0 0 6px #2C2622,0 0 6px #2C2622}
+.slab.pill[aria-pressed="true"]{color:#FFF2DA}
 .slab:hover{color:var(--head)}
 .slab[aria-pressed="true"]{color:var(--head);text-decoration:underline;text-decoration-color:var(--seats-ink);text-decoration-thickness:2px;text-underline-offset:4px}
 .cap{text-align:center;font-size:14px;color:var(--soft);margin:4px 0 0;min-height:22px}
@@ -140,7 +142,7 @@ button,input,select{font:inherit;color:inherit}
 .pop .out{font-size:13px;color:var(--soft);margin:8px 0 0}
 .pop .x{position:absolute;top:2px;right:2px;min-height:32px;min-width:32px;background:none;border:0;cursor:pointer;color:var(--soft);font-size:18px;line-height:1}
 @media (min-width:900px){
-  .hero{grid-template-columns:minmax(0,3.3fr) minmax(0,8.7fr);column-gap:var(--cg);align-items:start;padding-top:12px}
+  .hero{grid-template-columns:minmax(0,2.9fr) minmax(0,9.1fr);column-gap:var(--cg);align-items:start;padding-top:12px}
   .htxt{padding-top:22px}
 }
 
@@ -258,7 +260,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="hallcol">
     <div class="hhead" id="hhead" style="visibility:hidden"><button class="linkbtn again" id="replay" type="button">Play again</button></div>
     <div class="stage" id="stage">
-      <canvas id="hall" role="img" aria-label="A concert hall seen from above. Each dot is a seat: one section per group, three zones by level with the most senior nearest the stage. Filled seats are taupe, empty seats hiring now have an amber lamp, and cream candidates queue beside them."></canvas>
+      <canvas id="hall" role="img" aria-label="A concert venue seen from above, stage at the top. Each dot is a seat. Leaders sit on the floor in front of the stage, leads and managers in the lower bowl around it, associates, professionals and seniors in the upper bowl; each group takes a slice of sections. Filled seats are taupe, empty seats hiring now have an amber lamp, and cream candidates queue in the aisles beside them."></canvas>
       <div class="labels" id="labels" role="group" aria-label="Groups and levels. Pick one to count only its seats."></div>
       <div class="tip" id="tip" hidden></div>
       <div class="pop" id="pop" hidden role="dialog" aria-live="polite"></div>
@@ -512,7 +514,7 @@ button,input,select{font:inherit;color:inherit}
         if (off.length) out.push(['Not found in the seats file:', plural(off.length, one + ' points', many + ' point') + ' to a seat that is not there, for example ' + (mask(off[0].seat_id) || 'a blank seat') + '. The page counts ' + (off.length === 1 ? 'it' : 'them') + ' apart.']);
       });
     }
-    if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number or level word, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' with senior and lead, in the middle.']);
+    if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number or level word, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' with leads and managers, in the lower bowl.']);
     return out;
   }
   function renderNotices() {
@@ -596,7 +598,7 @@ button,input,select{font:inherit;color:inherit}
     renderMaps();
     const ledger = E.ledger(seats, cands);
     const n = seats.length, kind = new Uint8Array(n), zone = new Uint8Array(n), idx = new Map();
-    // zones by level: 0 nearest the stage (managers and leaders, L5 and up), 2 at the back; no level column means one zone
+    // zones by level: 0 on the floor by the stage (leaders, L6 and up), 1 the lower bowl, 2 the upper bowl; no level column means one zone
     const hasLevel = !!F.seats.cols.level;
     let unk = 0, unkEx = '';
     seats.forEach((s, i) => {
@@ -664,14 +666,14 @@ button,input,select{font:inherit;color:inherit}
     }
     D.cache.set(key, r); return r;
   }
-  function pickName() { const z = sel.zone >= 0 && D.hasLevel ? D.zones[sel.zone] : null; return [sel.group, z ? z.name + ' (' + z.lv + ')' : null].filter(Boolean).join(', '); }
+  function pickName() { const z = sel.zone >= 0 && D.hasLevel ? D.zones[sel.zone] : null; return [sel.group, z ? VENUE[z.z] + ' · ' + z.name + ' (' + z.lv + ')' : null].filter(Boolean).join(', '); }
 
   // ---- the intake: the files read back in plain sentences, counts only
   function renderIntake() {
     const L = D.ledger, s = [];
     s.push('Your files have ' + fmt(L.seats) + ' seats and ' + fmt(L.filled) + ' people in them, so ' + (L.empty ? plural(L.empty, 'seat is', 'seats are') + ' empty.' : 'every seat is filled.'));
     if (L.empty) s.push(fmt(L.hiring) + ' of them ' + (L.hiring === 1 ? 'is an open job' : 'are open jobs') + ', ' + fmt(L.frozen) + ' ' + (L.frozen === 1 ? 'is' : 'are') + ' frozen and ' + fmt(L.waiting) + ' ' + (L.waiting === 1 ? 'is' : 'are') + ' waiting for approval.');
-    if (D.hasLevel) s.push('By level, ' + fmt(D.zones[0].n) + ' seats are for managers and leaders (L5 and up), ' + fmt(D.zones[1].n) + ' for senior and lead roles (L3 to L4) and ' + fmt(D.zones[2].n) + ' for associates and professionals (L1 to L2).');
+    if (D.hasLevel) s.push('By level, ' + fmt(D.zones[0].n) + ' seats are for leaders (L6 and up, on the floor), ' + fmt(D.zones[1].n) + ' for leads and managers (L4 to L5, the lower bowl) and ' + fmt(D.zones[2].n) + ' for associates, professionals and seniors (L1 to L3, the upper bowl).');
     else s.push('The seats file has no level column, so the hall is one zone. A level column splits it by seniority.');
     if (usable('candidates') && L.hiring) {
       const f = L.furthest;
@@ -780,7 +782,7 @@ button,input,select{font:inherit;color:inherit}
   let G = null, A = null, C = {};
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
-    ['field', 'hall', 'hall-edge', 'slot', 'stagef', 'hall-text', 'door-lit', 'seats', 'glow', 'people', 'cand', 'soft', 'support', 'head', 'veil'].forEach((k) => { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    ['field', 'hall', 'hall-edge', 'slot', 'sect', 'sect-edge', 'stagef', 'hall-text', 'door-lit', 'seats', 'glow', 'people', 'cand', 'soft', 'support', 'head', 'veil'].forEach((k) => { C[k] = cs.getPropertyValue('--' + k).trim(); });
     C.veil = 'rgba(' + hexRgb(C.hall) + ',.76)';
   }
   function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return '44,38,34'; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].join(','); }
@@ -821,223 +823,457 @@ button,input,select{font:inherit;color:inherit}
   function pickZone(z) { sel.zone = sel.zone === z ? -1 : z; afterPick(); }
   $('callBtn').addEventListener('click', () => { sel.group = null; sel.zone = -1; afterPick(); });
 
-  // geometry: θ from straight up, x = r sinθ, y = -k r cosθ around the stage center.
-  // Zones are bands of rows, front (most senior) to back, split by cross aisles. Inside each band
-  // the sections split the angle by that band's own seat counts, so the radial aisles may step a
-  // little at each cross aisle, as in a real hall.
-  // the stage's share of the hall radius, and the hall depths tried, on desktop and on a phone
-  const QW = 0.22, QN = 0.2, KS = [1.0, 1.15, 1.3, 1.45];
-  // the gap between the stage and the first row, and each cross aisle, in px at the hall's center line
-  const GAP = 30, AISLE = 24, FLOOR_BELOW = 16,
-    // the stage's back edge, as a share of its front radius, kept inside the side walls
-    stageF = (TH) => Math.min(0.85, Math.max(0.62, Math.sin(TH * 0.8) / Math.tan(TH) + 0.06)), SIGN_FONT = '500 13px "Instrument Sans", system-ui, sans-serif';
-  hook.th = () => G && [+G.TH.toFixed(2), G.k];
+  // ---- the venue: a seat map seen from above, like a ticket site's, with the stage at the top.
+  // The building is a U: straight sides and a round back, the stage spanning its open end. The floor is a
+  // rectangle in front of the stage, a grid of similar sections for the leaders (zone 0). The lower bowl
+  // (zone 1) is one ring of constant depth around the floor on three sides; the upper bowl (zone 2) is a
+  // second ring outside it. A concourse of constant width separates floor, lower and upper. Ring depths come
+  // from the seat counts at one pitch. Each group takes a run of sections in every zone, sized by its seats,
+  // in the same order (clockwise from the stage's left), so a group reads as a wedge from the floor outward.
+  // Positions on a ring are measured by phi, the length along a reference row in the middle of the ring, so
+  // the aisles between sections run straight out from the floor: rectangles on the sides, wedges on the curve.
+  const SIGN_FONT = '500 13px "Instrument Sans", system-ui, sans-serif', SIGN_H = 17;
+  const VENUE = ['Floor', 'Lower bowl', 'Upper bowl'];
+  // the floor may be up to this many times as tall as it is wide
+  const FH_MAX = 2.5;
+  const mctx = document.createElement('canvas').getContext('2d');
+  hook.layoutInfo = () => G && { loose: G.B.loose, sl: G.B.sl, p: G.p, fw: G.B.fw, fh: G.B.fh, floor: [G.B.Rf, G.B.Cc], d1: G.B.Z1 && G.B.Z1.dOut, d2: G.B.Z2 && G.B.Z2.dOut,
+    sections: G.sections.length, stage: G.B.sw, building: G.B.bx1 - G.B.bx0, W: G.W, Wt: G.B.Wt, Ht: G.B.Ht };
+  function ringPoint(R, d, s) {
+    const { x0, x1, y1, yTop, hs, fw } = R, q = Math.PI / 2 * d;
+    if (s <= hs) return [x0 - d, yTop + s, -1, 0];
+    s -= hs;
+    if (s <= q) { const a = s / d; return [x0 - d * Math.cos(a), y1 + d * Math.sin(a), -Math.cos(a), Math.sin(a)]; }
+    s -= q;
+    if (s <= fw) return [x0 + s, y1 + d, 0, 1];
+    s -= fw;
+    if (s <= q) { const a = s / d; return [x1 + d * Math.sin(a), y1 + d * Math.cos(a), Math.sin(a), Math.cos(a)]; }
+    s -= q;
+    return [x1 + d, y1 - s, 1, 0];
+  }
+  // phi (length along the reference row at Rref) to s (length along the row at depth d)
+  function sAt(R, phi, d, Rref) {
+    const { hs, fw } = R, qr = Math.PI / 2 * Rref, qd = Math.PI / 2 * d;
+    if (phi <= hs) return phi;
+    if (phi <= hs + qr) return hs + (phi - hs) * d / Rref;
+    if (phi <= hs + qr + fw) return phi - qr + qd;
+    if (phi <= hs + 2 * qr + fw) return hs + qd + fw + (phi - hs - qr - fw) * d / Rref;
+    return phi - 2 * qr + 2 * qd;
+  }
+  // a polygon with rounded corners at the given points
+  function roundPoly(path, pts, corners, r) {
+    const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    path.moveTo(...mid(pts[0], pts[1]));
+    for (let k = 1; k <= n; k++) {
+      const p0 = pts[k % n], p1 = pts[(k + 1) % n];
+      if (corners.has(k % n)) path.arcTo(p0[0], p0[1], p1[0], p1[1], r); else path.lineTo(p0[0], p0[1]);
+    }
+    path.closePath();
+  }
+  // largest-remainder split of n into parts proportional to w, each part at most cap
+  function split(n, w, cap) {
+    const tot = w.reduce((a, b) => a + b, 0) || 1, want = w.map((x) => x * n / tot), take = want.map((x, j) => Math.min(cap ? cap[j] : Infinity, Math.floor(x)));
+    let left = n - take.reduce((a, b) => a + b, 0);
+    const ord = want.map((x, j) => [x - take[j], j]).sort((u, v) => v[0] - u[0]);
+    while (left > 0) { let moved = false; for (const [, j] of ord) { if (left > 0 && (!cap || take[j] < cap[j])) { take[j]++; left--; moved = true; } } if (!moved) break; }
+    return take;
+  }
+  // K sections shared by weight, at least one each
+  function apportion(K, w) {
+    const n = w.length; if (K < n) return null;
+    const tot = w.reduce((a, b) => a + b, 0) || 1, want = w.map((x) => x * K / tot), take = want.map((x) => Math.max(1, Math.floor(x)));
+    let left = K - take.reduce((a, b) => a + b, 0);
+    while (left < 0) { let j = -1, b = Infinity; take.forEach((t, k) => { if (t > 1 && want[k] - t < b) { b = want[k] - t; j = k; } }); if (j < 0) return null; take[j]--; left++; }
+    const ord = want.map((x, j) => [x - take[j], j]).sort((u, v) => v[0] - u[0]);
+    for (let k = 0; left > 0; k = (k + 1) % n) { take[ord[k][1]]++; left--; }
+    return take;
+  }
+  // a zone sign, at most two lines: one line when it fits ("Lower bowl · Leads and managers"), else the venue
+  // name over the zone name ("Upper bowl" / "Associates, professionals and seniors"), else (in a concourse with
+  // room for one line) the zone name alone, else the zone name over two lines
+  const VENUE_FONT = '600 14px "Instrument Sans", system-ui, sans-serif';
+  function signW(lines) {
+    return Math.max(...lines.map((t, k) => { mctx.font = k === 0 && lines.length === 2 && VENUE.includes(t) ? VENUE_FONT : SIGN_FONT; return mctx.measureText(t).width; }));
+  }
+  function signLines(z, room, oneLine) {
+    mctx.font = SIGN_FONT;
+    const name = D.zones[z].name, full = VENUE[z] + ' · ' + name, wd = (t) => mctx.measureText(t).width;
+    if (wd(full) <= room) return [full];
+    if (!oneLine && wd(name) <= room) return [VENUE[z], name];
+    if (wd(name) <= room) return [name];
+    const words = name.split(' ');
+    let best = null;
+    for (let k = 1; k < words.length; k++) { const l = [words.slice(0, k).join(' '), words.slice(k).join(' ')], w = Math.max(wd(l[0]), wd(l[1])); if (!best || w < best[1]) best = [l, w]; }
+    return best ? best[0] : [name];
+  }
+
+  // the plan for a pitch p, a floor width fw and a floor grid of Rf rows by Cc columns, in coordinates with
+  // the floor's top center at 0,0
+  function planVenue(p, fw, I, Rf, Cc, loose, lead = 0) {
+    const { order, nz, Nz, Zc, narrow, labW } = I, rings = Zc === 3;
+    const A = narrow ? Math.max(4, 1.8 * p) : Math.max(6, 2.2 * p), AG = A + (narrow ? 3 : 5), pad = p * 0.5 + (narrow ? 1.2 : 2);
+    const CON = narrow ? SIGN_H + 8 : SIGN_H + 13, WALK = narrow ? 8 : 10;
+    // the floor: Cc columns of seats, filled column by column from the stage's left. Each group's section is as
+    // tall as its seats need, so every floor section is full; a group that does not fit the rest of a column
+    // carries on at the top of the next one (when both parts have at least three rows, else it moves whole).
+    const n0 = nz[0], ids = order.map((g, s) => s).filter((s) => n0[s] > 0);
+    if (!ids.length) return null;
+    const cw = (fw - (Cc - 1) * A) / Cc, sc = Math.floor((cw - 2 * pad) / p) + 1;
+    if (sc < (loose ? 2 : narrow ? 9 : 12)) return null;
+    const rowsOf = (m) => Math.ceil(m / sc), hOf = (r) => (r - 1) * p + 2 * pad;
+    const flow = (Hc) => {
+      const out = []; let col = 0, y = 0;
+      for (const s of ids) {
+        let left = rowsOf(n0[s]), seats = n0[s];
+        while (left > 0) {
+          if (col >= Cc) return null;
+          const room = Math.floor((Hc - y - 2 * pad) / p) + 1;
+          if (room >= left) { out.push({ s, col, ya: y, r: left, m: seats }); y += hOf(left) + A; left = 0; break; }
+          if (room >= 3 && left - room >= 3) { const m = Math.min(seats, room * sc); out.push({ s, col, ya: y, r: room, m }); seats -= m; left -= room; }
+          col++; y = 0;
+        }
+      }
+      return out;
+    };
+    let lo = hOf(3), hi = hOf(ids.reduce((t, s) => t + rowsOf(n0[s]), 0)) + ids.length * A, fl = flow(hi);
+    if (!fl) return null;
+    for (let it = 0; it < 24; it++) { const m = (lo + hi) / 2, f = flow(m); if (f) { hi = m; fl = f; } else lo = m; }
+    const fh = Math.max(...fl.map((c) => c.ya + hOf(c.r)));
+    // a floor close to square, wider than it is tall rather than a column of slivers
+    if (!loose && rings && (fh > fw * FH_MAX || fh < fw * 0.35)) return null;
+    const usedC = Math.max(...fl.map((c) => c.col)) + 1;
+    if (!loose && usedC < Cc) return null;
+    // no column ends far short of the others, which would leave a dark patch on the floor
+    const colH = (c) => Math.max(0, ...fl.filter((u) => u.col === c).map((u) => u.ya + hOf(u.r)));
+    if (!loose && Math.min(...Array.from({ length: usedC }, (_, c) => colH(c))) < fh * 0.85) return null;
+    // the first column fills from the stage down, the others from the back up, so the floor follows the bowls'
+    // clockwise order: the first groups at the stage's left, the middle ones at the back, the last ones at the
+    // stage's right
+    const cells = fl.map((c) => { const h = hOf(c.r), flip = c.col > 0; return { s: c.s, col: c.col, m: c.m, xa: -fw / 2 + c.col * (cw + A), ya: flip ? fh - c.ya - h : c.ya, w: cw, h }; });
+    const ch = 0, sr = 0;
+    // the bowls' straight sides run up to the stage, level with its front; the floor sits one gap below it
+    lead = Math.max(CON, 12 + SIGN_H + (narrow ? 0 : 1));
+    // the bowls' straight sides run past the floor's front by lead, beside an open pit in front of the stage
+    const R = { x0: -fw / 2, x1: fw / 2, y1: fh, yTop: -lead, hs: fh + lead, fw };
+    const ring = (z, dIn) => {
+      const n = nz[z], N = Nz[z], runsIdx = order.map((g, s) => s).filter((s) => n[s] > 0);
+      if (!N) return { z, R, dIn, dOut: dIn, rows: [], runs: [], Rref: dIn + 1, Phi: 1 };
+      let Rref = dIn + 10;
+      for (let it = 0; it < 3; it++) { const Phi = 2 * R.hs + fw + Math.PI * Rref; Rref = dIn + N * p * p / (Phi * 0.8) / 2; }
+      const Phi = 2 * R.hs + fw + Math.PI * Rref, target = narrow ? 50 : 74;
+      const Kz = Math.max(Math.ceil(runsIdx.length * 1.5), Math.round(Phi / target)), cz = apportion(Kz, runsIdx.map((s) => n[s]));
+      const usable = Phi - (runsIdx.length - 1) * AG;
+      // a run's length follows its seats; a small group's one section is never much shorter than the others
+      const wt = runsIdx.map((s, j) => Math.max(n[s] / N, 0.8 * cz[j] / Kz)), wsum = wt.reduce((a, b) => a + b, 0);
+      const runs = []; let phi = 0;
+      runsIdx.forEach((s, j) => {
+        const L = usable * wt[j] / wsum, m = cz[j], sub = (L - (m - 1) * A) / m, subs = [];
+        for (let u = 0; u < m; u++) { const a = phi + u * (sub + A); subs.push({ pa: a, pb: a + sub, caps: [] }); }
+        runs.push({ s, n: n[s], pa: phi, pb: phi + L, subs });
+        phi += L + AG;
+      });
+      const rows = []; let d = dIn + pad, guard = 0;
+      while (runs.some((r) => r.subs.reduce((a, sb) => a + sb.caps.reduce((x, y) => x + y, 0), 0) < r.n)) {
+        if (guard++ > 600) return null;
+        rows.push(d);
+        runs.forEach((r) => r.subs.forEach((sb) => { const len = sAt(R, sb.pb, d, Rref) - sAt(R, sb.pa, d, Rref) - 2 * pad; sb.caps.push(Math.max(0, Math.floor(len / p) + 1)); }));
+        d += p;
+      }
+      return { z, R, dIn, dOut: rows[rows.length - 1] + pad, rows, runs, Rref, Phi };
+    };
+    let Z1 = null, Z2 = null, dOut = 0;
+    if (rings) {
+      Z1 = ring(1, CON); if (!Z1) return null;
+      Z2 = ring(2, Z1.dOut + CON); if (!Z2) return null;
+      dOut = Z2.dOut;
+    }
+    // signs: the floor's in the gap before it, the lower bowl's in the back concourse, the upper bowl's in the
+    // walkway behind it
+    const sl = [];
+    let gF = lead;
+    if (rings) {
+      sl[0] = signLines(0, fw + 2 * Z1.dIn - 16, true); if (!loose && sl[0].length > 1) return null;
+      const chord = (r, yy) => 2 * Math.sqrt(Math.max(0, r * r - yy * yy));
+      const m1 = Z1.dOut + CON / 2, room1 = fw + chord(Z1.dOut + CON, m1 + SIGN_H / 2) - 20;
+      sl[1] = signLines(1, room1, true);
+      if (!loose && sl[1].length > 1) return null;
+    }
+    const sw = fw + 2 * (rings ? dOut : 0), sh = narrow ? 30 : Math.max(36, Math.min(54, sw * 0.07));
+    const gTop = 0, yStageTop = -lead - sh, by0 = yStageTop - WALK;
+    let WALK_B = 16, sy2 = 0;
+    if (rings) {
+      // the upper bowl's sign sits in the walkway behind the back of the ring: clear of the ring's outer row at
+      // its corners, and inside the building's round back at its foot, which sets how deep the walkway is
+      const rad = dOut + WALK, ringY = (x) => (Math.abs(x) <= fw / 2 ? fh + dOut : fh + Math.sqrt(Math.max(0, dOut * dOut - Math.pow(Math.abs(x) - fw / 2, 2))));
+      const fit = (lines) => {
+        const w = signW(lines) + 14, hb = lines.length * SIGN_H, q = (w - fw) / 2;
+        if (q >= rad - 2) return null;
+        const ty = Math.max(fh + dOut + 6, ringY(w / 2) + 5), yb = ty + hb;
+        const by = Math.max(yb + 7, yb - Math.sqrt(rad * rad - Math.max(0, q) * Math.max(0, q)) + rad);
+        return { lines, WALK_B: by - fh - dOut, sy: ty + hb / 2 };
+      };
+      let f = null;
+      const nm = D.zones[2].name;
+      for (const ls of [[VENUE[2] + ' · ' + nm], [VENUE[2], nm]]) { const g = fit(ls); if (g && (!f || g.WALK_B < f.WALK_B - 4)) f = g; }
+      if (!f) { const two = signLines(2, 0, true); f = fit(two) || { lines: two, WALK_B: 2 * SIGN_H + 20, sy: fh + dOut + SIGN_H + 10 }; }
+      sl[2] = f.lines; WALK_B = f.WALK_B; sy2 = f.sy;
+    }
+    const bx0 = -fw / 2 - dOut - WALK, bx1 = -bx0, by1 = fh + dOut + WALK_B;
+    // group names: outside the building at the middle of the group's upper-bowl run on desktop, inside the
+    // upper ring on a phone
+    const anchors = order.map((g, s) => {
+      let pt = null;
+      if (rings) for (const Z of [Z2, Z1]) {
+        const r = Z.runs.find((u) => u.s === s);
+        if (r) {
+          const ph = (r.pa + r.pb) / 2, [ax, ay, nx, ny] = ringPoint(R, Z.dOut, sAt(R, ph, Z.dOut, Z.Rref));
+          const dm = (Z.dIn + Z.dOut) / 2, [mx, my] = ringPoint(R, dm, sAt(R, ph, dm, Z.Rref));
+          pt = { x: ax, y: ay, nx, ny, mx, my, inside: Z === Z2 }; break;
+        }
+      }
+      if (!pt) { const cs = cells.filter((u) => u.s === s); if (cs.length) { const x = (Math.min(...cs.map((u) => u.xa)) + Math.max(...cs.map((u) => u.xa + u.w))) / 2; pt = { x, y: fh, nx: 0, ny: 1, mx: x, my: fh / 2, inside: false }; } }
+      if (!pt) return null;
+      // on a phone the names sit in rows under the building, in the venue's clockwise order, so none covers a seat
+      const side = narrow ? 'row' : pt.nx < -0.75 ? 'l' : pt.nx > 0.75 ? 'r' : 'b';
+      return { s, ...pt, side };
+    });
+    // a side holds only as many names as its height; the lowest ones join the bottom row
+    ['l', 'r'].forEach((sd) => {
+      const on = () => anchors.filter((a) => a && a.side === sd);
+      const len = () => on().reduce((t, a) => t + labW[a.s][1] + 4, 0);
+      while (on().length && len() > by1 - by0 - 8) { const low = on().sort((u, v) => v.y - u.y)[0]; low.side = 'b'; }
+    });
+    const sideW = (sd) => { const ws = anchors.filter((a) => a && a.side === sd).map((a) => labW[a.s][0]); return ws.length ? Math.max(...ws) + 22 : 2; };
+    let brows = anchors.some((a) => a && a.side === 'b') ? 1 : 0, bhgt = brows ? 34 : 4;
+    const rowsOfNames = [];
+    if (narrow) {
+      let line = [], lwid = 0;
+      anchors.forEach((a) => { if (!a) return; const w = labW[a.s][0]; if (line.length && lwid + w + 6 > I.W - 4) { rowsOfNames.push(line); line = []; lwid = 0; } line.push(a); lwid += w + (line.length > 1 ? 6 : 0); });
+      if (line.length) rowsOfNames.push(line);
+      bhgt = 10 + rowsOfNames.length * 28;
+    }
+    const lw = sideW('l'), rw = sideW('r');
+    const Wt = (bx1 - bx0) + lw + rw, Ht = (by1 - by0) + bhgt + 4;
+    return { loose, p, fw, fh, Rf, Cc, lead, gTop, sc, sr, cw, ch, cells, sl, A, AG, pad, CON, rings, gF, sw, sh, yStageTop, y1: fh, R, Z1, Z2,
+      WALK, WALK_B, sy2, bx0, bx1, by0, by1, anchors, rowsOfNames, lw, rw, bhgt, Wt, Ht };
+  }
+
   function layout() {
     const stage = $('stage'), W = stage.clientWidth || 700, narrow = W < 600;
-    const order = hallOrder(), S = order.length, N = order.reduce((a, g) => a + g.n, 0) || 1;
+    const order = hallOrder(), S = order.length;
     const Zc = D.zones.length, secOf = new Map(order.map((g, s) => [g.name, s]));
-    const nz = D.zones.map(() => new Array(S).fill(0));
-    D.seats.forEach((s, i) => { nz[D.zone[i]][secOf.get(s.group)]++; });
+    // with no level column there is one zone; it fills the floor
+    const nz = [0, 1, 2].slice(0, Zc === 3 ? 3 : 1).map(() => new Array(S).fill(0));
+    D.seats.forEach((s, i) => { nz[Zc === 3 ? D.zone[i] : 0][secOf.get(s.group)]++; });
     const Nz = nz.map((a) => a.reduce((x, y) => x + y, 0));
-    const q = narrow ? QN : QW;
-    // on desktop the hall and its two caption lines fit the first screen
-    const Hmax = narrow ? Math.min(680, Math.round(W * 1.75)) : Math.max(460, Math.min(880, window.innerHeight - (stage.getBoundingClientRect().top + window.scrollY) - 52));
+    const Hmax = narrow ? Math.min(820, Math.round(W * 1.9)) : Math.max(460, Math.min(900, window.innerHeight - 150));
     const labs = [...$('labels').querySelectorAll('.slab')], zlabs = [...$('labels').querySelectorAll('.zlab')];
-    labs.forEach((b) => { b.classList.toggle('wrap2', narrow && b.textContent.length > 11 && b.textContent.includes(' ')); b.style.maxWidth = narrow ? '82px' : ''; b.style.left = '0px'; b.style.top = '0px'; });
-    const sizes = labs.map((b) => [b.offsetWidth, b.offsetHeight]);
-    // zone names are written on the floor: the front one in the gap between the stage and the first row,
-    // the others in the cross aisles. The gap and the aisles are made wide enough for one line of 13 px text.
-    const signs = D.hasLevel, mc = document.createElement('canvas').getContext('2d');
-    mc.font = SIGN_FONT;
-    const zw = D.zones.map((z) => mc.measureText(z.name).width);
-    const solve = (TH, k) => {
-      const P = (r, t) => [r * Math.sin(t), -k * r * Math.cos(t)];
-      let cum = 0; const mids = order.map((g) => { const m = -TH + 2 * TH * (cum + g.n / 2) / N; cum += g.n; return m; });
-      // the stage's front, the floor's inner edge and the gap before the first row, for a hall radius
-      const gapR = GAP / k, aisleR = AISLE / k;
-      const front = (r1) => {
-        const r0 = Math.max(q * r1, signs ? (zw[0] + 28) / (1.8 * TH) + gapR / 2 : 0), so = r0 - gapR;
-        const bottom = -k * so * stageF(TH) + FLOOR_BELOW;
-        return { r0, so, rin: bottom, bottom: bottom + 2 };
-      };
-      function placeNarrow(r1) {
-        // phone: names stack in the top corners, each with a hairline rail that runs down a gutter,
-        // along the back wall and into its section. Lower names take outer rails, so no two cross.
-        const Wl = W / 2 - 2, boxes = [], rw = r1 * 1.012 + 3;
-        const ci = mids.findIndex((m) => Math.abs(m) < 0.2), hc = ci >= 0 ? sizes[ci][1] : 0;
-        if (ci >= 0) boxes.push({ i: ci, a: mids[ci], x: -sizes[ci][0] / 2, y: 0, w: sizes[ci][0], h: hc, ay: 0 });
-        let cy = hc + 6 + k * rw;
-        [-1, 1].forEach((side) => {
-          let y = 0;
-          const ids = order.map((g, i) => i).filter((i) => i !== ci && Math.sign(mids[i]) === side).sort((u, v) => Math.abs(mids[u]) - Math.abs(mids[v]));
-          const col = ids.map((i) => { const [w, h] = sizes[i], b = { i, a: mids[i], x: side < 0 ? -Wl : Wl - w, y, w, h, ay: -1e9 }; y += h + 2; return b; });
-          if (!col.length) return;
-          const edge = side < 0 ? Math.max(...col.map((b) => b.x + b.w)) : Math.min(...col.map((b) => b.x)), n = col.length;
-          col.forEach((b, j) => {
-            b.g = side < 0 ? edge + 6 + (n - 1 - j) * 4 : edge - 6 - (n - 1 - j) * 4;
-            b.R = rw + 4 + j * 3.2;
-            const Rm = rw + 4 + n * 3.2;
-            cy = Math.max(cy, y + 3 + k * Math.sqrt(Math.max(0, Rm * Rm - b.g * b.g)));
-            const ix = side < 0 ? b.x + b.w : b.x;
-            if (Math.abs(ix) < Rm) cy = Math.max(cy, b.y + b.h + 3 + k * Math.sqrt(Math.max(0, Rm * Rm - ix * ix)));
-            boxes.push(b);
-          });
-        });
-        boxes.forEach((b) => { b.y -= cy; if (b.ay === 0) b.ay = b.y; });
-        // the hall itself must fit the width too
-        let hx = 0; for (let j = 0; j <= 40; j++) hx = Math.max(hx, Math.abs(P(r1 * 1.02, -TH - 0.03 + (2 * TH + 0.06) * j / 40)[0]));
-        return { boxes, bad: hx > Wl, mnx: -Wl, mxx: Wl, mny: -cy, mxy: front(r1).bottom };
+    labs.forEach((b) => { b.classList.remove('rot-l', 'rot-r', 'pill'); b.classList.remove('wrap2'); b.style.maxWidth = ''; b.style.transform = ''; b.style.left = '0px'; b.style.top = '0px'; });
+    const labW = labs.map((b) => [b.offsetWidth, b.offsetHeight]);
+    const I = { order, S, nz, Nz, Zc, narrow, labW, W };
+    const FWS = Zc !== 3 ? [0.4, 0.55, 0.7, 0.85] : narrow ? [0.12, 0.16, 0.2, 0.24, 0.3, 0.36, 0.42] : [0.07, 0.09, 0.11, 0.14, 0.17, 0.2, 0.24, 0.28, 0.32, 0.37];
+    // floor columns tried (the first number is unused: the floor's sections are as tall as their seats need)
+    const GRIDS = (Zc !== 3 ? [3, 4, 5, 6, 8] : narrow ? [2, 3] : [2, 3, 4]).map((c) => [0, c]);
+    const LEADS = [0];
+    const tryP = (p, loose) => {
+      let ok = null;
+      for (const f of FWS) for (const [rf, cc] of (loose ? GRIDS.concat([[0, 2], [0, 1]]) : GRIDS)) for (const ld of LEADS) {
+        const pl = planVenue(p, f * W, I, rf, cc, loose, ld);
+        if (pl && pl.Wt <= W - 2 && pl.Ht <= Hmax && (!ok || pl.Wt * pl.Ht < ok.Wt * ok.Ht)) ok = pl;
       }
-      function place(r1) {
-        if (narrow) return placeNarrow(r1);
-        const lr = r1 * 1.012 + 9, boxes = [];
-        order.forEach((g, i) => {
-          const [w, h] = sizes[i], a = mids[i], [ax, ay] = P(lr, a);
-          let x, y;
-          if (Math.abs(a) < 0.2) { x = ax - w / 2; y = ay - h; }
-          else if (a > 0) { x = ax + 1; y = ay - h * 0.75; }
-          else { x = ax - 1 - w; y = ay - h * 0.75; }
-          boxes.push({ i, a, x, y, w, h, ay: y, ax: x });
-        });
-        // a label may not touch the hall: every point of its box stays 5 px clear of the floor
-        const clear = (b) => {
-          for (let u = 0; u <= 4; u++) for (let v = 0; v <= 2; v++) {
-            const px = b.x + b.w * u / 4, py = b.y + b.h * v / 2, rr = Math.hypot(px, py / k), tt = Math.atan2(px, -py / k);
-            if (rr <= r1 * 1.02 + 5 && Math.abs(tt) <= TH + 0.03 + 5 / Math.max(rr, 1) && -py >= 0) return false;
-          }
-          return true;
-        };
-        const ord = [...boxes].sort((u, v) => Math.abs(u.a) - Math.abs(v.a));
-        for (let pass = 0; pass < 3; pass++) {
-          const placed = [];
-          ord.forEach((b) => {
-            let moved = true, guard = 0;
-            while (moved && guard++ < 20) {
-              moved = false;
-              for (const o of placed) {
-                if (b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 1 && o.y < b.y + b.h + 1) { b.y = o.y + o.h + 1; moved = true; }
-              }
-            }
-            // a side label that lands on the wall steps outward, and a leader line joins it to its section
-            if (Math.abs(b.a) >= 0.2) { let g2 = 0; while (!clear(b) && g2++ < 300) b.x += b.a < 0 ? -2 : 2; }
-            placed.push(b);
-          });
-        }
-        let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
-        const add = (x, y) => { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); };
-        for (let j = 0; j <= 40; j++) { const [x, y] = P(r1 * 1.02, -TH - 0.03 + (2 * TH + 0.06) * j / 40); add(x, y); }
-        { const f = front(r1), [sx] = P(f.so, TH); add(sx, f.bottom); add(-sx, f.bottom); }
-        boxes.forEach((b) => { add(b.x, b.y); add(b.x + b.w, b.y + b.h); });
-        return { boxes, mnx, mxx, mny, mxy };
-      }
-      let lo = 40, hi = 4000;
-      for (let it = 0; it < 40; it++) {
-        const m = (lo + hi) / 2, b = place(m);
-        if (!b.bad && b.mxx - b.mnx <= W - 4 && b.mxy - b.mny <= Hmax - 6) lo = m; else hi = m;
-      }
-      const r1 = lo, { r0, so, rin } = front(r1), pl = place(r1);
-      const ox = narrow ? W / 2 : (W - (pl.mxx - pl.mnx)) / 2 - pl.mnx, oy = 4 - pl.mny, H = Math.ceil(pl.mxy - pl.mny + 10);
-      const fK = (a) => Math.sqrt(Math.cos(a) ** 2 + k * k * Math.sin(a) ** 2);
-      // rows for a pitch: each zone takes rows from the front until every section holds its seats
-      function plan(p) {
-        const aw = 1.7 * p, A0 = aw / ((r0 + r1) / 2), Z = [];
-        let r = r0 + p * 0.8;
-        for (let z = 0; z < Zc; z++) {
-          const beta = [-TH]; let c = -TH;
-          nz[z].forEach((n) => { c += A0 + (2 * TH - S * A0) * n / (Nz[z] || 1); beta.push(c); });
-          beta[S] = TH;
-          const fa = order.map((g, s) => fK((beta[s] + beta[s + 1]) / 2));
-          const rows = [], caps = order.map(() => []), have = new Array(S).fill(0);
-          if (Nz[z]) {
-            let guard = 0;
-            while (nz[z].some((n, s) => have[s] < n)) {
-              if (r > r1 - p * 0.4 || guard++ > 4000) return null;
-              rows.push(r);
-              order.forEach((g, s) => { const cp = Math.max(0, Math.floor((r * (beta[s + 1] - beta[s]) - aw) * fa[s] / p)); caps[s].push(cp); have[s] += cp; });
-              r += p;
-            }
-          }
-          Z.push({ beta, rows, caps, zr: rows.length ? [rows[0] - p * 0.5, rows[rows.length - 1] + p * 0.5] : null });
-          if (rows.length) r += signs ? Math.max(p * 1.9, aisleR - p) : p * 1.9;
-        }
-        return { Z, aw };
-      }
-      let pl0 = 0.25, ph = 30, best = null;
-      for (let it = 0; it < 36; it++) { const m = (pl0 + ph) / 2, pz = plan(m); if (pz) { pl0 = m; best = pz; } else ph = m; }
-      const p = Math.min(pl0, 16);
-      return { TH, k, r1, r0, so, rin, pl, ox, oy, H, p, plan: best || plan(p) };
+      return ok;
     };
+    // the largest pitch that fits; a small file that fits no tidy plan gets a looser one
     let best = null;
-    (narrow ? [0.56, 0.62, 0.7, 0.78, 0.88, 0.98] : [0.56, 0.62, 0.7, 0.78, 0.86, 0.94, 1.02]).forEach((th) => (narrow ? [1.15, 1.3, 1.45, 1.6, 1.8] : KS).forEach((kk) => { const s = solve(th, kk); if (s.plan && (!best || s.p > best.p * 1.01)) best = s; }));
-    const { TH, k, r1, r0, so, rin, pl, ox, oy, H, p } = best, { Z, aw } = best.plan;
-    const P = (r, t) => [r * Math.sin(t), -k * r * Math.cos(t)];
-    // seats per row in each zone and section, in proportion to the row's room
+    for (const loose of [false, true]) {
+      let lo = 0.3, hi = 14;
+      for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2, pl = tryP(m, loose); if (pl) { lo = m; best = pl; } else hi = m; }
+      if (best) break;
+    }
+    if (!best) best = tryP(0.3, true) || planVenue(0.3, W * 0.4, I, 0, 2, true);
+    const B = best, p = B.p, R = B.R;
+    const ox = (W - B.Wt) / 2 + B.lw - B.bx0, oy = 4 - B.by0, H = Math.ceil(B.Ht);
+    const T = (x, y) => [ox + x, oy + y];
     const n = D.seats.length;
-    const X = new Float32Array(n), Y = new Float32Array(n), R = new Float32Array(n), TT = new Float32Array(n), DT = new Float32Array(n);
-    const LO = new Float32Array(n), HI = new Float32Array(n), SEC = new Uint8Array(n), UX = new Float32Array(n), UY = new Float32Array(n);
-    const cell = Z.map(() => order.map(() => []));
+    const X = new Float32Array(n), Y = new Float32Array(n), UX = new Float32Array(n), UY = new Float32Array(n), TF = new Float32Array(n);
+    const SEC = new Int16Array(n), RD = new Float32Array(n), RS = new Float32Array(n);
     const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-    D.seats.forEach((s, i) => cell[D.zone[i]][secOf.get(s.group)].push(i));
-    Z.forEach((zz, z) => order.forEach((g, s) => {
-      const list = cell[z][s]; if (!list.length) return;
-      list.sort((a, b) => hash(D.seats[a].seat_id) - hash(D.seats[b].seat_id));
-      const c = zz.caps[s], tot = c.reduce((a, b) => a + b, 0) || 1, want = c.map((x) => x * list.length / tot);
-      const take = want.map(Math.floor); let left = list.length - take.reduce((a, b) => a + b, 0);
-      want.map((w, j) => [w - take[j], j]).sort((u, v) => v[0] - u[0]).forEach(([, j]) => { if (left > 0 && take[j] < c[j]) { take[j]++; left--; } });
+    const cell = nz.map(() => order.map(() => []));
+    D.seats.forEach((s, i) => cell[Zc === 3 ? D.zone[i] : 0][secOf.get(s.group)].push(i));
+    cell.forEach((zz) => zz.forEach((list) => list.sort((a, b) => hash(D.seats[a].seat_id) - hash(D.seats[b].seat_id))));
+    const sections = [], zc = Zc === 3 ? 3 : 1;
+    // the floor: a group's seats shared evenly by its sections, each section's seats spread over the section
+    order.forEach((g, s) => {
+      const mine = B.cells.filter((c) => c.s === s); if (!mine.length) return;
+      const list = cell[0][s], per = mine.map((c) => c.m);
       let ptr = 0;
-      zz.rows.forEach((r, j) => {
-        const m = take[j]; if (!m) return;
-        const half = aw / 2 / r, lo = zz.beta[s] + half, hi = zz.beta[s + 1] - half, dt = (hi - lo) / m;
-        for (let u = 0; u < m && ptr < list.length; u++) {
-          const i = list[ptr++], t = lo + (u + 0.5) * dt, [x, y] = P(r, t);
-          X[i] = ox + x; Y[i] = oy + y; R[i] = r; TT[i] = t; DT[i] = dt; LO[i] = lo; HI[i] = hi; SEC[i] = s;
-          const ux = Math.sin(t), uy = -k * Math.cos(t), ul = Math.hypot(ux, uy); UX[i] = ux / ul; UY[i] = uy / ul;
+      mine.forEach((c, j) => {
+        const path = new Path2D(), [x0, y0] = T(c.xa, c.ya);
+        if (path.roundRect) path.roundRect(x0, y0, c.w, c.h, Math.min(5, c.h / 4)); else path.rect(x0, y0, c.w, c.h);
+        sections.push({ z: 0, s, kind: 'floor', path, xa: c.xa, xb: c.xa + c.w, ya: c.ya, yb: c.ya + c.h });
+        const id = sections.length - 1, m = per[j];
+        if (!m) return;
+        // a part-full section spreads its seats evenly over the whole block, keeping the block's proportions
+        const iw = c.w - 2 * B.pad, ih = c.h - 2 * B.pad;
+        const cols = Math.max(1, Math.min(B.sc, Math.round(Math.sqrt(m * (iw + p) / (ih + p))))), rws = Math.ceil(m / cols);
+        const sx = cols > 1 ? Math.min(iw / (cols - 1), p * 3) : 0, sy = rws > 1 ? Math.min(ih / (rws - 1), p * 3) : 0;
+        const cx = c.xa + c.w / 2 - sx * (cols - 1) / 2, cy = c.ya + c.h / 2 - sy * (rws - 1) / 2;
+        for (let v = 0; v < m; v++) {
+          const i = list[ptr++], r = Math.floor(v / cols), lastRow = r === rws - 1, inRow = lastRow ? m - r * cols : cols, u = v - r * cols;
+          const x = cx + (lastRow ? (cols - inRow) * sx / 2 : 0) + u * sx, y = cy + r * sy;
+          [X[i], Y[i]] = T(x, y); UX[i] = 0; UY[i] = 1; RD[i] = y; RS[i] = x; SEC[i] = id;
+          TF[i] = ((zc - 1) + (B.fh - y) / (B.fh || 1)) / zc;
         }
       });
-    }));
-    const zlast = [...Z].reverse().find((z) => z.zr), rOut = (zlast ? zlast.zr[1] : r1) + p * 0.9;
+    });
+    // the bowls
+    [B.Z1, B.Z2].forEach((Zr) => {
+      if (!Zr || !Zr.rows.length) return;
+      const zi = Zr.z, dI = Zr.rows[0] - B.pad, dO = Zr.dOut, span = Math.max(1e-6, Zr.rows[Zr.rows.length - 1] - Zr.rows[0]);
+      Zr.runs.forEach((run) => {
+        const list = cell[zi][run.s];
+        const cellsR = []; run.subs.forEach((sb, k) => sb.caps.forEach((c, j) => cellsR.push({ k, j, c })));
+        const take = split(list.length, cellsR.map((u) => u.c), cellsR.map((u) => u.c));
+        const ids = run.subs.map((sb) => {
+          const path = new Path2D(), pts = [], N = 16;
+          const sA = (d) => sAt(R, sb.pa, d, Zr.Rref), sB = (d) => sAt(R, sb.pb, d, Zr.Rref);
+          for (let k = 0; k <= N; k++) { const s = sA(dI) + (sB(dI) - sA(dI)) * k / N, [x, y] = ringPoint(R, dI, s); pts.push(T(x, y)); }
+          for (let k = N; k >= 0; k--) { const s = sA(dO) + (sB(dO) - sA(dO)) * k / N, [x, y] = ringPoint(R, dO, s); pts.push(T(x, y)); }
+          roundPoly(path, pts, new Set([0, N, N + 1, 2 * N + 1]), Math.min(5, (dO - dI) / 3));
+          sections.push({ z: zi, s: run.s, kind: 'ring', path, pa: sb.pa, pb: sb.pb, Zr, first: sb.pa < 1, last: sb.pb > Zr.Phi - B.A * 1.5 });
+          return sections.length - 1;
+        });
+        let ptr = 0;
+        cellsR.forEach((u, q) => {
+          const m = take[q]; if (!m) return;
+          const sb = run.subs[u.k], d = Zr.rows[u.j], a = sAt(R, sb.pa, d, Zr.Rref) + B.pad, b = sAt(R, sb.pb, d, Zr.Rref) - B.pad;
+          const len = Math.max(0, b - a), step = m > 1 ? Math.min(len / (m - 1), p * 2.5) : 0, s0 = (a + b) / 2 - step * (m - 1) / 2;
+          for (let v = 0; v < m && ptr < list.length; v++) {
+            const i = list[ptr++], s = s0 + v * step, [x, y, nx, ny] = ringPoint(R, d, s);
+            [X[i], Y[i]] = T(x, y); UX[i] = nx; UY[i] = ny; RD[i] = d; RS[i] = s; SEC[i] = ids[u.k];
+            TF[i] = ((zc - 1 - zi) + (Zr.rows[Zr.rows.length - 1] - d) / span) / zc;
+          }
+        });
+      });
+    });
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px';
     stage.style.minHeight = H + 'px';
-    G = { W, H, dpr, k, TH, r0, so, rin, r1, rOut, p, aw, Z, ox, oy, order, hz: -1, P: (r, t) => { const [x, y] = P(r, t); return [ox + x, oy + y]; }, X, Y, R, TT, DT, LO, HI, SEC, UX, UY, labels: pl.boxes, narrow };
-    // group names over the canvas; zone names on the floor, with a button over each for the click
-    pl.boxes.forEach((b) => { const e = labs[b.i]; e.style.left = (ox + b.x) + 'px'; e.style.top = (oy + b.y) + 'px'; });
-    G.signs = [];
+    G = { W, H, dpr, p, fw: B.fw, B, R, ox, oy, T, order, X, Y, UX, UY, TF, SEC, RD, RS, sections, narrow, hz: -1, signs: [], leaders: [] };
+    // the building: straight sides and a round back
+    const bp = new Path2D(), [bx, by] = T(B.bx0, B.by0), bw = B.bx1 - B.bx0, bhh = B.by1 - B.by0, rad = B.rings ? Math.min(B.Z2.dOut + B.WALK, bw / 2, bhh / 2) : 18;
+    if (bp.roundRect) bp.roundRect(bx, by, bw, bhh, [16, 16, rad, rad]); else bp.rect(bx, by, bw, bhh);
+    G.building = bp;
+    if (B.rings) {
+      mctx.font = SIGN_FONT;
+      [[0, -B.gF / 2 + 2], [1, B.fh + B.Z1.dOut + B.CON / 2], [2, B.sy2]].forEach(([z, y]) => {
+        const lines = B.sl[z], [cx, cy] = T(0, y), w = signW(lines);
+        G.signs.push({ z, cx, cy, lines, w });
+      });
+    }
     zlabs.forEach((e) => {
-      const z = +e.dataset.z, zz = Z[z]; if (!zz || !zz.zr) { e.hidden = true; return; }
-      const prev = Z.slice(0, z).reverse().find((y) => y.zr);
-      const rt = prev ? (prev.zr[1] + zz.zr[0]) / 2 : (so + zz.zr[0]) / 2, w = zw[z];
-      G.signs.push({ z, rt, text: D.zones[z].name, w });
-      const [cx, cy] = G.P(rt, 0), hb = narrow ? 26 : 28;
+      const sg = G.signs.find((u) => u.z === +e.dataset.z); if (!sg) { e.hidden = true; return; }
+      const hb = Math.max(24, sg.lines.length * SIGN_H + 6);
       e.hidden = false;
-      Object.assign(e.style, { left: (cx - w / 2 - 8) + 'px', top: (cy - hb / 2) + 'px', width: (w + 16) + 'px', height: hb + 'px' });
+      Object.assign(e.style, { left: (sg.cx - sg.w / 2 - 8) + 'px', top: (sg.cy - hb / 2) + 'px', width: (sg.w + 16) + 'px', height: hb + 'px' });
     });
+    // group names: outside the building with a short leader on desktop, on the upper ring on a phone
+    const placed = { l: [], r: [], b: [], in: [], row: [] };
+    B.anchors.forEach((a) => { if (a) placed[a.side].push(a); });
+    const [bL, bT] = T(B.bx0, B.by0), [bR, bB] = T(B.bx1, B.by1);
+    const push1d = (items, lo2, hi2) => {
+      items.sort((u, v) => u.c - v.c);
+      for (let k = 1; k < items.length; k++) items[k].c = Math.max(items[k].c, items[k - 1].c + items[k - 1].e / 2 + items[k].e / 2 + 3);
+      const last = items[items.length - 1]; if (last && last.c + last.e / 2 > hi2) { last.c = hi2 - last.e / 2; for (let k = items.length - 2; k >= 0; k--) items[k].c = Math.min(items[k].c, items[k + 1].c - items[k + 1].e / 2 - items[k].e / 2 - 3); }
+      if (items[0] && items[0].c - items[0].e / 2 < lo2) { items[0].c = lo2 + items[0].e / 2; for (let k = 1; k < items.length; k++) items[k].c = Math.max(items[k].c, items[k - 1].c + items[k - 1].e / 2 + items[k].e / 2 + 3); }
+    };
+    ['l', 'r'].forEach((sd) => {
+      const items = placed[sd].map((a) => { const [ax, ay] = T(a.x, a.y), [w, h] = labW[a.s]; return { a, ax, ay, w, h, c: ay, e: h }; });
+      push1d(items, bT, bB);
+      items.forEach((it) => {
+        const lx = sd === 'l' ? bL - 14 - it.w : bR + 14;
+        Object.assign(labs[it.a.s].style, { left: lx + 'px', top: (it.c - it.h / 2) + 'px' });
+        G.leaders.push([sd === 'l' ? bL - 2 : bR + 2, it.ay, sd === 'l' ? bL - 12 : bR + 12, it.c]);
+      });
+    });
+    {
+      const items = placed.b.map((a) => { const [ax] = T(a.x, a.y), [w, h] = labW[a.s]; return { a, ax, w, h, c: ax, e: w }; });
+      push1d(items, 2, W - 2);
+      items.forEach((it) => {
+        Object.assign(labs[it.a.s].style, { left: Math.max(0, Math.min(W - it.w, it.c - it.w / 2)) + 'px', top: (bB + 6) + 'px' });
+        G.leaders.push([it.ax, bB + 1, it.c, bB + 6]);
+      });
+    }
+    // phone: the names in centered rows under the building
+    B.rowsOfNames.forEach((line, r) => {
+      const ws = line.map((a) => labW[a.s][0]), tot = ws.reduce((x, y) => x + y, 0) + 6 * (line.length - 1);
+      let x = (W - tot) / 2;
+      line.forEach((a, k) => { Object.assign(labs[a.s].style, { left: x + 'px', top: (bB + 8 + r * 28) + 'px' }); x += ws[k] + 6; });
+    });
+    {
+      // (unused now) a small dark pill on the group's upper-bowl run
+      const items = placed.in.map((a) => { labs[a.s].classList.add('pill'); const [mx, my] = T(a.mx, a.my), w = labs[a.s].offsetWidth, h = labs[a.s].offsetHeight; return { a, mx, my, w, h }; });
+      const sideOf = (it) => (it.a.nx < -0.75 ? 'l' : it.a.nx > 0.75 ? 'r' : 'b');
+      ['l', 'r'].forEach((sd) => { const its = items.filter((it) => sideOf(it) === sd).map((it) => Object.assign(it, { c: it.my, e: it.h })); push1d(its, bT + 4, bB - 4); its.forEach((it) => { it.my = it.c; }); });
+      const bs = items.filter((it) => sideOf(it) === 'b').map((it) => Object.assign(it, { c: it.mx, e: it.w })); push1d(bs, 2, W - 2); bs.forEach((it) => { it.mx = it.c; });
+      items.forEach((it) => Object.assign(labs[it.a.s].style, { left: Math.max(bL + 2, Math.min(bR - it.w - 2, it.mx - it.w / 2)) + 'px', top: (it.my - it.h / 2) + 'px' }));
+    }
+    labs.forEach((e, s) => { e.hidden = !B.anchors[s]; });
     buildQueues(); buildGrid(); buildLayers();
     $('hhead').style.visibility = '';
   }
 
-  // candidates: a queue from the seat toward its nearer aisle, Offer touching the seat, Applied farthest
+  // candidates: a queue along the seat's row toward the nearer aisle, Offer touching the seat, Applied
+  // farthest; past the row's end the queue turns into the aisle. Each one walks in from a tunnel in the
+  // outer wall: bowl candidates along their aisle to the row; floor candidates come in by the stage, cross the
+  // gap in front of it and go down their aisle.
   function buildQueues() {
-    const g = G, list = [];
+    const g = G, B = g.B, R = g.R, p = g.p, list = [];
+    const wallD = B.rings ? B.Z2.dOut + B.WALK * 0.5 : 0, gapY = -B.lead / 2;
     D.q.forEach((cs, i) => {
-      const z = D.zone[i], beta = g.Z[z].beta, s = g.SEC[i], S = beta.length - 1;
-      // queue toward the nearer aisle, never toward the hall's outer walls
-      let dir = (g.TT[i] - g.LO[i]) <= (g.HI[i] - g.TT[i]) ? -1 : 1;
-      if (dir < 0 && s === 0 && S > 1) dir = 1; else if (dir > 0 && s === S - 1 && S > 1) dir = -1;
-      const aisle = dir < 0 ? beta[s] : beta[s + 1];
-      const edge = dir < 0 ? g.LO[i] - g.DT[i] * 0.2 : g.HI[i] + g.DT[i] * 0.2;
-      const delay = 0.14 * (hash01(i) * 0.9 + (g.r1 - g.R[i]) / (g.r1 - g.r0) * 0.1);
+      const sec = g.sections[g.SEC[i]], delay = 0.14 * (hash01(i) * 0.9 + g.TF[i] * 0.1);
       let up = 0, down = 0;
+      if (sec.kind === 'floor') {
+        const x = g.RS[i], y = g.RD[i], a = sec.xa + B.pad, b = sec.xb - B.pad;
+        const dir = (x - a) <= (b - x) ? -1 : 1, xa = dir < 0 ? sec.xa - B.A / 2 : sec.xb + B.A / 2;
+        // floor candidates come in from the stage's side, down the concourse between the floor and the lower bowl
+        const wallX = xa < 0 ? -B.fw / 2 - B.CON / 2 : B.fw / 2 + B.CON / 2;
+        cs.forEach((c, j) => {
+          let qx = x + dir * (j + 1) * p, qy = y, row = true;
+          if (qx < a - p * 0.4 || qx > b + p * 0.4) { qx = xa; row = false; qy = y + up * p <= sec.yb - B.pad ? y + up++ * p : y - ++down * p; }
+          const [fx, fy] = g.T(qx, qy), pts = [g.T(wallX, gapY), g.T(xa, gapY), g.T(xa, qy)];
+          if (row) pts.push([fx, fy]);
+          list.push(cand(i, c.s, fx, fy, pts, delay, j));
+        });
+        return;
+      }
+      const Zr = sec.Zr, d = g.RD[i], s = g.RS[i];
+      const a = sAt(R, sec.pa, d, Zr.Rref) + B.pad, b = sAt(R, sec.pb, d, Zr.Rref) - B.pad;
+      let dir = (s - a) <= (b - s) ? -1 : 1;
+      // never toward the ends of the ring by the stage
+      if (dir < 0 && sec.first) dir = 1; else if (dir > 0 && sec.last) dir = -1;
+      const phA = dir < 0 ? sec.pa - B.A / 2 : sec.pb + B.A / 2;
       cs.forEach((c, j) => {
-        let t = g.TT[i] + dir * (j + 1) * g.DT[i], r = g.R[i], row = true;
-        // past the row's end the queue turns into the aisle, toward the back; at the back wall it turns toward the stage
-        if (dir * (t - edge) > 0) { t = aisle; row = false; if (g.R[i] + up * g.p <= g.rOut - g.p * 0.6) r = g.R[i] + up++ * g.p; else r = g.R[i] - ++down * g.p; }
-        const [x, y] = g.P(r, t), rs = g.rOut + g.p * 2;
-        const l1 = Math.abs(rs - r) * (1 + (g.k - 1) * Math.abs(Math.cos(aisle))), l2 = row ? Math.abs(t - aisle) * r : 0;
-        list.push({ seat: i, stage: c.s, x, y, r, t, aisle, rs, rv: r, row, l1, l2, d0: delay, j });
+        let qs = s + dir * (j + 1) * p, qd = d, row = true;
+        if (qs < a - p * 0.4 || qs > b + p * 0.4) { row = false; qd = d + up * p <= Zr.dOut - B.pad ? d + up++ * p : d - ++down * p; qs = sAt(R, phA, qd, Zr.Rref); }
+        const [x, y] = ringPoint(R, qd, qs), [fx, fy] = g.T(x, y);
+        const [sx, sy] = ringPoint(R, wallD, sAt(R, phA, wallD, Zr.Rref)), [ax, ay] = ringPoint(R, qd, sAt(R, phA, qd, Zr.Rref));
+        const pts = row ? [g.T(sx, sy), g.T(ax, ay), [fx, fy]] : [g.T(sx, sy), [fx, fy]];
+        list.push(cand(i, c.s, fx, fy, pts, delay, j));
       });
     });
     G.cands = list;
+  }
+  function cand(seat, stage, x, y, pts, d0, j) {
+    const seg = []; let L = 0;
+    for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push(l); L += l; }
+    return { seat, stage, x, y, pts, seg, L, d0, j };
+  }
+  function along(c, dd) {
+    let k = 0;
+    while (k < c.seg.length - 1 && dd > c.seg[k]) { dd -= c.seg[k]; k++; }
+    const f = c.seg[k] ? Math.min(1, dd / c.seg[k]) : 1, a = c.pts[k], b = c.pts[k + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
   }
   function hash01(i) { let h = (i + 1) * 2654435761 >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; }
 
@@ -1067,80 +1303,54 @@ button,input,select{font:inherit;color:inherit}
     if (iE >= 0 && (iF < 0 || touch || dE <= dF + G.p * 0.5)) return iE;
     return iF;
   }
-
+  function sectionAt(x, y) { const k = G.sections.findIndex((sc) => mctx.isPointInPath(sc.path, x, y)); return k < 0 ? null : G.sections[k]; }
 
   // ---- static layers, drawn once per layout or theme
   function layer() { const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'); x.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); return [c, x]; }
-  function floorPath(x) {
-    // the walls and the back wall, cut flat a little below the stage
-    const g = G, [cx, cy] = g.P(0, 0), d = (g.p * 1.1) / g.rOut, a0 = -g.TH - d, a1 = g.TH + d, yb = cy + g.rin;
-    const wall = (a) => { const r = -g.rin / (g.k * Math.cos(a)); return g.P(r, a); };
-    x.beginPath(); x.moveTo(...wall(a0));
-    x.lineTo(...g.P(g.rOut, a0));
-    x.ellipse(cx, cy, g.rOut, g.rOut * g.k, 0, a0 - Math.PI / 2, a1 - Math.PI / 2);
-    x.lineTo(...wall(a1)); x.closePath();
-  }
   function drawShell(x) {
-    const g = G, [cx, cy] = g.P(0, 0), p = g.p;
-    x.fillStyle = C.hall; floorPath(x); x.fill('nonzero');
-    if (C['hall-edge'] && C['hall-edge'] !== 'transparent') { x.strokeStyle = C['hall-edge']; x.lineWidth = 1; floorPath(x); x.stroke(); }
+    const g = G;
+    x.fillStyle = C.hall; x.fill(g.building);
+    if (C['hall-edge'] && C['hall-edge'] !== 'transparent') { x.strokeStyle = C['hall-edge']; x.lineWidth = 1; x.stroke(g.building); }
+    // sections: a lighter floor with a fine edge
+    x.fillStyle = C.sect; x.strokeStyle = C['sect-edge']; x.lineWidth = 1;
+    g.sections.forEach((sc) => { x.fill(sc.path); x.stroke(sc.path); });
     drawStage(x);
-    // a door at the top of every aisle of the back zone
-    const zb = [...g.Z].reverse().find((z) => z.zr);
-    x.fillStyle = C['door-lit']; x.globalAlpha = 0.38;
-    zb.beta.forEach((a) => { const [dx, dy] = g.P(g.rOut - p * 0.15, a); x.beginPath(); x.arc(dx, dy, Math.min(2.6, Math.max(1.4, p * 0.6)), 0, 6.2832); x.fill(); });
-    x.globalAlpha = 1;
-    // leaders from labels that moved off their section
+    // tunnels: a short lit mark in the outer wall at every aisle of the upper bowl
+    const B = g.B;
+    if (B.rings && B.Z2.runs.length) {
+      x.fillStyle = C['door-lit']; x.globalAlpha = 0.3;
+      const dW = B.Z2.dOut + B.WALK * 0.5;
+      B.Z2.runs.forEach((r) => r.subs.forEach((sb) => [sb.pa - B.A / 2, sb.pb + B.A / 2].forEach((ph) => {
+        if (ph < B.A || ph > B.Z2.Phi - B.A * 1.5) return;
+        const [px, py] = g.T(...ringPoint(B.Z2.R, dW, sAt(B.Z2.R, ph, dW, B.Z2.Rref)).slice(0, 2));
+        x.beginPath(); x.arc(px, py, 2, 0, 6.2832); x.fill();
+      })));
+      x.globalAlpha = 1;
+    }
+    // leaders from each group's slice to its name
     x.strokeStyle = C.support; x.lineWidth = 0.8;
-    g.labels.forEach((b) => {
-      if (b.R) {
-        const side = b.a < 0 ? -1 : 1, lx = g.ox + (side < 0 ? b.x + b.w + 2 : b.x - 2), ly = g.oy + b.y + b.h * 0.55, gx = g.ox + b.g;
-        const sg = Math.asin(Math.max(-1, Math.min(1, b.g / b.R))), [, ry] = g.P(b.R, sg);
-        x.beginPath(); x.moveTo(lx, ly); x.lineTo(gx, ly); x.lineTo(gx, ry);
-        x.ellipse(cx, cy, b.R, b.R * g.k, 0, sg - Math.PI / 2, b.a - Math.PI / 2, b.a < sg);
-        x.lineTo(...g.P(g.rOut + 1, b.a)); x.stroke();
-        return;
-      }
-      if (Math.abs(b.y - b.ay) < 3 && (b.ax === undefined || Math.abs(b.x - b.ax) < 3)) return;
-      const [px, py] = g.P(g.rOut + 2, b.a), lx = g.ox + (b.a > 0 ? b.x - 1 : b.x + b.w + 1), ly = g.oy + b.y + b.h * 0.55;
-      x.beginPath(); x.moveTo(px, py); x.lineTo(lx, ly); x.stroke();
-    });
+    g.leaders.forEach(([ax, ay, lx, ly]) => { x.beginPath(); x.moveTo(ax, ay); x.lineTo(lx, ly); x.stroke(); });
   }
   function drawStage(x) {
-    const g = G, [cx, cy] = g.P(0, 0);
-    // the stage: a low platform with a gently curved front, set back from the first row with floor around it
-    const so = g.so, sa = g.TH * 0.8, f = stageF(g.TH);
-    const [xl, yl] = g.P(so, -sa), [xr, yr] = g.P(so, sa), yb = cy - g.k * so * f;
-    x.fillStyle = C.stagef; x.beginPath(); x.moveTo(xl, yl);
-    x.ellipse(cx, cy, so, so * g.k, 0, -sa - Math.PI / 2, sa - Math.PI / 2);
-    x.lineTo(xr, yb); x.lineTo(xl, yb); x.closePath(); x.fill();
+    const g = G, B = g.B, [sx, sy] = g.T(-B.sw / 2, B.yStageTop);
+    const path = new Path2D(); if (path.roundRect) path.roundRect(sx, sy, B.sw, B.sh, [6, 6, 12, 12]); else path.rect(sx, sy, B.sw, B.sh);
+    x.fillStyle = C.stagef; x.fill(path);
     // a faint lit edge along the stage front
-    x.strokeStyle = C['hall-text']; x.globalAlpha = 0.45; x.lineWidth = 1.2; x.beginPath();
-    x.ellipse(cx, cy, so, so * g.k, 0, -sa - Math.PI / 2 + 0.02, sa - Math.PI / 2 - 0.02); x.stroke(); x.globalAlpha = 1;
+    x.strokeStyle = C['hall-text']; x.globalAlpha = 0.5; x.lineWidth = 1.2; x.beginPath();
+    x.moveTo(sx + 16, sy + B.sh - 0.5); x.lineTo(sx + B.sw - 16, sy + B.sh - 0.5); x.stroke(); x.globalAlpha = 1;
     x.fillStyle = C['hall-text']; x.font = SIGN_FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const top = cy - g.k * so;
-    if (yb - top > 19) x.fillText('Stage', cx, (top + yb) / 2 + 2);
+    x.fillText('Stage', sx + B.sw / 2, sy + B.sh / 2 + 1);
   }
-  // zone names along the floor, following the curve of the aisle; the picked one in cream with an amber rule
+  // zone names in the aisles; the picked one in cream with an amber rule, the hovered one brighter
   function drawSigns(x) {
-    if (!G || !G.signs || !G.signs.length) return;
-    const g = G, [cx, cy] = g.P(0, 0), fK = (t) => Math.sqrt(Math.cos(t) ** 2 + g.k * g.k * Math.sin(t) ** 2);
-    const S = (r, t) => { let a = 0; const n = 8, h = t / n; for (let j = 0; j <= n; j++) a += (j === 0 || j === n ? 1 : j % 2 ? 4 : 2) * fK(j * h); return r * a * h / 3; };
-    const tAt = (r, len) => { let t = len / r; for (let j = 0; j < 3; j++) t -= (S(r, t) - len) / (r * fK(t)); return t; };
+    if (!G || !G.signs.length) return;
     x.save(); x.font = SIGN_FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
-    g.signs.forEach((sg) => {
-      const on = sel.zone === sg.z, hov = g.hz === sg.z;
+    G.signs.forEach((sg) => {
+      const on = sel.zone === sg.z, hov = G.hz === sg.z, top = sg.cy - (sg.lines.length - 1) * SIGN_H / 2;
       x.fillStyle = on ? C.cand : hov ? '#DACEC0' : C['hall-text'];
-      let at = -sg.w / 2;
-      for (const ch of sg.text) {
-        const cw = x.measureText(ch).width, t = tAt(sg.rt, at + cw / 2), [px, py] = g.P(sg.rt, t);
-        x.save(); x.translate(px, py); x.rotate(Math.atan2(g.k * Math.sin(t), Math.cos(t))); x.fillText(ch, 0, 0); x.restore();
-        at += cw;
-      }
-      if (on) {
-        const ru = sg.rt - 9.5 / g.k, t0 = tAt(ru, -sg.w / 2), t1 = tAt(ru, sg.w / 2);
-        x.strokeStyle = C.seats; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy, ru, ru * g.k, 0, t0 - Math.PI / 2, t1 - Math.PI / 2); x.stroke();
-      }
+      sg.lines.forEach((t, k) => { x.font = k === 0 && sg.lines.length === 2 && VENUE.includes(t) ? VENUE_FONT : SIGN_FONT; x.fillText(t, sg.cx, top + k * SIGN_H); });
+      x.font = SIGN_FONT;
+      if (on) { const yy = top + (sg.lines.length - 1) * SIGN_H + 10; x.strokeStyle = C.seats; x.lineWidth = 2; x.beginPath(); x.moveTo(sg.cx - sg.w / 2, yy); x.lineTo(sg.cx + sg.w / 2, yy); x.stroke(); }
     });
     x.restore();
   }
@@ -1153,7 +1363,7 @@ button,input,select{font:inherit;color:inherit}
   // waiting for approval a dim amber ring.
   function emptySeat(x, i) {
     const p = Math.min(G.p, 8), k = D.kind[i], X0 = G.X[i], Y0 = G.Y[i];
-    x.fillStyle = C.hall; x.beginPath(); x.arc(X0, Y0, Math.max(1.2, p * 0.5), 0, 6.2832); x.fill();
+    x.fillStyle = C.sect; x.beginPath(); x.arc(X0, Y0, Math.max(1.2, p * 0.5), 0, 6.2832); x.fill();
     if (k === 1) {
       const s = G.L.spr, sz = s.width / G.dpr;
       x.drawImage(s, X0 - sz / 2, Y0 - sz / 2, sz, sz);
@@ -1182,25 +1392,16 @@ button,input,select{font:inherit;color:inherit}
     Object.assign(G.L, { empty: e0, full: f0, final: z0, filled, emptyList: empty });
   }
 
-  // ---- paint the finished hall: veil everything outside the picked group and zone, mark a chosen seat
-  function cellPath(x, z, s) {
-    const g = G, zz = g.Z[z]; if (!zz.zr) return;
-    const [cx, cy] = g.P(0, 0), a0 = zz.beta[s] - 0.003, a1 = zz.beta[s + 1] + 0.003, ri = zz.zr[0] - g.p * 0.4, ro = zz.zr[1] + g.p * 0.4;
-    x.moveTo(...g.P(ri, a0));
-    x.ellipse(cx, cy, ro, ro * g.k, 0, a0 - Math.PI / 2, a1 - Math.PI / 2);
-    x.ellipse(cx, cy, ri, ri * g.k, 0, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
-    x.closePath();
-  }
+  // ---- paint the finished venue: veil every section outside the picked group and zone, mark a chosen seat
   function paint() {
     if (!G || A) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height); ctx.drawImage(G.L.final, 0, 0);
     ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
     if (sel.group || sel.zone >= 0) {
       const s0 = sel.group ? G.order.findIndex((g) => g.name === sel.group) : -1;
-      ctx.save(); floorPath(ctx); ctx.clip();
-      ctx.beginPath(); ctx.rect(0, 0, G.W, G.H);
-      G.Z.forEach((zz, z) => { if (sel.zone >= 0 && z !== sel.zone) return; G.order.forEach((g, s) => { if (s0 >= 0 && s !== s0) return; cellPath(ctx, z, s); }); });
-      ctx.fillStyle = C.veil; ctx.fill('evenodd'); ctx.restore();
+      const keep = new Path2D(); keep.rect(0, 0, G.W, G.H);
+      G.sections.forEach((sc) => { if ((s0 < 0 || sc.s === s0) && (sel.zone < 0 || sc.z === sel.zone)) keep.addPath(sc.path); });
+      ctx.save(); ctx.clip(G.building); ctx.fillStyle = C.veil; ctx.fill(keep, 'evenodd'); ctx.restore();
       drawStage(ctx);
     }
     drawSigns(ctx);
@@ -1217,23 +1418,20 @@ button,input,select{font:inherit;color:inherit}
     }
   }
 
-  // ---- motion: people fill the seats from the back zone toward the stage, the lamps stay on over the
-  // empty seats, then candidates walk down the aisles and queue beside each lamp
+  // ---- motion: people fill the seats from the upper bowl toward the floor, the lamps stay on over the
+  // empty seats, then candidates walk in from the tunnels and queue beside each lamp
   const D1 = 2300, JIT = 300, TRAVEL = 460, T2 = 2250, SPEED = 0.34;
   function run() {
     if (A) cancelAnimationFrame(A.raf);
     A = null; hook.done = false; hook.runs++; hook.ft = []; hook.gaps = [];
     sel.seat = -1; hidePop(); hideTip();
     if (reduce || !G) { finish(); return; }
-    const n = D.seats.length, tS = new Float32Array(n), span = G.rOut - G.r0;
-    for (let i = 0; i < n; i++) tS[i] = D1 * (G.rOut - G.R[i]) / span + JIT * hash01(i * 7 + 3);
+    const n = D.seats.length, tS = new Float32Array(n);
+    for (let i = 0; i < n; i++) tS[i] = D1 * G.TF[i] + JIT * hash01(i * 7 + 3);
     const ordr = Array.from({ length: n }, (_, i) => i).sort((a, b) => tS[a] - tS[b]);
     const [pc, px] = layer(); px.setTransform(1, 0, 0, 1, 0, 0); px.drawImage(G.L.empty, 0, 0); px.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
     const [qc, qx] = layer();
-    const cands = G.cands.map((c) => {
-      const L = c.l1 + c.l2, t0 = T2 + c.d0 * 10000 + c.j * 70, dur = Math.max(700, L / SPEED);
-      return { c, t0, dur, L, done: false };
-    });
+    const cands = G.cands.map((c) => ({ c, t0: T2 + c.d0 * 10000 + c.j * 70, dur: Math.max(700, c.L / SPEED), done: false }));
     const T1end = D1 + JIT + TRAVEL;
     const endAt = Math.max(T1end, ...cands.map((k) => k.t0 + k.dur), 0) + 60;
     A = { start: performance.now(), tS, ordr, pc, px, qc, qx, cands, settled: 0, filledN: 0, arrived: 0, raf: 0, last: 0, T1end, endAt };
@@ -1255,7 +1453,7 @@ button,input,select{font:inherit;color:inherit}
       ctx.drawImage(A.qc, 0, 0);
       ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
       if (t < A.T1end) {
-        // people still walking in from the back
+        // people still walking in from behind their row
         ctx.fillStyle = C.people; const d = G.L.rad * 2.1;
         for (let k = A.settled; k < n; k++) {
           const i = A.ordr[k], u = (t - A.tS[i]) / TRAVEL;
@@ -1274,12 +1472,9 @@ button,input,select{font:inherit;color:inherit}
           if (k.done || t < k.t0) continue;
           const u = Math.min(1, (t - k.t0) / k.dur);
           if (u >= 1) { k.done = true; A.arrived++; candDot(A.qx, k.c, G.L.crad); continue; }
-          const e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), dd = e * k.L, c = k.c;
-          let x, y;
-          if (dd <= k.l1 || !c.row) { const f = k.l1 ? Math.min(1, dd / k.l1) : 1; [x, y] = G.P(c.rs + (c.rv - c.rs) * f, c.aisle); }
-          else { const f = (dd - k.l1) / (k.l2 || 1); [x, y] = G.P(c.r, c.aisle + (c.t - c.aisle) * f); }
+          const e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), [x, y] = along(k.c, e * k.c.L);
           const sz = big + (small * 2 - big) * Math.max(0, (u - 0.75) / 0.25);
-          ctx.globalAlpha = Math.min(1, u * 6) * (0.75 + 0.25 * CAND_A[c.stage]);
+          ctx.globalAlpha = Math.min(1, u * 6) * (0.75 + 0.25 * CAND_A[k.c.stage]);
           ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
         }
         ctx.globalAlpha = 1;
@@ -1336,7 +1531,14 @@ button,input,select{font:inherit;color:inherit}
     if (!G) return;
     if (A) finish();
     const [x, y] = local(e), i = hit(x, y, e.pointerType === 'touch');
-    if (i < 0) return;
+    if (i < 0) {
+      // a click on a section's floor picks its group and zone together; a second click clears them
+      const sc = sectionAt(x, y); if (!sc) return;
+      const g = G.order[sc.s].name, z = D.hasLevel ? sc.z : -1;
+      if (sel.group === g && sel.zone === z) { sel.group = null; sel.zone = -1; } else { sel.group = g; sel.zone = z; }
+      if (sel.seat >= 0) { sel.seat = -1; hidePop(); }
+      afterPick(); return;
+    }
     hideTip();
     if (sel.seat === i) { sel.seat = -1; hidePop(); } else { sel.seat = i; showPop(i); }
     paint();
@@ -1360,7 +1562,7 @@ button,input,select{font:inherit;color:inherit}
     const title = ['Filled seat', 'Open job, hiring now', 'Frozen seat', 'Waiting for approval'][k];
     pop.append(x, el('h3', '', title + ' ' + mask(s.seat_id)));
     pop.append(el('p', 'meta', [s.group, s.department && s.department !== s.group ? s.department : '', s.level, s.location].filter(Boolean).join(' · ')));
-    if (D.hasLevel) pop.append(el('p', 'meta', D.zones[D.zone[i]].name + ' (' + D.zones[D.zone[i]].lv + ')'));
+    if (D.hasLevel) pop.append(el('p', 'meta', VENUE[D.zone[i]] + ' · ' + D.zones[D.zone[i]].name + ' (' + D.zones[D.zone[i]].lv + ')'));
     if (k === 0) {
       const pp = D.pplNote && D.pplNote.byId.get(s.person_id);
       const bits = [mask(s.person_id)];
@@ -1390,8 +1592,9 @@ button,input,select{font:inherit;color:inherit}
     const W = G.W, w = pop.offsetWidth, h = pop.offsetHeight, X0 = G.X[i], Y0 = G.Y[i];
     let left = X0 + 14, top = Y0 - h / 2;
     if (left + w > W - 2) left = X0 - 14 - w;
+    // too narrow for a card beside the seat: above it, or else below it, never over it (a card may hang past the hall)
     if (left < 2) { left = Math.max(2, Math.min(W - w - 2, X0 - w / 2)); top = Y0 - h - 16; if (top < 0) top = Y0 + 16; }
-    top = Math.max(0, Math.min(G.H + 30 - h, top));
+    else top = Math.max(0, Math.min(G.H + 30 - h, top));
     pop.style.left = left + 'px'; pop.style.top = top + 'px';
   }
 
@@ -1408,7 +1611,7 @@ button,input,select{font:inherit;color:inherit}
       '- An open job is an empty seat approved to hire: it has an approved_date, or its status is Approved.',
       '- An empty seat that is not approved is frozen (status Frozen or On hold) or waiting for approval.',
       '- A candidate is someone in line for an open job, at Applied, Screen, Interview or Offer. Rejected, Withdrawn, Declined and Hired are out and are not counted.',
-      '- A zone groups seats by level, the most senior nearest the stage: Managers and leaders (L5 and up), Senior and lead (L3 to L4), Associates and professionals (L1 to L2). A level reads as its number (L3, 3, Level 3 and Grade 3 are all 3), or else by its level word (Associate, Junior or Entry 1, Professional 2, Senior 3, Lead 4, Staff or Manager 5, Principal or Senior Manager 6, Director or Head 7, Senior Director 8, Vice President or VP 9, Senior Vice President or SVP 10, Executive Vice President, EVP or Chief 11; the longest phrase wins, so Senior Manager is 6). A level the page cannot read goes to Senior and lead.', '',
+      '- A zone groups seats by level, the most senior nearest the stage: Leaders (L6 and up) on the floor, Leads and managers (L4 to L5) in the lower bowl, Associates, professionals and seniors (L1 to L3) in the upper bowl. A level reads as its number (L3, 3, Level 3 and Grade 3 are all 3), or else by its level word (Associate, Junior or Entry 1, Professional 2, Senior 3, Lead 4, Staff or Manager 5, Principal or Senior Manager 6, Director or Head 7, Senior Director 8, Vice President or VP 9, Senior Vice President or SVP 10, Executive Vice President, EVP or Chief 11; the longest phrase wins, so Senior Manager is 6). A level the page cannot read goes to Leads and managers.', '',
       '## Two counts from the same files', '',
       '- Seats: ' + fmt(L.seats) + ' = ' + fmt(L.filled) + ' filled + ' + fmt(L.empty) + ' empty.',
       '- Finance counts every empty seat: ' + fmt(L.finance) + '.',
@@ -1452,8 +1655,8 @@ button,input,select{font:inherit;color:inherit}
       '',
       '1. Build seat_ledger.csv with one row per seat and these columns:',
       '   seat_id, group, department, level, zone, status, person_id, furthest_stage, applied, screen, interview, offer, out.',
-      '   status is filled, hiring now, frozen or waiting for approval. zone is Managers and leaders (L5 and up),',
-      '   Senior and lead (L3 to L4) or Associates and professionals (L1 to L2), blank when there is no level column.',
+      '   status is filled, hiring now, frozen or waiting for approval. zone is Leaders (L6 and up), Leads and',
+      '   managers (L4 to L5) or Associates, professionals and seniors (L1 to L3), blank when there is no level column.',
       '   Count candidates only on seats hiring now. furthest_stage is the latest stage of any active candidate,',
       '   in the order Applied, Screen, Interview, Offer, or "No one yet". out counts Rejected, Withdrawn, Declined',
       '   and Hired. Keep every seat; a seat with no group or level stays in.',
@@ -1471,15 +1674,23 @@ button,input,select{font:inherit;color:inherit}
       '3. Build seats_one_pager.pdf: one page, US Letter landscape, in Python (matplotlib is fine). It should look like',
       '   the seats page, using the colors in how_we_count_seats.md:',
       '   - Title "How many seats can you fill?" in a serif, and one line under it: the as-of date and the file names.',
-      '   - Left, about two thirds of the page: the hall seen from above on a dark floor. A fan of curved rows',
-      '     around a low stage with a gently curved front at the bottom, one small dot per seat. One section per',
-      '     group, the biggest in the center, split by straight aisles. Three zones by level split by curved cross',
-      '     aisles: Managers and leaders nearest the stage, then Senior and lead, then Associates and professionals',
-      '     at the back. Leave a clear gap between the stage and the first row. Write each zone name in small text',
-      '     along the aisle in front of its band (the first one in the gap before the first row), add one line',
-      '     under the hall: "The closer to the stage, the more senior.", and name each group along the back wall.',
-      '     Filled seats taupe; empty seats amber; candidates as small cream dots in a short line beside their seat,',
-      '     Offer touching it. No legend box: label in place.',
+      '   - Left, about two thirds of the page: the venue seen from above as a seat map, like a ticket site: a dark',
+      '     U-shaped building (straight sides, round back) with the stage spanning its open end at the top. The floor',
+      '     is a rectangle right in front of the stage, one concourse below it, for Leaders: two to four columns of',
+      '     seats, each group a section as tall as its seats need, the first column filled from the stage down and',
+      '     the others from the back up. The lower bowl is one ring of constant depth around the floor on three sides',
+      '     for Leads and managers; the upper bowl is a second ring outside it for Associates, professionals and',
+      '     seniors. Both rings run up to the stage, their straight sides ending level with it, with no open area',
+      '     between the stage and the floor. Ring depths follow the seat counts at one seat pitch.',
+      '     Keep a concourse of constant width between floor, lower and upper. Bowl sections have rounded corners and are',
+      '     similar in size: rectangles on the straight sides, wedges on the curve, thin aisles between them and wider',
+      '     ones between groups. Each group takes a run of sections in every zone, sized by its seats, in the same order',
+      '     clockwise from the stage\'s left, so a group reads as a wedge from the floor outward. One small dot per seat.',
+      '     Write the zone names small in place ("Floor · Leaders" in front of the floor, "Lower bowl · Leads and',
+      '     managers" in the back concourse, "Upper bowl · Associates, professionals and seniors" in the back walkway),',
+      '     name each group outside the building at the middle of its upper-bowl run, and add one line under the map:',
+      '     "The closer to the stage, the more senior." Filled seats taupe; empty seats amber; candidates as small',
+      '     cream dots queued along the row and into the aisle beside their seat, Offer touching it. No legend box.',
       '   - Right third: three numbers in large type, one under another: N empty seats (what Finance sees), N open',
       '     jobs (what recruiting sees) and N candidates in line; then one line on the frozen and waiting seats between',
       '     the first two, a small table of seats and empty seats by zone and group, the seats hiring now by',
@@ -1521,11 +1732,11 @@ button,input,select{font:inherit;color:inherit}
   // test hooks
   hook.pitch = () => G && +G.p.toFixed(2);
   hook.size = () => G && { w: G.W, h: G.H };
-  hook.pick = (want) => { if (!G) return null; let best = -1, bd = 1e9; const [cx] = G.P(0, 0);
+  hook.pick = (want) => { if (!G) return null; let best = -1, bd = 1e9; const cx = G.W / 2;
     D.q.forEach((qs, i) => { if (qs[0].s !== (want === undefined ? 3 : want)) return; const d = Math.abs(G.X[i] - cx * 1.1) + Math.abs(G.Y[i] - G.H * 0.5); if (d < bd) { bd = d; best = i; } });
     return best < 0 ? null : [G.X[best], G.Y[best]]; };
   hook.filledAt = () => { if (!G) return null; for (let i = 0; i < D.seats.length; i += 97) if (D.kind[i] === 0 && Math.abs(G.Y[i] - G.H * 0.55) < 40) return [G.X[i], G.Y[i]]; return null; };
-  hook.seatOf = (kind, nq, touch) => { if (!G) return null; const [cx] = G.P(0, 0);
+  hook.seatOf = (kind, nq, touch) => { if (!G) return null; const cx = G.W / 2;
     let best = -1, bd = 1e9;
     for (let i = 0; i < D.seats.length; i++) {
       if (D.kind[i] !== kind) continue;

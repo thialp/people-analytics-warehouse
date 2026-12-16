@@ -153,3 +153,110 @@ Clicked through every state at 1440x900, 1280x800 and 390x844, light and dark (p
 - **Phone group-name stack** still takes about 200 px above the hall.
 - **Hall width versus labels on desktop.** Clean leaders cost about 0.12 px of pitch at 1440. Shorter group names, or labels inside the back rows, would win it back.
 - **Canvas seats** have no keyboard path; groups, zones, boxes and links do.
+
+## Round 4 (Dec 16, 2026)
+
+The owner asked for a new level cut and for the hall to become a venue seat map, the kind a ticket site shows, with no brand or copied artwork.
+
+### What changed
+
+1. **New level cut.**
+   - The zones are now Leaders (L6 and up, Principal / Senior Manager and above, 4,527 seats), Leads and managers (L4 to L5, 12,202) and Associates, professionals and seniors (L1 to L3, 14,551).
+   - In `seats/engine.js`, `ZONES`, `ZONE_LEVELS` and `zoneOf` changed: Principal and Senior Manager read as zone 0, and Staff / Manager, Manager and Lead as zone 1.
+   - `seats/test/engine.test.mjs` checks 4,527 / 12,202 / 14,551 and the new word cases. Both test suites pass.
+   - The intake, notices, seat card, caption, counts heading, by-level time-to-fill table, `.md` (words, zone table, ledger zone column, PDF spec), ledger CSV and Claude's tools all follow the new zones. A level the page cannot read goes to Leads and managers, in the lower bowl.
+2. **The hall is a venue map (second pass, after the lead's review).**
+   - **Building:** a U with straight sides and a round back. The stage spans the open end at the top (the full width inside the walls), with nothing beside it but the walls.
+   - **Floor (Leaders):** a rectangle in front of the stage, a grid of similar, nearly square sections in three or four rows, filled column by column from the stage's left. Each group gets at least one section; a part-full section spreads its seats evenly over the block, so there are no slivers.
+   - **Bowls:** the lower bowl (Leads and managers) is one ring of constant depth around the floor on three sides; the upper bowl (Associates, professionals and seniors) is a second ring outside it. Ring depths come from the seat counts at one pitch, so the upper ring is the deepest and outermost. The bowls' straight sides may run up to 110 px past the floor's front, beside an open pit under the stage; the solver uses this to make the venue taller and closer to square.
+   - **Concourses:** one constant width (30 px on desktop, 25 on a phone) separates floor, lower and upper.
+   - **Sections:** about 74 px of row length each (50 on a phone), at least 1.5 per group: rectangles on the sides, wedges on the curve, thin aisles between them, wider aisles at group boundaries. Each group gets a run whose section count follows its seats (at least one), in the same clockwise order in every zone, so a group reads as a wedge from the floor outward (Technology: the centre floor column, the back of the lower bowl, the back of the upper bowl). A small group's single section is kept at no less than 80% of a standard one.
+   - **A layout bug fixed on the way:** each ring ended about one aisle per section short of the stage on the right side, which made the map lopsided. Both sides now end level.
+3. **Labels.** "Stage" on the stage. "Floor · Leaders" sits in front of the floor; "Lower bowl · Leads and managers" in the back concourse and "Upper bowl · Associates, professionals and seniors" in the back walkway, each on one line on desktop. On a phone the lower one reads "Leads and managers" (the concourse is too narrow for the full line) and the upper one wraps in the walkway. On desktop, group names sit outside the building at the middle of each group's upper-bowl run, with a short leader; names longer than 12 characters wrap. On a phone they sit on the upper ring itself, horizontal, in light text with a dark halo, never turned sideways. The caption keeps "The closer to the stage, the more senior."
+4. **Marks and motion.**
+   - **Marks:** every seat is one dot inside its section. Filled seats are taupe; empty seats are amber, with lamps on the open jobs. Candidates are cream and queue along the seat's row toward the nearer aisle, Offer nearest the seat, then turn into the aisle.
+   - **People:** they fill from the outer rows of the upper bowl, through the lower bowl, to the floor.
+   - **Candidates:** floor candidates walk in from a side tunnel along the gap under the stage, then down their aisle. The others walk in from the tunnels, marked as faint dots in the outer wall at each upper-bowl aisle, along the aisle to their row, then along the row. Floor candidates come up from the back wall through a tunnel at their floor aisle.
+5. **Clicks.**
+   - Group names, zone names and seats work as before, and Escape and second clicks clear.
+   - A click on a section's floor, between seats, picks its group and zone together; a second click clears both.
+   - The veil dims every section outside the pick, and the stage stays lit.
+
+### Sizes
+
+| View | Hall | Share of screen | Seat pitch |
+|---|---|---|---|
+| 1440x900 | 903x673 px | 47% | 2.21 px |
+| 1280x800 | 829x527 px | 43% | 1.58 px |
+| 390 phone | 343x402 px | 42% | 0.93 px |
+
+The map is width-bound on desktop (the side group names take about 230 px).
+
+### Checked
+
+- Playwright at 1440, 1280 and 390, light and dark: no console errors, no horizontal scroll, every engine number present (902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, 4,527 / 12,202 / 14,551).
+- Clicks: group, zone, both (Technology on the floor: 1,737 seats, 62 empty), second clicks, Escape, the five seat kinds, hover, data-theme and Play again.
+- Visitor files: zones 88 / 250 / 262, and nothing redraws before Fill the hall. The small 600-seat file fits no tidy plan, so it falls back to a looser one (larger seats); this crash is fixed. Both downloads work, and the .md's PDF spec describes the U, the floor grid and the constant concourses.
+- Frame time on the 390 px page: 1.3 to 1.6 ms mean, worst frame 5.9 ms. Desktop: up to 2.5 ms mean, worst 11.2 ms.
+- Both test suites pass.
+
+### Not sure about
+
+- **1280 is at 43%:** the side group names and the constant concourses bind the width. Names inside the upper ring on desktop too, as on the phone, would add about 0.3 px of pitch.
+- **The pit under the stage:** the bowls' sides run past the floor's front, leaving an open area between the stage and the floor. It makes the venue taller but is about 100 px of dark floor on desktop.
+- **Floor density:** floor sections are equal blocks, so a small group's section (Legal & Compliance, 107 leaders) is visibly sparser than Technology's.
+- **Phone:** labels on the ring cover a few seats, and the upper-bowl sign takes three lines.
+
+## Detail check, round 4 (Dec 16, 2026)
+
+Checked at 1440x900, 1280x800 and 390x844, light and dark (prefers-color-scheme and `data-theme` both ways). I clicked through every state, ran the visitor flow with `test_files/`, read the full .md and checked the ledger CSV.
+
+### Lead decisions
+
+1. **No pit.**
+   - The floor sits right under the stage, with one concourse gap that holds "Floor · Leaders".
+   - Both bowls run up to the stage, so their straight sides end level with it.
+   - The freed height went to the floor. It is now laid out as columns of seats: two to four columns, and each group's section is exactly as tall as its seats need. A group continues at the top of the next column only when both parts have at least three rows.
+   - The floor may now be up to 2.5 times as tall as it is wide (was about square). The building got taller and narrower, and seat pitch went up:
+
+   | View | Before | After |
+   |---|---|---|
+   | 1440 | 903x673, 2.21 px | 903x700, 2.42 px |
+   | 1280 | 829x527, 1.58 px | 829x641, 2.10 px |
+
+   - A plan where one floor column ends well short of the others is rejected, so the floor has no dark patch.
+   - Floor candidates now enter by the stage and come down the concourse beside the floor. Before, they crossed the bowls from the outer wall.
+2. **Phone labels.**
+   - Group names no longer sit on the ring. They sit in two centered rows under the building, in the venue's clockwise order (Legal & Compliance, People, Finance, Product / Operations, Technology, Commercial, Marketing). Each is a 24 px-tall button, and a tap lights the group's wedge.
+   - Every zone sign is at most two lines. Where the one-line form does not fit, the sign is "Upper bowl" in 14 px semibold over the zone name in 13 px.
+   - The walkway behind the upper bowl is now sized so the sign clears the ring's corners and sits inside the building's round back.
+   - The lower-bowl sign reads "Leads and managers" wherever the back concourse is too short for "Lower bowl · Leads and managers": on the phone, and at 1280 and 1440 with the taller floor.
+3. **Desktop side labels on one line.** No group name wraps anymore. "Legal & Compliance" is one line at 1440 and 1280.
+4. **Wedges and small groups.**
+   - The first floor column fills from the stage down; the other columns fill from the back up. Picked groups now read as wedges:
+     - Legal & Compliance: floor top-left, bowls top-left.
+     - Operations: floor bottom-left, bowls back-left.
+     - Technology: middle floor column, back of both bowls.
+     - Marketing: floor top-right, bowls top-right.
+   - Before, Marketing's floor seats sat at the bottom right, under the other groups.
+   - Small groups' floor sections are full blocks sized to their seats (Legal & Compliance is a short block of full rows), so none looks empty.
+
+### Other findings and fixes
+
+5. **Phone seat card covered the seat.** The card was clamped back up over the tapped seat, so a second tap hit the card. When there is no room beside the seat, the card now goes above or below it and may hang past the hall. All five seat kinds open on tap and close on a second tap.
+6. **.md PDF spec.** It still described the floor as a grid of similar sections in front of the stage. It now describes the floor columns, the floor one concourse below the stage, and the bowls ending level with the stage. Zone names and ranges match the new cut everywhere: Leaders L6 and up 4,527; Leads and managers L4 to L5 12,202; Associates, professionals and seniors L1 to L3 14,551. The by-level time to fill is 63 / 51 / 37 days.
+
+### Checked and clean
+
+- No console errors and no horizontal scroll.
+- Every engine number shows: 902, 1,275, 252, 121, 3,090, 185, 97, 43 days, 92.1%, zones 4,527 / 12,202 / 14,551. Technology with Leaders: 1,737 seats, 62 empty.
+- No text under 13 px. The word scan is clean ("landscape" is the PDF page orientation).
+- Visitor files: zones 88 / 250 / 262, nothing redraws before Fill the hall, the CSV has 600 rows, and the .md asks for both outputs.
+- Frame time on the 390 px page: 1.3 to 2.1 ms mean, worst frame 4.3 to 10.5 ms. Desktop is at most 2.6 ms mean; the worst frame was 16.2 ms, once.
+
+### Left for the owner
+
+- **Phone pitch is 0.79 px** (was 0.93 with the pit). The open pit had been what made the phone hall taller; a taller floor does not help on a 343 px-wide U.
+- **Group names on the phone are not in place.** They are a row under the map, and the lit wedge shows where a group sits. A leader line from each name would cross the building.
+- **The lower-bowl sign is the zone name alone** wherever the back concourse is short ("Leads and managers"). That covers the phone and both desktop widths. A wider concourse would fit "Lower bowl · Leads and managers" but costs pitch.
+- **The 600-seat visitor file uses the looser fallback plan.** It is readable but less tidy: the curved sections are uneven, and queues run into the concourses.

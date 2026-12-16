@@ -85,12 +85,14 @@
     });
   }
 
-  // Three zones by level for the hall, the most senior nearest the stage (dashboard #5's bands with
-  // L5-L6 and L7+ merged), named after Arcadia's level names (data/raw/dim_job_level.csv).
-  // A level reads as its number when it has one (L3, 3, Level 3, Grade 3, G3, Band 3), or else by a
-  // level word (Manager, Director, Senior, Associate...). zoneOf returns 0, 1 or 2, or -1 when neither reads.
-  const ZONES = ["Managers and leaders", "Senior and lead", "Associates and professionals"];
-  const ZONE_LEVELS = ["L5 and up", "L3 to L4", "L1 to L2"];
+  // Three zones by level for the hall, laid out like a venue: the floor right in front of the stage holds
+  // the leaders (L6 and up: Principal / Senior Manager and above), the lower bowl leads and managers
+  // (L4 to L5), the upper bowl associates, professionals and seniors (L1 to L3). Names follow Arcadia's
+  // level names (data/raw/dim_job_level.csv). A level reads as its number when it has one (L3, 3, Level 3,
+  // Grade 3, G3, Band 3), or else by a level word (Manager, Director, Senior, Associate...).
+  // zoneOf returns 0, 1 or 2, or -1 when neither reads.
+  const ZONES = ["Leaders", "Leads and managers", "Associates, professionals and seniors"];
+  const ZONE_LEVELS = ["L6 and up", "L4 to L5", "L1 to L3"];
   // longest phrases first, so "Senior Manager" reads as a manager and "Senior Director" as a director
   const LEVEL_WORDS = [
     [/\b(executive vice president|evp|chief|c-level)\b/, 11], [/\b(senior vice president|svp)\b/, 10],
@@ -108,7 +110,7 @@
   }
   function zoneOf(level) {
     const n = levelNumber(level);
-    return n === null ? -1 : n >= 5 ? 0 : n >= 3 ? 1 : 2;
+    return n === null ? -1 : n >= 6 ? 0 : n >= 4 ? 1 : 2;
   }
 
   const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
