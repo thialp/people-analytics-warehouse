@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many seats can you fill?</title>
+<meta name="claude:search" content="A page that counts seats and people from the same files. It puts four lists together by position ID (seats, people, candidates and fills) and draws a dark concert hall seen from above, one dot per seat: three zones by level with the most senior nearest the stage, one section per group. People fill the seats from the back, the open jobs keep an amber lamp on, and candidates walk down the aisles to queue beside each one. Finance sees 1,275 empty seats and recruiting sees 902 open jobs on a synthetic sample from a fictional company, Arcadia Systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
+<style>
+/* Stage: house lights' warm stone page and dark hall. One color per file:
+   Seats amber (the empty seats and their lamps), People taupe (the filled seats),
+   Candidates cream (the queues), Fills sage (the time-to-fill curve, on the page). */
+:root{
+  --field:#F1ECE4; --paper:#F8F5EF; --head:#3A2E26; --ink:#4B3F36; --soft:#76695E; --support:#B8AA99;
+  --accent:#A86A12; --line:rgba(58,46,38,.14); --veil:rgba(44,38,34,.74);
+  --door-frame:#C9BBA8; --door-leaf:#4B3F36;
+  /* the hall stays dark in both modes */
+  --hall:#2C2622; --hall-edge:transparent; --slot:#3D3530; --stagef:#3A322C; --hall-text:#ABA092; --door-lit:#F7E7C8;
+  /* file colors: on the hall, and their ink on the page */
+  --seats:#F4B860; --seats-ink:#A86A12; --glow:244,184,96;
+  --people:#8E7F6F; --people-ink:#7A6B5C;
+  --cand:#FFF2DA;
+  --fills:#6F7D5E; --fills-ink:#5E6B4E;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --field:#1C1815; --paper:#24201C; --head:#F1E7DA; --ink:#DACEC0; --soft:#ABA092; --support:#6E6157;
+    --accent:#E8AE58; --line:rgba(241,231,218,.12);
+    --door-frame:#2E2823; --door-leaf:#9A8B7C;
+    --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --slot:#413933; --stagef:#3D352F;
+    --seats-ink:#E8AE58; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --field:#1C1815; --paper:#24201C; --head:#F1E7DA; --ink:#DACEC0; --soft:#ABA092; --support:#6E6157;
+  --accent:#E8AE58; --line:rgba(241,231,218,.12);
+  --door-frame:#2E2823; --door-leaf:#9A8B7C;
+  --hall:#2F2924; --hall-edge:rgba(241,231,218,.13); --slot:#413933; --stagef:#3D352F;
+  --seats-ink:#E8AE58; --people-ink:#B3A391; --fills:#A3B18C; --fills-ink:#B5C29F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--field);color:var(--ink)}
+body{font-family:"Instrument Sans",system-ui,sans-serif;font-size:16px;line-height:1.55;overflow-x:clip}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;color:var(--head)}
+h2{font-size:clamp(28px,3.2vw,38px)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(20px,6vw,96px)}
+.lede{color:var(--soft);max-width:40em;margin:8px 0 0}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.solid{background:var(--head);border-color:var(--head);color:var(--field)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;height:64px;gap:12px}
+.mark{font-size:14px;color:var(--soft)}
+.door{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--ink)}
+.door .panel{transform-origin:5px 4px;transform-box:view-box;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.door:hover .panel,.door:focus-visible .panel{transform:perspective(60px) rotateY(58deg)}
+
+/* hero */
+.hero{display:grid;gap:22px;padding-block:8px}
+.hero h1{font-size:clamp(44px,5vw,68px);line-height:1}
+.hero .lede{font-size:clamp(18px,1.5vw,20px);line-height:1.45;color:var(--ink);max-width:30ch;margin-top:14px}
+.privacy{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
+.does{font-size:15px;line-height:1.5;color:var(--ink);max-width:40ch;margin:14px 0 0}
+.sel{container-type:inline-size}
+.files{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:10px}
+/* two boxes a row once each box has room for its name and tag on one line */
+@container (min-width:336px){.files{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.drop{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 10px 9px;border:1.5px dashed var(--support);border-radius:14px;background:var(--paper);cursor:pointer}
+.drop.req{border-style:solid}
+.drop.over{border-color:var(--accent);border-style:solid}
+.drop.new{border-color:var(--head);border-style:solid}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .bh{display:flex;flex-wrap:nowrap;align-items:baseline;gap:8px;line-height:1.2;white-space:nowrap}
+.drop .bn{font-weight:600;font-size:15px;color:var(--head)}
+.drop .opt{font-size:13px;color:var(--soft)}
+.drop .what{font-size:13px;line-height:1.35;color:var(--ink);margin-top:3px}
+.drop .cols{font-family:var(--mono);font-size:13px;line-height:1.4;color:var(--soft);overflow-wrap:anywhere}
+.drop .fl{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.drop .fn{font-size:13px;line-height:1.3;color:var(--soft);overflow-wrap:anywhere}
+.drop.empty .chip{opacity:.4}
+.drop .fn .nw{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.drop .fn.user{color:var(--head);font-weight:500}
+.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.chip{flex:0 0 auto;display:block;width:27px;height:18px}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+.run .hint{font-size:13px;color:var(--soft)}
+.foot{font-size:13px;color:var(--soft);margin:8px 0 0;max-width:52ch}
+.foot a{text-underline-offset:3px}
+.notices{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:13px;color:var(--ink)}
+.notices li{padding:6px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.notices li b{font-weight:600;color:var(--head)}
+.intake{font-size:15px;line-height:1.5;color:var(--ink);margin:14px 0 0;max-width:52ch}
+.maps{display:grid;gap:6px;margin-top:10px;font-size:14px;color:var(--soft)}
+.maps .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.maps .mv{font-family:var(--mono);color:var(--ink)}
+.maps select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--paper);padding:0 8px}
+
+.hallcol{position:relative}
+.hhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-14px;position:relative;z-index:2}
+.again{font-size:14px;min-height:44px;color:var(--soft)}
+.stage{position:relative;min-height:420px;touch-action:manipulation}
+.stage canvas{display:block;width:100%;cursor:default}
+.stage canvas.pt{cursor:pointer}
+.labels{position:absolute;inset:0;pointer-events:none}
+.slab,.zlab{position:absolute;pointer-events:auto;background:none;border:0;padding:5px 4px;margin:0;font-size:13px;font-weight:500;line-height:1.2;color:var(--soft);cursor:pointer;white-space:nowrap;border-radius:4px;text-align:left}
+.zlab{font-size:13px;color:var(--ink);transform-origin:50% 50%}
+.slab.wrap2{white-space:normal}
+.slab:hover,.zlab:hover{color:var(--head)}
+.slab[aria-pressed="true"],.zlab[aria-pressed="true"]{color:var(--head);text-decoration:underline;text-decoration-color:var(--seats-ink);text-decoration-thickness:2px;text-underline-offset:4px}
+.cap{text-align:center;font-size:14px;color:var(--soft);margin:4px 0 0;min-height:22px}
+.cap .k{color:var(--ink);font-weight:500}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap;box-shadow:0 2px 10px rgba(30,24,20,.14)}
+.pop{position:absolute;z-index:4;width:min(270px,calc(100% - 8px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 28px rgba(30,24,20,.2)}
+.pop h3{font-family:"Instrument Sans",system-ui,sans-serif;font-size:15px;font-weight:600}
+.pop .meta{color:var(--soft);font-size:13px;margin:2px 0 0}
+.pop .q{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:8px}
+.pop .st{color:var(--soft);font-size:13px}
+.pop .ids{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.pop .out{font-size:13px;color:var(--soft);margin:8px 0 0}
+.pop .x{position:absolute;top:2px;right:2px;min-height:32px;min-width:32px;background:none;border:0;cursor:pointer;color:var(--soft);font-size:18px;line-height:1}
+@media (min-width:900px){
+  .hero{grid-template-columns:4fr 8fr;grid-template-areas:"t z" "s z";grid-template-rows:auto 1fr;column-gap:clamp(40px,4.5vw,80px);row-gap:18px;align-items:start;padding-top:12px}
+  .htxt{grid-area:t;padding-top:22px}.sel{grid-area:s}.hallcol{grid-area:z}
+}
+
+/* counts */
+.counts{padding-block:64px 8px}
+.cfilter{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-bottom:18px;font-size:15px;color:var(--soft)}
+.cfilter .g{font-family:"Instrument Serif",Georgia,serif;font-size:26px;color:var(--head)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;max-width:860px;margin:0 auto;text-align:center}
+.two .big{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:clamp(52px,7vw,84px);line-height:1;color:var(--head)}
+.two p{margin:8px 0 0;font-size:17px}
+.two .who{border-top:2px solid var(--seats-ink);padding-top:16px}
+.gapline{text-align:center;color:var(--soft);margin:22px auto 0;max-width:40em}
+.cards{display:grid;gap:18px;margin-top:56px}
+.card{border-radius:18px;padding:22px 24px;border:1px solid var(--line);background:var(--paper)}
+.card h3{font-size:26px}
+.card p{margin:8px 0 0;max-width:36em}
+.card .sub{font-size:14px;color:var(--soft)}
+.card.dark{background:var(--hall);border-color:var(--hall-edge);color:#DACEC0}
+.card.dark h3{color:#F1E7DA}
+.card.dark .sub{color:#ABA092}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px;max-width:520px}
+.ladder div{border-top:2px solid rgba(255,242,218,.28);padding-top:7px}
+.ladder div.s3{border-top-color:var(--cand)}
+.ladder div.none0{border-top-color:var(--seats)}
+.ladder .n{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:30px;line-height:1.05;color:var(--cand)}
+.ladder div.none0 .n{color:var(--seats)}
+.ladder .t{display:block;font-size:13px;color:#ABA092;line-height:1.25}
+.curve{display:block;margin-top:14px;width:100%;max-width:440px;height:auto}
+.card .ttfk{color:var(--fills-ink)}
+@media (min-width:900px){.cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:599px){.slab,.zlab{padding:4px 4px;min-height:24px}}
+@media (max-width:560px){.two{grid-template-columns:1fr;gap:28px}.ladder{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.ladder .n{font-size:26px}}
+
+/* take-away */
+.take{padding-top:96px}
+.take .lede{max-width:44em}
+.tgrid{display:grid;gap:24px;margin-top:24px}
+.term{border-radius:12px;overflow:hidden;background:#1E1A17;border:1px solid rgba(255,255,255,.06)}
+.tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#2C2622;color:#ABA092;font-family:var(--mono);font-size:13px}
+.tbar i{width:9px;height:9px;border-radius:50%;background:#4A403A}
+.tbar span{margin-left:8px}
+.term pre{margin:0;max-height:360px;overflow:auto;color:#E9DFD2;padding:14px 16px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#4A403A #1E1A17}
+.term pre .h{color:#F4B860;font-weight:700}
+.term pre .dim{color:#ABA092}
+.tacts{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tacts .gets{margin:0;padding-left:18px;font-size:15px;color:var(--ink)}
+.tacts .gets li{margin:2px 0}
+.tacts .gets code{font-family:var(--mono);font-size:13.5px}
+.tacts .small{font-size:14px;color:var(--soft)}
+.tacts a.small{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+@media (min-width:900px){.tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;column-gap:clamp(48px,5vw,88px)}}
+
+/* why and twin */
+.lower{display:grid;gap:48px;padding-top:96px;padding-bottom:48px}
+.note p{margin:10px 0 0;max-width:40em}
+/* the usher (why_drawings/option_1.svg), inlined; same box as artifact 2's climb figure */
+.whyfig{margin:28px 0 24px;width:min(470px,100%);--lamp:var(--seats);--scene:var(--support)}
+.whyfig svg{display:block;width:100%;height:auto}
+.gh{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
+.twin a.shot{display:block;margin-top:24px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.twin img{display:block;width:100%;height:auto}
+.twin p{margin:10px 0 0}
+.twin .btn{margin-top:14px}
+@media (min-width:900px){.lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(56px,6vw,96px);align-items:start}}
+
+/* review */
+.review{padding-block:28px 32px;margin-top:24px}
+.review::before{content:"";display:block;border-top:1px solid var(--line);margin-bottom:28px}
+.review h3{font-family:"Instrument Sans",system-ui,sans-serif;font-weight:600;font-size:16px}
+.review p{margin:4px 0 0;font-size:14px;color:var(--soft);max-width:60ch}
+.review .racts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.review .rmsg{font-size:13px;color:var(--soft)}
+.review .rout{margin-top:12px;max-width:70ch;white-space:pre-wrap;font-size:15px;color:var(--ink)}
+.review .rlabel{font-size:13px;color:var(--soft);margin-top:12px}
+.small-print{font-size:13px;color:var(--soft);margin:0 0 14px}
+.pfoot{border-top:1px solid var(--line);padding:14px 0 26px;font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="lampglow"><stop offset="0" stop-color="#F4B860" stop-opacity=".55"/><stop offset="1" stop-color="#F4B860" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+<header class="wrap top">
+  <span class="mark">Arcadia Systems (a fictional company)</span>
+  <a class="door" href="https://www.linkedin.com/in/thiagoalpoin" target="_blank" rel="noopener" aria-label="A door">
+    <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="3" y="2" width="14" height="20" rx="1" fill="var(--door-frame)" stroke="currentColor" stroke-width="1.6"/><g class="panel"><rect x="5" y="4" width="10" height="18" fill="var(--door-leaf)" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="1" fill="var(--field)"/></g></svg>
+  </a>
+</header>
+
+<main>
+<section class="wrap hero" aria-labelledby="title">
+  <div class="htxt">
+    <h1 id="title">How many seats can you fill?</h1>
+    <p class="lede">Headcount counts people. Your budget counts seats. The empty seats, and who you're talking to about them, live in the gap.</p>
+    <span class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Your files stay in your browser.</span>
+    <p class="does">This page puts your lists together by position ID and fills a hall with them. You see how many seats are filled, how many are empty, and who is in line for each empty one.</p>
+  </div>
+  <div class="hallcol">
+    <div class="hhead" id="hhead" style="visibility:hidden"><button class="linkbtn again" id="replay" type="button">Play again</button></div>
+    <div class="stage" id="stage">
+      <canvas id="hall" role="img" aria-label="A concert hall seen from above. Each dot is a seat: one section per group, three zones by level with the most senior nearest the stage. Filled seats are taupe, empty seats hiring now have an amber lamp, and cream candidates queue beside them."></canvas>
+      <div class="labels" id="labels" role="group" aria-label="Groups and levels. Pick one to count only its seats."></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="pop" id="pop" hidden role="dialog" aria-live="polite"></div>
+    </div>
+    <p class="cap" id="cap" aria-live="off"></p>
+  </div>
+  <div class="sel">
+    <div class="files">
+      <label class="drop req" id="d-seats">
+        <span class="bh"><span class="bn">Seats</span><span class="opt">required</span></span>
+        <span class="what">Your positions, one row per seat the budget pays for, filled or empty.</span>
+        <span class="cols">seat_id, person_id, status, group, level</span>
+        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--slot)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="23" cy="13" r="1.8"/></g><circle cx="21" cy="7" r="5" fill="url(#lampglow)"/><circle cx="21" cy="7" r="2" fill="var(--seats)"/></svg><span class="fn" id="fn-seats"><span class="nw">seats_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
+        <input type="file" accept=".csv,.txt,text/csv" id="f-seats" aria-label="Choose the seats CSV file">
+      </label>
+      <label class="drop" id="d-people">
+        <span class="bh"><span class="bn">People</span><span class="opt">optional</span></span>
+        <span class="what">Your employees, one row per person, with the seat they sit in.</span>
+        <span class="cols">person_id, seat_id</span>
+        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><g fill="var(--people)"><circle cx="7" cy="7" r="1.8"/><circle cx="13" cy="7" r="1.8"/><circle cx="19" cy="7" r="1.8"/><circle cx="7" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="19" cy="13" r="1.8"/><circle cx="25" cy="13" r="1.8"/></g><circle cx="25" cy="7" r="1.8" fill="var(--slot)"/></svg><span class="fn" id="fn-people"><span class="nw">people_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
+        <input type="file" accept=".csv,.txt,text/csv" id="f-people" aria-label="Choose the people CSV file">
+      </label>
+      <label class="drop" id="d-candidates">
+        <span class="bh"><span class="bn">Candidates</span><span class="opt">optional</span></span>
+        <span class="what">One row per application to an open job, with its stage: applied, screen, interview or offer.</span>
+        <span class="cols">candidate_id, seat_id, stage</span>
+        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--hall)" stroke="var(--hall-edge)"/><circle cx="7" cy="10" r="2" fill="var(--seats)"/><g fill="var(--cand)"><circle cx="12.5" cy="10" r="1.7"/><circle cx="17.5" cy="10" r="1.7" opacity=".8"/><circle cx="22.5" cy="10" r="1.7" opacity=".6"/></g></svg><span class="fn" id="fn-candidates"><span class="nw">candidates_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
+        <input type="file" accept=".csv,.txt,text/csv" id="f-candidates" aria-label="Choose the candidates CSV file">
+      </label>
+      <label class="drop" id="d-fills">
+        <span class="bh"><span class="bn">Fills</span><span class="opt">optional</span></span>
+        <span class="what">One row per job approved in the last year, with its approval and fill dates.</span>
+        <span class="cols">seat_id, approved_date, filled_date</span>
+        <span class="fl"><svg class="chip" viewBox="0 0 30 20" aria-hidden="true"><rect x=".5" y=".5" width="29" height="19" rx="5" fill="var(--paper)" stroke="var(--line)"/><path d="M5 15 C 10 15, 11 6, 16 5.5 S 23 5, 25 5" fill="none" stroke="var(--fills)" stroke-width="2" stroke-linecap="round"/></svg><span class="fn" id="fn-fills"><span class="nw">fills_</span><wbr><span class="nw">2026-06-30.csv</span></span></span>
+        <input type="file" accept=".csv,.txt,text/csv" id="f-fills" aria-label="Choose the fills CSV file">
+      </label>
+    </div>
+    <div class="run"><button class="btn solid" id="runBtn" type="button">Fill the hall</button><span class="hint" id="runHint" aria-live="polite"></span></div>
+    <p class="foot" id="foot"><a href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" target="_blank" rel="noopener">Sample files</a> loaded. Click a box, or drop a file on it, to use your own.</p>
+    <ul class="notices" id="notices" aria-live="polite" hidden></ul>
+    <div class="maps" id="maps" hidden></div>
+    <p class="intake" id="intake" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="wrap counts" id="counts" aria-label="The counts">
+  <div class="cfilter" id="cfilter" hidden><span class="g" id="cgroup"></span><button class="linkbtn" id="callBtn" type="button">Show all seats</button></div>
+  <div class="two">
+    <div class="who"><span class="big" id="nFin"></span><p>Finance sees <span id="tFin"></span> <span id="wFin">empty seats</span>.</p></div>
+    <div class="who"><span class="big" id="nRec"></span><p>Recruiting sees <span id="tRec"></span> <span id="wRec">open jobs</span>.</p></div>
+  </div>
+  <p class="gapline" id="gapLine"></p>
+  <div class="cards">
+    <div class="card dark">
+      <h3>Who is in line</h3>
+      <p id="candLine"></p>
+      <p class="sub" id="furLine"></p>
+      <div class="ladder" id="fur" aria-label="Seats hiring now, by their furthest candidate"></div>
+    </div>
+    <div class="card">
+      <h3>How long a seat waits</h3>
+      <p id="ttfLine"></p>
+      <svg class="curve" id="curve" viewBox="0 0 440 128" aria-hidden="true"></svg>
+      <p class="sub" id="peopleLine"></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap take" aria-labelledby="takeH">
+  <h2 id="takeH">Take the count rules with you</h2>
+  <p class="lede">One file for Claude Code. It says what a seat, a person, an open job and a candidate are, with this page's numbers, and asks Claude Code to read the four files in your folder.</p>
+  <div class="tgrid">
+    <div class="tacts">
+      <ul class="gets">
+        <li><code>seat_ledger.csv</code>: one row per seat, with its holder, status, zone and queue.</li>
+        <li><code>seats_one_pager.pdf</code>: this hall by zone and group, the time to fill and the counts, on one page.</li>
+      </ul>
+      <ul class="notices" id="notices2" hidden></ul>
+      <button class="btn solid" id="mdBtn" type="button">Download how_we_count_seats.md</button>
+      <a href="#" id="csvLink" class="small">Download the seat ledger (CSV)</a>
+      <span class="small" id="dlMsg" aria-live="polite"></span>
+    </div>
+    <div class="term"><div class="tbar" aria-hidden="true"><i></i><i></i><i></i><span>how_we_count_seats.md</span></div><pre id="mdPre" tabindex="0" aria-label="how_we_count_seats.md preview"></pre></div>
+  </div>
+</section>
+
+<section class="wrap lower">
+  <div class="note">
+    <h2>Why I built this</h2>
+    <figure class="whyfig" id="whyfig"><svg xmlns="http://www.w3.org/2000/svg" class="wd1" viewBox="0 4 236 88" width="236" height="88" role="img" aria-label="A small theater seen from the stage. A spreadsheet usher shines a flashlight on the one empty seat, where a lamp is on; an AI agent with its rules file walks up the aisle to it while a gear, a script page, a database and three people, already seated, smile and wave"><style>
+.wd1 .s-ink{stroke:var(--ink,#4B3F36);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wd1 .s-arm{stroke:var(--ink,#4B3F36);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wd1 .s-body{fill:var(--paper,#F8F5EF);stroke:var(--ink,#4B3F36);stroke-width:1.7;stroke-linejoin:round}
+.wd1 .s-hand{fill:var(--paper,#F8F5EF);stroke:var(--ink,#4B3F36);stroke-width:1.2}
+.wd1 .s-lab{fill:var(--ink,#4B3F36);font:700 6.4px/1 "Instrument Sans",Figtree,system-ui,sans-serif;text-anchor:middle;letter-spacing:-.1px}
+.wd1 .s-face{fill:var(--ink,#4B3F36)}
+.wd1 .s-seat{fill:var(--scene,var(--support,#B8AA99))}
+.wd1 .s-seat2{fill:var(--scene,var(--support,#B8AA99));opacity:.45}
+.wd1 .s-floor{fill:var(--scene,var(--support,#B8AA99));opacity:.28}
+.wd1 .s-gap{stroke:var(--paper,#F8F5EF);fill:none;stroke-width:.9;opacity:.8;stroke-linecap:round}
+.wd1 .s-trail{stroke:var(--scene,var(--support,#B8AA99));fill:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:.1 4.2}
+.wd1 .s-acc{fill:var(--lamp,#F4B860);stroke:var(--ink,#4B3F36);stroke-width:1.2;stroke-linejoin:round}
+.wd1 .s-beam{fill:var(--lamp,#F4B860);opacity:.22}
+</style><defs><radialGradient id="wd1-glow"><stop offset="0" style="stop-color:var(--lamp,#F4B860);stop-opacity:.6"/><stop offset=".45" style="stop-color:var(--lamp,#F4B860);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--lamp,#F4B860);stop-opacity:0"/></radialGradient></defs><rect class="s-floor" x="10" y="42" width="112" height="5" rx="2.5"/><rect class="s-floor" x="4" y="74" width="124" height="5" rx="2.5"/><path class="s-floor" d="M129 44 L145 44 L182 90 L155 90 Z"/><path class="s-ink" style="stroke:var(--scene,var(--support,#B8AA99));stroke-width:1.1;opacity:.8" d="M131 53 h14.5 M137.6 62.2 h16.6 M144.2 71.4 h18.7 M150.8 80.6 h20.8"/><path class="s-beam" d="M175.5 58.5 L101 14 L104 41 Z"/><rect class="s-seat" x="23" y="18" width="26" height="22" rx="6.5"/><polygon class="s-body" points="48,25.8 44.9,28.4 44.6,32.5 40.6,32.8 38,35.9 34.5,33.8 30.6,34.8 29,31 25.3,29.5 26.2,25.6 24,22.2 27.1,19.5 27.4,15.5 31.4,15.2 34,12 37.5,14.2 41.4,13.1 43,16.9 46.7,18.4 45.8,22.3"/><circle class="s-face" cx="33.4" cy="20.4" r="1.05"/><circle class="s-face" cx="38.6" cy="20.4" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M33.7 22.4 q2.3 2.4 4.6 0"/><text class="s-lab" style="font-size:5.4px" x="36" y="30.6">VBA</text><rect class="s-seat" x="22.5" y="35.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M27 35.5 h18"/><rect class="s-seat" x="20.5" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="47.7" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="51" y="18" width="26" height="22" rx="6.5"/><path class="s-body" d="M54.5 12 h14 l5 5 v18 h-19 z"/><path class="s-ink" style="stroke-width:1.1" d="M68.5 12 v5 h5"/><circle class="s-face" cx="61.4" cy="20.5" r="1.05"/><circle class="s-face" cx="66.6" cy="20.5" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M61.7 22.5 q2.3 2.4 4.6 0"/><text class="s-lab" x="64" y="32.2">py</text><rect class="s-seat" x="50.5" y="35.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M55 35.5 h18"/><rect class="s-seat" x="48.5" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="75.7" y="31.5" width="3.8" height="11" rx="1.9"/><circle cx="106" cy="26" r="17" fill="url(#wd1-glow)"/><rect class="s-seat" x="93" y="18" width="26" height="22" rx="6.5"/><rect class="s-seat" x="92.5" y="35.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M97 35.5 h18"/><rect class="s-seat" x="90.5" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="117.7" y="31.5" width="3.8" height="11" rx="1.9"/><circle class="s-acc" cx="106" cy="26.5" r="2.7"/><rect class="s-seat" x="15" y="50" width="26" height="22" rx="6.5"/><rect class="s-body" x="19.5" y="46" width="17" height="21" rx="8.5"/><circle class="s-face" cx="25.4" cy="54.6" r="1.05"/><circle class="s-face" cx="30.6" cy="54.6" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M25.7 56.6 q2.3 2.4 4.6 0"/><rect class="s-seat" x="14.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M19 67.5 h18"/><rect class="s-seat" x="12.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="39.7" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="43" y="50" width="26" height="22" rx="6.5"/><path class="s-body" d="M46.5 47.2 v16.6 a9.5 3.2 0 0 0 19 0 v-16.6 a9.5 3.2 0 0 0 -19 0 a9.5 3.2 0 0 0 19 0"/><circle class="s-face" cx="53.4" cy="54" r="1.05"/><circle class="s-face" cx="58.6" cy="54" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M53.7 56 q2.3 2.4 4.6 0"/><text class="s-lab" x="56" y="64.2">SQL</text><rect class="s-seat" x="42.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M47 67.5 h18"/><rect class="s-seat" x="40.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="67.7" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="71" y="50" width="26" height="22" rx="6.5"/><rect class="s-body" x="75.5" y="46" width="17" height="21" rx="8.5"/><circle class="s-face" cx="81.4" cy="54.6" r="1.05"/><path class="s-ink" style="stroke-width:1.1" d="M85.7 54.6 q.9 -.9 1.8 0"/><path class="s-ink" style="stroke-width:1.25" d="M81.7 56.6 q2.3 2.4 4.6 0"/><rect class="s-seat" x="70.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M75 67.5 h18"/><rect class="s-seat" x="68.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="95.7" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="99" y="50" width="26" height="22" rx="6.5"/><rect class="s-body" x="103.5" y="46" width="17" height="21" rx="8.5"/><circle class="s-face" cx="109.4" cy="54.6" r="1.05"/><circle class="s-face" cx="114.6" cy="54.6" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M109.7 56.6 q2.3 2.4 4.6 0"/><rect class="s-seat" x="98.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M103 67.5 h18"/><rect class="s-seat" x="96.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="123.7" y="63.5" width="3.8" height="11" rx="1.9"/><path class="s-arm" d="M73.5 22 L80.5 14.5"/><circle class="s-hand" cx="80.5" cy="14.5" r="2"/><path class="s-ink" d="M160 70.1 L161.5 75.6 M154 70.1 L152 72.6"/><path class="s-ink" d="M157 49.1 v-3.5"/><circle class="s-acc" cx="157" cy="44.5" r="2"/><rect class="s-body" x="147.5" y="49.1" width="19" height="22" rx="7"/><circle class="s-face" cx="154.4" cy="56.6" r="1.05"/><circle class="s-face" cx="159.6" cy="56.6" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M154.7 58.6 q2.3 2.4 4.6 0"/><text class="s-lab" x="157" y="68.3">AI</text><path class="s-arm" d="M147.5 57 L141 50"/><circle class="s-hand" cx="141" cy="50" r="2"/><g transform="rotate(-12 136 45)"><rect class="s-acc" x="131" y="39" width="10" height="12" rx="1.2"/><path class="s-ink" style="stroke-width:.9" d="M133.2 42.6h5.6M133.2 45.2h5.6M133.2 47.8h3.4"/></g><path class="s-ink" d="M195 82 v5.5 M201 82 v5.5"/><rect class="s-body" x="188.5" y="60" width="19" height="23" rx="3"/><path class="s-ink" style="stroke-width:1;opacity:.5" d="M188.5 64.2 h19 M193 60 v23"/><circle class="s-face" cx="195.4" cy="69.5" r="1.05"/><circle class="s-face" cx="200.6" cy="69.5" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M195.7 71.5 q2.3 2.4 4.6 0"/><text class="s-lab" x="198" y="80.2">fx</text><g transform="rotate(-33 182 63)"><rect class="s-body" x="178.5" y="60.6" width="10" height="5" rx="1.8"/><path class="s-acc" d="M178.8 60.2 h-3 a1 1 0 0 0 -1 1 v4.6 a1 1 0 0 0 1 1 h3 z"/></g><path class="s-arm" d="M188.5 69 L185 66.5"/><path class="s-arm" d="M207.5 70 L214 75"/><circle class="s-hand" cx="214" cy="75" r="2"/></svg></figure>
+    <p>Seats versus people is an argument every workforce planner has had. Finance and recruiting both count right, from the same files, and still get different numbers.</p>
+    <p>So I built a page that counts both at once. It shows where the two numbers part ways, and it puts the queue for each empty seat right beside it.</p>
+    <a class="gh" href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" rel="noopener" target="_blank"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>The code and the sample files are on GitHub</a>
+  </div>
+  <div class="twin">
+    <h2>The same idea at enterprise scale</h2>
+    <p>Seats to Fill follows Arcadia's seats through the year ahead with 100 simulated futures. It starts from the same 902 jobs waiting today and the same 43-day median wait. It expects about 6,891 seats filled of 7,672 to fill, with 781 still empty on Jun 30, 2027.</p>
+    <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/SeatstoFillArcadiaSystems/Dashboard" target="_blank" rel="noopener"><img src="img/seats_dashboard.webp" alt="The Seats to Fill dashboard: seats filled and still empty across the year ahead, from 100 simulated futures." width="1400" height="850" loading="lazy"></a>
+    <a class="btn solid" href="https://public.tableau.com/app/profile/thialp/viz/SeatstoFillArcadiaSystems/Dashboard" target="_blank" rel="noopener">Open it on Tableau Public</a>
+  </div>
+</section>
+
+<section class="wrap review" id="review" aria-labelledby="revH" hidden>
+  <h3 id="revH">Ask Claude to read this page</h3>
+  <p>Claude reads the counts by group, level and stage and a few masked seats through two page tools, never a full row, and says where the empty seats cluster.</p>
+  <div class="racts"><button class="btn" id="reviewBtn" type="button">Ask Claude to read it</button><span class="rmsg" id="reviewMsg" aria-live="polite"></span></div>
+  <p class="rlabel" id="reviewLabel" hidden></p>
+  <div class="rout" id="reviewOut" aria-live="polite"></div>
+</section>
+</main>
+<footer class="pfoot"><div class="wrap"><p class="small-print">HR systems call a seat a position or PID.</p>The sample files are synthetic. Arcadia Systems is a fictional company.</div></footer>
+
+<script>
+// Seats engine for the "How many seats can you fill?" page. Plain arithmetic on the visitor's rows,
+// in the browser; nothing leaves the page. Shared by the prototypes and tested by test/engine.test.mjs
+// against the same numbers as test_export_sample.py. Arcadia Systems is fictional; all data is synthetic.
+(function (root) {
+  const STAGES = ["Applied", "Screen", "Interview", "Offer"];
+  const BANDS = [["L1-L2", 1, 2], ["L3-L4", 3, 4], ["L5-L6", 5, 6], ["L7+", 7, 99]];
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    const head = rows.shift().map((h) => h.trim());
+    return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  }
+
+  // A seat is hiring now when it is empty and approved (approved_date filled, or a status the
+  // visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
+  function classify(seat) {
+    const st = (seat.status || "").toLowerCase();
+    if (seat.person_id) return "filled";
+    if (seat.approved_date || st === "approved") return "hiring";
+    if (st === "frozen" || st === "on hold") return "frozen";
+    return "waiting";
+  }
+
+  function ledger(seats, candidates = []) {
+    const kind = new Map(), counts = { filled: 0, hiring: 0, frozen: 0, waiting: 0 };
+    for (const s of seats) { const k = classify(s); kind.set(s.seat_id, k); counts[k]++; }
+    const stageCounts = Object.fromEntries(STAGES.map((s) => [s, 0]));
+    const best = new Map(); let active = 0;
+    for (const c of candidates) {
+      const i = STAGES.indexOf(c.stage);
+      if (i < 0 || kind.get(c.seat_id) !== "hiring") continue;
+      active++; stageCounts[c.stage]++;
+      best.set(c.seat_id, Math.max(best.has(c.seat_id) ? best.get(c.seat_id) : -1, i));
+    }
+    const furthest = { "No one yet": 0, Applied: 0, Screen: 0, Interview: 0, Offer: 0 };
+    for (const [id, k] of kind) if (k === "hiring") furthest[best.has(id) ? STAGES[best.get(id)] : "No one yet"]++;
+    const empty = counts.hiring + counts.frozen + counts.waiting;
+    return { seats: seats.length, ...counts, empty, finance: empty, recruiting: counts.hiring,
+             active, stageCounts, furthest, best };
+  }
+
+  const day = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+
+  // Dashboard #5's time to fill: ten-day periods; a filled job counts through the period it was
+  // filled, an open or cancelled one through its last fully observed period; at most 21 periods;
+  // median interpolated between the ten-day boundaries around 50%.
+  function timeToFill(fills, asOf = "2026-06-30") {
+    const atRisk = new Array(21).fill(0), filled = new Array(21).fill(0), end0 = day(asOf);
+    for (const r of fills) {
+      const a = day(r.approved_date); let fk = -1, n;
+      if (r.filled_date) { fk = Math.floor((day(r.filled_date) - a) / 10); n = fk + 1; }
+      else n = Math.floor(((r.cancelled_date ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      for (let k = 0; k < Math.min(n, 21); k++) { atRisk[k]++; if (k === fk) filled[k]++; }
+    }
+    let s = 1; const curve = [[0, 0]];
+    for (let k = 0; k < 21; k++) { if (!atRisk[k]) break; s *= 1 - filled[k] / atRisk[k]; curve.push([k * 10 + 10, 1 - s]); }
+    let median = null;
+    for (let i = 1; i < curve.length; i++) {
+      const [d0, v0] = curve[i - 1], [d1, v1] = curve[i];
+      if (v1 >= 0.5) { median = d0 + (0.5 - v0) / (v1 - v0) * (d1 - d0); break; }
+    }
+    const within90 = curve.filter(([d]) => d <= 90).pop()[1];
+    return { median, within90, curve, n: fills.length };
+  }
+
+  function byBand(fills, asOf) {
+    return BANDS.map(([name, lo, hi]) => {
+      const rows = fills.filter((r) => { const l = parseInt(String(r.level).replace(/\D/g, ""), 10); return l >= lo && l <= hi; });
+      return { band: name, ...timeToFill(rows, asOf) };
+    });
+  }
+
+  // Three zones by level for the hall, the most senior nearest the stage: L5 and up, L3 to L4, L1 to L2
+  // (dashboard #5's bands with L5-L6 and L7+ merged). A level reads as its number when it is one:
+  // L3, 3, Level 3, Grade 3, G3, Band 3. zoneOf returns 0, 1 or 2, or -1 when the level has no number.
+  const ZONES = ["L5 and up", "L3 to L4", "L1 to L2"];
+  function levelNumber(v) {
+    const m = /^\s*(?:job\s*|career\s*)?(?:l|lv|lvl|level|grade|g|band|b)?\s*[-_.:#]?\s*(\d{1,2})\s*$/i.exec(String(v == null ? "" : v));
+    return m ? +m[1] : null;
+  }
+  function zoneOf(level) {
+    const n = levelNumber(level);
+    return n === null ? -1 : n >= 5 ? 0 : n >= 3 ? 1 : 2;
+  }
+
+  const api = { STAGES, BANDS, ZONES, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.SeatsEngine = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script>
+(() => {
+  'use strict';
+  const E = globalThis.SeatsEngine, STAGES = E.STAGES, ZN = E.ZONES;
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const hook = window.__seats = { done: false, ft: [], gaps: [], runs: 0 };
+  const SAMPLE = { seats: 'seats_2026-06-30.csv', people: 'people_2026-06-30.csv', candidates: 'candidates_2026-06-30.csv', fills: 'fills_2026-06-30.csv' };
+  const ADDS = { people: 'Not added. Checks that every person has one seat.', candidates: 'Not added. Lines people up beside the empty seats.', fills: 'Not added. Gives the time to fill.' };
+  const OUT = ['rejected', 'withdrawn', 'declined', 'hired'];
+  const KIND = ['filled', 'hiring', 'frozen', 'waiting'];
+  const mask = (id) => { const s = String(id || ''); return s ? s.slice(0, 3) + '••••' : ''; };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const nice = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) + ', ' + d.slice(0, 4) : d || '');
+  const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const plural = (n, one, many) => fmt(n) + ' ' + (n === 1 ? one : many);
+
+  // ---- columns, by name (case, spaces and punctuation ignored)
+  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const SYN = {
+    seat_id: ['seatid', 'positionid', 'pid', 'position', 'seat', 'positionnumber'],
+    person_id: ['personid', 'workerid', 'employeeid', 'empid', 'worker', 'employee', 'person'],
+    status: ['status', 'seatstatus', 'positionstatus'],
+    approved_date: ['approveddate', 'requisitionapproveddate', 'reqapproveddate', 'approvaldate', 'jobapproveddate', 'approved'],
+    empty_since: ['emptysince', 'vacantsince', 'vacancydate'],
+    group: ['group', 'function', 'team', 'department'],
+    department: ['department', 'dept', 'subfunction', 'subteam'],
+    level: ['level', 'grade', 'joblevel', 'band', 'careerlevel', 'jobgrade'],
+    location: ['location', 'site', 'office'],
+    worker_type: ['workertype', 'employeetype', 'type'],
+    start_date: ['startdate', 'hiredate', 'start'],
+    candidate_id: ['candidateid', 'applicantid', 'candidate', 'applicant', 'id'],
+    stage: ['stage', 'candidatestage', 'step', 'status'],
+    job_id: ['jobid', 'requisitionid', 'reqid', 'requisition', 'job'],
+    filled_date: ['filleddate', 'filled', 'hireddate', 'filldate'],
+    cancelled_date: ['cancelleddate', 'canceleddate', 'cancelled', 'canceled', 'closeddate']
+  };
+  const FIELDS = {
+    seats: ['seat_id', 'person_id', 'status', 'approved_date', 'empty_since', 'group', 'department', 'level', 'location', 'worker_type'],
+    people: ['person_id', 'seat_id', 'start_date', 'worker_type'],
+    candidates: ['candidate_id', 'seat_id', 'stage'],
+    fills: ['job_id', 'seat_id', 'level', 'approved_date', 'filled_date', 'cancelled_date']
+  };
+  // the columns each file needs before the page can use it
+  const NEED = { seats: ['seat_id'], people: ['person_id', 'seat_id'], candidates: ['seat_id', 'stage'], fills: ['approved_date', 'filled_date'] };
+  const LABEL = { seats: 'Seats', people: 'People', candidates: 'Candidates', fills: 'Fills' };
+  function columns(header, kind) {
+    const byNorm = new Map(header.map((h) => [norm(h), h])), out = {};
+    FIELDS[kind].forEach((f) => { for (const s of SYN[f]) if (byNorm.has(s)) { out[f] = byNorm.get(s); break; } });
+    if (kind === 'fills' && !out.filled_date && byNorm.has('hiredate')) out.filled_date = byNorm.get('hiredate');
+    return out;
+  }
+  function shape(rows, kind) {
+    if (!rows.length) return { rows: [], cols: {} };
+    const cols = columns(Object.keys(rows[0]), kind);
+    return { cols, rows: rows.map((r) => { const o = {}; FIELDS[kind].forEach((f) => { o[f] = cols[f] ? (r[cols[f]] || '').trim() : ''; }); return o; }) };
+  }
+  const usable = (k) => !!F[k] && NEED[k].every((c) => F[k].cols[c]);
+
+  // ---- files: a dropped file waits until the visitor presses "Fill the hall"
+  const F = { seats: null, people: null, candidates: null, fills: null };
+  const statusMap = new Map(), stageMap = new Map();
+  let D = null, pending = false;
+
+  function setName(which) {
+    const node = $('fn-' + which), f = F[which];
+    node.classList.toggle('user', !!(f && f.user));
+    node.classList.toggle('none', !f);
+    // a file name breaks only after an underscore; a very long piece ends in an ellipsis inside its box
+    if (f) { node.textContent = ''; f.name.split(/(?<=_)/).forEach((part, j) => { if (j) node.append(el('wbr')); node.append(el('span', 'nw', part)); }); node.title = f.name; }
+    else { node.textContent = ADDS[which]; node.title = ''; }
+    $('d-' + which).classList.toggle('new', !!(f && f.user && f.fresh));
+    $('d-' + which).classList.toggle('empty', !f);
+  }
+  function take(which, file) {
+    if (!file) return;
+    if (/\.(xlsx|xlsm|xls|numbers|ods)$/i.test(file.name)) { $('runHint').textContent = 'Save your sheet as CSV first.'; return; }
+    file.text().then((text) => {
+      let rows;
+      try { rows = E.parseCSV(text); } catch (e) { rows = []; }
+      if (!rows.length) { $('runHint').textContent = file.name + ' has no rows to read.'; return; }
+      const sh = shape(rows, which);
+      if (which === 'seats') {
+        // the sample's other files belong to the sample seats: a new seats file starts without them
+        ['people', 'candidates', 'fills'].forEach((k) => { if (F[k] && !F[k].user) { F[k] = null; setName(k); } });
+        statusMap.clear();
+      }
+      if (which === 'candidates') stageMap.clear();
+      F[which] = { name: file.name, rows: sh.rows, cols: sh.cols, user: true, fresh: true };
+      setName(which);
+      pending = true;
+      $('foot').textContent = F.seats && F.seats.user ? 'Your files are loaded. They stay in this browser.' : 'Your file is loaded beside the sample seats. They stay in this browser.';
+      updateRun();
+    }, () => { $('runHint').textContent = 'The browser could not read ' + file.name + '.'; });
+  }
+  ['seats', 'people', 'candidates', 'fills'].forEach((w) => {
+    const input = $('f-' + w), box = $('d-' + w);
+    input.addEventListener('change', () => { take(w, input.files[0]); input.value = ''; });
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('over'));
+    box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('over'); take(w, e.dataTransfer.files[0]); });
+  });
+
+  // calm notices: what is missing or does not line up, in neutral words
+  function notices() {
+    const out = [];
+    if (!F.seats) { out.push(['Not found:', 'a seats file. The hall needs one row per seat.']); return out; }
+    ['seats', 'people', 'candidates', 'fills'].forEach((k) => {
+      if (!F[k]) return;
+      const miss = NEED[k].filter((c) => !F[k].cols[c]);
+      if (k === 'seats' && !F.seats.cols.person_id) miss.push('person_id');
+      if (!miss.length) return;
+      const what = k === 'seats' && miss.length === 1 && miss[0] === 'person_id'
+        ? (usable('people') ? ' The page takes who sits where from the people file.' : ' Every seat reads as empty until a people file is added.')
+        : k === 'seats' ? ' The hall needs it to tell one seat from another.' : ' The page leaves this file out until the column is there.';
+      out.push(['Missing column' + (miss.length > 1 ? 's' : '') + ':', miss.join(' and ') + ' in ' + F[k].name + '.' + what]);
+    });
+    if (usable('seats')) {
+      const ids = new Set(F.seats.rows.map((s) => s.seat_id));
+      [['candidates', 'candidate', 'candidates'], ['people', 'person', 'people']].forEach(([k, one, many]) => {
+        if (!usable(k)) return;
+        const off = F[k].rows.filter((r) => !r.seat_id || !ids.has(r.seat_id));
+        if (off.length) out.push(['Not found in the seats file:', plural(off.length, one + ' points', many + ' point') + ' to a seat that is not there, for example ' + (mask(off[0].seat_id) || 'a blank seat') + '. The page counts ' + (off.length === 1 ? 'it' : 'them') + ' apart.']);
+      });
+    }
+    if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' in the middle zone.']);
+    return out;
+  }
+  function renderNotices() {
+    const list = notices();
+    ['notices', 'notices2'].forEach((id) => {
+      const ul = $(id); ul.textContent = '';
+      list.forEach(([b, t]) => { const li = el('li'); li.append(el('b', '', b), ' ' + t); ul.append(li); });
+      ul.hidden = !list.length;
+    });
+  }
+  function updateRun() {
+    const ok = usable('seats');
+    $('runBtn').disabled = !ok;
+    $('runHint').textContent = !ok ? 'Add a seats file with a seat_id column first.' : pending ? 'Ready. The hall fills with your files when you press the button.' : '';
+    const stale = pending || !D;
+    $('mdBtn').disabled = stale;
+    $('csvLink').setAttribute('aria-disabled', stale ? 'true' : 'false');
+    $('dlMsg').textContent = pending ? 'Press Fill the hall first, so the file counts your new files.' : '';
+    // the intake reads back the files the hall shows, so it waits with the hall
+    $('intake').hidden = pending;
+    renderNotices();
+  }
+  $('runBtn').addEventListener('click', () => {
+    if ($('runBtn').disabled) return;
+    pending = false;
+    Object.values(F).forEach((f) => { if (f) f.fresh = false; });
+    ['seats', 'people', 'candidates', 'fills'].forEach(setName);
+    rebuild(true);
+    updateRun();
+    if (!reduce) $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // status words and stage names the page does not know get a short dropdown
+  const KNOWN_STATUS = { filled: 'Filled', open: 'Open', frozen: 'Frozen', approved: 'Approved', 'on hold': 'On hold', onhold: 'On hold' };
+  function statusOf(raw) {
+    const k = raw.toLowerCase().trim();
+    if (!k) return '';
+    if (KNOWN_STATUS[k]) return KNOWN_STATUS[k];
+    if (!statusMap.has(raw)) statusMap.set(raw, 'Open');
+    return statusMap.get(raw);
+  }
+  function stageOf(raw) {
+    const k = raw.toLowerCase().trim();
+    const hit = STAGES.find((s) => s.toLowerCase() === k);
+    if (hit) return hit;
+    if (OUT.includes(k)) return 'Out';
+    if (!stageMap.has(raw)) stageMap.set(raw, 'Out');
+    return stageMap.get(raw);
+  }
+  function renderMaps() {
+    const box = $('maps'); box.textContent = '';
+    const add = (title, map, opts) => {
+      if (!map.size) return;
+      box.append(el('span', '', title));
+      map.forEach((v, raw) => {
+        const row = el('div', 'mrow'), s = el('select');
+        s.setAttribute('aria-label', 'Read "' + raw + '" as');
+        opts.forEach(([val, lab]) => { const o = el('option', '', lab); o.value = val; s.append(o); });
+        s.value = v;
+        s.addEventListener('change', () => { map.set(raw, s.value); rebuild(true); });
+        row.append(el('span', 'mv', raw), el('span', '', 'reads as'), s);
+        box.append(row);
+      });
+    };
+    add('Status words this page does not know:', statusMap, [['Filled', 'Filled'], ['Open', 'Open, waiting for approval'], ['Approved', 'Approved, hiring now'], ['Frozen', 'Frozen'], ['On hold', 'On hold']]);
+    add('Stage names this page does not know:', stageMap, [['Applied', 'Applied'], ['Screen', 'Screen'], ['Interview', 'Interview'], ['Offer', 'Offer'], ['Out', 'Out, not drawn']]);
+    box.hidden = !box.childElementCount;
+  }
+
+  // ---- the numbers, from the engine
+  function rebuild(animate) {
+    const seats = F.seats.rows.map((s) => ({ ...s, group: s.group || 'All seats', status: statusOf(s.status) }));
+    const people = usable('people') ? F.people.rows : [];
+    // a seats file without a person column takes the person from the people file
+    if (!F.seats.cols.person_id && people.length) {
+      const bySeat = new Map(); people.forEach((p) => { if (p.seat_id && !bySeat.has(p.seat_id)) bySeat.set(p.seat_id, p.person_id); });
+      seats.forEach((s) => { s.person_id = bySeat.get(s.seat_id) || ''; });
+    }
+    const allCands = usable('candidates') ? F.candidates.rows.map((c) => ({ ...c, stage: stageOf(c.stage) })) : [];
+    const cands = allCands.filter((c) => c.stage !== 'Out');
+    renderMaps();
+    const ledger = E.ledger(seats, cands);
+    const n = seats.length, kind = new Uint8Array(n), zone = new Uint8Array(n), idx = new Map();
+    // zones by level: 0 nearest the stage (L5 and up), 2 at the back; no level column means one zone
+    const hasLevel = !!F.seats.cols.level;
+    let unk = 0, unkEx = '';
+    seats.forEach((s, i) => {
+      kind[i] = KIND.indexOf(E.classify(s)); idx.set(s.seat_id, i);
+      if (!hasLevel) { zone[i] = 0; return; }
+      const z = E.zoneOf(s.level);
+      if (z < 0) { unk++; if (!unkEx) unkEx = s.level || 'blank'; zone[i] = 1; } else zone[i] = z;
+    });
+    const zones = hasLevel ? ZN.map((name, z) => ({ z, name, n: 0 })) : [{ z: 0, name: 'All levels', n: n }];
+    if (hasLevel) for (let i = 0; i < n; i++) zones[zone[i]].n++;
+    const q = new Map(), out = new Map();
+    allCands.forEach((c) => {
+      const i = idx.get(c.seat_id); if (i === undefined || kind[i] !== 1) return;
+      if (c.stage === 'Out') { out.set(i, (out.get(i) || 0) + 1); return; }
+      if (!q.has(i)) q.set(i, []); q.get(i).push({ id: c.candidate_id, s: STAGES.indexOf(c.stage) });
+    });
+    q.forEach((l) => l.sort((a, b) => b.s - a.s));
+    const counts = new Map();
+    seats.forEach((s) => counts.set(s.group, (counts.get(s.group) || 0) + 1));
+    const groups = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, c]) => ({ name, n: c }));
+    let fills = [], asOf = '2026-06-30';
+    if (usable('fills')) {
+      fills = F.fills.rows.filter((r) => /^\d{4}-\d{2}-\d{2}/.test(r.approved_date));
+      if (F.fills.user) asOf = fills.reduce((m, r) => [r.approved_date, r.filled_date, r.cancelled_date].reduce((a, d) => (d && d > a ? d.slice(0, 10) : a), m), '0000');
+    }
+    let pplNote = null;
+    if (usable('people')) {
+      const seen = new Map(); let off = 0;
+      people.forEach((p) => { if (!p.seat_id || !idx.has(p.seat_id)) off++; else seen.set(p.seat_id, (seen.get(p.seat_id) || 0) + 1); });
+      let shared = 0; seen.forEach((c) => { if (c > 1) shared++; });
+      pplNote = { n: people.length, off, shared, byId: new Map(people.map((p) => [p.person_id, p])) };
+    }
+    const seatOf = new Map(seats.map((s, i) => [s.seat_id, i]));
+    D = { seats, kind, zone, zones, hasLevel, idx, q, out, ledger, groups, fills, asOf, pplNote, cands, allCands, seatOf, cache: new Map(),
+      unknownLevels: unk ? { n: unk, ex: unkEx } : null };
+    D.ttf = fills.length ? E.timeToFill(fills, asOf) : null;
+    hook.ledger = ledger; hook.ttf = D.ttf; hook.zones = zones.map((z) => z.n);
+    sel.group = null; sel.zone = -1; sel.seat = -1; hidePop();
+    renderCounts(); renderIntake(); renderMd(); renderLabels(); renderNotices();
+    if (animate) { layout(); run(); }
+  }
+  // the counts for the current pick (a group, a zone, both or neither)
+  function picked() {
+    const g = sel.group, z = sel.zone, key = (g || '') + '|' + z;
+    if (D.cache.has(key)) return D.cache.get(key);
+    let r;
+    if (!g && z < 0) r = { L: D.ledger, t: D.ttf };
+    else {
+      const keep = (i) => (!g || D.seats[i].group === g) && (z < 0 || D.zone[i] === z);
+      const ss = D.seats.filter((s, i) => keep(i));
+      const fs = D.fills.filter((f) => {
+        const i = D.seatOf.get(f.seat_id);
+        if (g && (i === undefined || D.seats[i].group !== g)) return false;
+        if (z < 0) return true;
+        const fz = D.hasLevel && f.level ? E.zoneOf(f.level) : -1;
+        return fz >= 0 ? fz === z : i !== undefined && D.zone[i] === z;
+      });
+      r = { L: E.ledger(ss, D.cands), t: fs.length ? E.timeToFill(fs, D.asOf) : null };
+    }
+    D.cache.set(key, r); return r;
+  }
+  function pickName() { return [sel.group, sel.zone >= 0 && D.hasLevel ? D.zones[sel.zone].name : null].filter(Boolean).join(', '); }
+
+  // ---- the intake: the files read back in plain sentences, counts only
+  function renderIntake() {
+    const L = D.ledger, s = [];
+    s.push('Your files have ' + fmt(L.seats) + ' seats and ' + fmt(L.filled) + ' people in them, so ' + (L.empty ? plural(L.empty, 'seat is', 'seats are') + ' empty.' : 'every seat is filled.'));
+    if (L.empty) s.push(fmt(L.hiring) + ' of them ' + (L.hiring === 1 ? 'is an open job' : 'are open jobs') + ', ' + fmt(L.frozen) + ' ' + (L.frozen === 1 ? 'is' : 'are') + ' frozen and ' + fmt(L.waiting) + ' ' + (L.waiting === 1 ? 'is' : 'are') + ' waiting for approval.');
+    if (D.hasLevel) s.push('By level, ' + fmt(D.zones[0].n) + ' seats are L5 and up, ' + fmt(D.zones[1].n) + ' are L3 to L4 and ' + fmt(D.zones[2].n) + ' are L1 to L2.');
+    else s.push('The seats file has no level column, so the hall is one zone. A level column splits it by seniority.');
+    if (usable('candidates') && L.hiring) {
+      const f = L.furthest;
+      const none = f['No one yet'];
+      s.push(fmt(L.active) + ' ' + (L.active === 1 ? 'candidate is' : 'candidates are') + ' in line for the open jobs: ' + plural(f.Offer, 'seat has', 'seats have') + ' an offer out and ' + (none ? fmt(none) + ' ' + (none === 1 ? 'has' : 'have') + ' no one yet.' : 'every open job has someone in line.'));
+    }
+    if (D.ttf && D.ttf.median !== null) s.push('Half the jobs approved in the last year were filled within ' + Math.round(D.ttf.median) + ' days.');
+    const pn = D.pplNote;
+    if (pn && (pn.off || pn.shared)) s.push(plural(pn.off, 'person in the people file is', 'people in the people file are') + ' not on a seat, and ' + plural(pn.shared, 'seat is', 'seats are') + ' shared.');
+    $('intake').textContent = s.join(' ');
+  }
+
+  // ---- counts band
+  function renderCounts() {
+    const { L, t } = picked(), name = pickName();
+    $('cfilter').hidden = !name; $('cgroup').textContent = name;
+    $('nFin').textContent = fmt(L.finance); $('tFin').textContent = fmt(L.finance);
+    $('nRec').textContent = fmt(L.recruiting); $('tRec').textContent = fmt(L.recruiting);
+    $('wFin').textContent = L.finance === 1 ? 'empty seat' : 'empty seats'; $('wRec').textContent = L.recruiting === 1 ? 'open job' : 'open jobs';
+    const gap = L.finance - L.recruiting;
+    $('gapLine').textContent = gap ? 'The ' + fmt(gap) + ' between them ' + (gap === 1 ? 'is ' : 'are ') + plural(L.frozen, 'frozen seat', 'frozen seats') + ' and ' + fmt(L.waiting) + ' waiting for approval.'
+      : 'Every empty seat here is hiring now, so the two counts agree.';
+    const fur = $('fur'); fur.textContent = '';
+    if (!usable('candidates')) {
+      $('candLine').textContent = 'Add a candidates file to see who is in line for each open job.';
+      $('furLine').textContent = ''; fur.hidden = true;
+    } else {
+      const sc = L.stageCounts, f = L.furthest, io = f.Interview + f.Offer;
+      $('candLine').textContent = fmt(L.active) + ' candidates are in line: Applied ' + fmt(sc.Applied) + ', Screen ' + fmt(sc.Screen) + ', Interview ' + fmt(sc.Interview) + ', Offer ' + fmt(sc.Offer) + '.';
+      $('furLine').textContent = 'Of ' + fmt(L.hiring) + ' seats hiring now, ' + fmt(io) + ' have someone at interview or offer; ' + fmt(f.Offer) + ' have an offer out; ' + fmt(f['No one yet']) + ' have no one yet.';
+      fur.hidden = false;
+      ['No one yet', 'Applied', 'Screen', 'Interview', 'Offer'].forEach((k, i) => {
+        const d = el('div', i === 0 ? 'none0' : 's' + (i - 1));
+        d.append(el('span', 'n', fmt(f[k])), el('span', 't', k));
+        fur.append(d);
+      });
+    }
+    const cv = $('curve'); cv.textContent = '';
+    if (F.fills && !usable('fills')) { $('ttfLine').textContent = 'The fills file has no ' + NEED.fills.filter((c) => !F.fills.cols[c]).join(' or ') + ' column, so time to fill is left out.'; cv.style.display = 'none'; }
+    else if (!usable('fills')) { $('ttfLine').textContent = 'Add a fills file, one row per approved job with its approved and filled dates, to see time to fill.'; cv.style.display = 'none'; }
+    else if (!t || t.median === null) { $('ttfLine').textContent = 'Fewer than half of these jobs are filled yet, so there is no median wait to show.'; cv.style.display = 'none'; }
+    else {
+      $('ttfLine').textContent = '';
+      $('ttfLine').append('Half the jobs approved in the last year were filled within ', el('span', 'ttfk', Math.round(t.median) + ' days'), '; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.');
+      cv.style.display = ''; drawCurve(cv, t);
+    }
+    const pn = D.pplNote;
+    $('peopleLine').textContent = !pn ? 'Add a people file to check that every person sits on one seat.'
+      : (pn.off || pn.shared) ? 'Not on a seat: ' + plural(pn.off, 'person', 'people') + '. Sharing a seat: ' + plural(pn.shared, 'seat', 'seats') + '.'
+      : 'Each of the ' + fmt(pn.n) + ' people in the people file sits on one seat.';
+  }
+  function drawCurve(svg, t) {
+    const ns = 'http://www.w3.org/2000/svg', x0 = 8, x1 = 430, y0 = 98, y1 = 10, maxD = 210;
+    const X = (d) => x0 + (x1 - x0) * Math.min(d, maxD) / maxD, Y = (v) => y0 - (y0 - y1) * v;
+    const mk = (tag, at) => { const e = document.createElementNS(ns, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); return e; };
+    mk('line', { x1: x0, y1: y0, x2: x1, y2: y0, stroke: 'var(--line)', 'stroke-width': 1 });
+    mk('line', { x1: X(90), y1: y0, x2: X(90), y2: y1, stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+    const pts = t.curve.map(([d, v]) => X(d).toFixed(1) + ' ' + Y(v).toFixed(1));
+    mk('path', { d: 'M' + pts.join(' L') + ' L' + X(t.curve[t.curve.length - 1][0]).toFixed(1) + ' ' + y0 + ' L' + x0 + ' ' + y0 + 'Z', fill: 'var(--fills)', opacity: 0.12 });
+    mk('path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: 'var(--fills)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' });
+    const m = t.median;
+    mk('line', { x1: X(m), y1: Y(.5), x2: X(m), y2: y0, stroke: 'var(--fills)', 'stroke-width': 1 });
+    mk('circle', { cx: X(m), cy: Y(.5), r: 4, fill: 'var(--fills)' });
+    // text stays 13 px on screen whatever width the chart is drawn at
+    const fs = 13 * 440 / Math.max(200, svg.getBoundingClientRect().width || 440);
+    const tx = (x, y, s, anchor, col) => { const e = mk('text', { x, y, 'font-size': fs.toFixed(1), fill: col || 'var(--soft)', 'text-anchor': anchor || 'start', 'font-family': 'Instrument Sans, system-ui, sans-serif' }); e.textContent = s; };
+    tx(X(m) + 8, Y(.5) + fs * 1.4, 'half filled by day ' + Math.round(m), 'start', 'var(--fills-ink)');
+    tx(x0, y0 + fs * 1.35, '0'); tx(X(90), y0 + fs * 1.35, '90 days', 'middle'); tx(X(180), y0 + fs * 1.35, '180', 'middle');
+  }
+
+  // ---- the hall
+  const cvs = $('hall'), ctx = cvs.getContext('2d');
+  const sel = { group: null, zone: -1, seat: -1 };
+  let G = null, A = null, C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    ['field', 'hall', 'hall-edge', 'slot', 'stagef', 'hall-text', 'door-lit', 'seats', 'glow', 'people', 'cand', 'soft', 'support', 'head', 'veil'].forEach((k) => { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    C.veil = 'rgba(' + hexRgb(C.hall) + ',.76)';
+  }
+  function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return '44,38,34'; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].join(','); }
+  // left to right: the biggest group in the center, the others to the lighter side, big ones nearer the center
+  function hallOrder() {
+    const gs = D.groups; if (!gs.length) return [];
+    const left = [], right = []; let wl = 0, wr = 0;
+    gs.slice(1).forEach((g) => { if (wr <= wl) { right.push(g); wr += g.n; } else { left.push(g); wl += g.n; } });
+    return [...left.reverse(), gs[0], ...right];
+  }
+  function renderLabels() {
+    const box = $('labels'); box.textContent = '';
+    G = null;
+    hallOrder().forEach((g) => {
+      const b = el('button', 'slab', g.name); b.type = 'button'; b.dataset.g = g.name;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', g.name + ', ' + fmt(g.n) + ' seats. Count only this group.');
+      b.addEventListener('click', () => pickGroup(g.name));
+      box.append(b);
+    });
+    if (D.hasLevel) D.zones.forEach((z) => {
+      const b = el('button', 'zlab', z.name); b.type = 'button'; b.dataset.z = z.z;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'Level ' + z.name + ', ' + fmt(z.n) + ' seats. Count only this zone.');
+      b.addEventListener('click', () => pickZone(z.z));
+      box.append(b);
+    });
+  }
+  function afterPick() {
+    $('labels').querySelectorAll('.slab').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === sel.group ? 'true' : 'false'));
+    $('labels').querySelectorAll('.zlab').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.z === sel.zone ? 'true' : 'false'));
+    renderCounts(); paint(); if (!A && G) caption(Infinity);
+  }
+  function pickGroup(name) { sel.group = sel.group === name ? null : name; afterPick(); }
+  function pickZone(z) { sel.zone = sel.zone === z ? -1 : z; afterPick(); }
+  $('callBtn').addEventListener('click', () => { sel.group = null; sel.zone = -1; afterPick(); });
+
+  // geometry: θ from straight up, x = r sinθ, y = -k r cosθ around the stage center.
+  // Zones are bands of rows, front (most senior) to back, split by cross aisles. Inside each band
+  // the sections split the angle by that band's own seat counts, so the radial aisles may step a
+  // little at each cross aisle, as in a real hall.
+  // the stage's share of the hall radius, and the hall depths tried, on desktop and on a phone
+  const QW = 0.22, QN = 0.2, KS = [1.0, 1.15, 1.3, 1.45];
+  hook.th = () => G && [+G.TH.toFixed(2), G.k];
+  function layout() {
+    const stage = $('stage'), W = stage.clientWidth || 700, narrow = W < 600;
+    const order = hallOrder(), S = order.length, N = order.reduce((a, g) => a + g.n, 0) || 1;
+    const Zc = D.zones.length, secOf = new Map(order.map((g, s) => [g.name, s]));
+    const nz = D.zones.map(() => new Array(S).fill(0));
+    D.seats.forEach((s, i) => { nz[D.zone[i]][secOf.get(s.group)]++; });
+    const Nz = nz.map((a) => a.reduce((x, y) => x + y, 0));
+    const q = narrow ? QN : QW;
+    const Hmax = narrow ? Math.min(680, Math.round(W * 1.75)) : Math.max(460, Math.min(880, window.innerHeight - 120));
+    const labs = [...$('labels').querySelectorAll('.slab')], zlabs = [...$('labels').querySelectorAll('.zlab')];
+    labs.forEach((b) => { b.classList.toggle('wrap2', narrow && b.textContent.length > 11 && b.textContent.includes(' ')); b.style.maxWidth = narrow ? '82px' : ''; b.style.left = '0px'; b.style.top = '0px'; });
+    const sizes = labs.map((b) => [b.offsetWidth, b.offsetHeight]), zsizes = zlabs.map((b) => [b.offsetWidth, b.offsetHeight]);
+    // zone label radius, as a share of the hall depth, from the area each zone needs
+    const zmidF = (() => { const out = []; let cum = 0; Nz.forEach((n) => { const a = cum, b = cum + n / N; cum = b; out.push(Math.sqrt(q * q + (1 - q * q) * (a * 0.35 + b * 0.65))); }); return out; })();
+    const solve = (TH, k) => {
+      const P = (r, t) => [r * Math.sin(t), -k * r * Math.cos(t)];
+      let cum = 0; const mids = order.map((g) => { const m = -TH + 2 * TH * (cum + g.n / 2) / N; cum += g.n; return m; });
+      // zone names sit outside the right wall; on a phone they turn to run along it
+      const wdir = (() => { const dx = Math.sin(TH), dy = -k * Math.cos(TH), l = Math.hypot(dx, dy); return [dx / l, dy / l]; })();
+      const zoneBoxes = (r1) => zsizes.map(([w, h], j) => {
+        const z = +zlabs[j].dataset.z, rm = r1 * zmidF[z], [wx, wy] = P(rm, TH + 0.012);
+        if (!narrow) return { z, x: wx + 7, y: wy - h / 2, w, h };
+        const [dx, dy] = wdir, nx = -dy, ny = dx, cx = wx + nx * (h / 2 + 3), cy = wy + ny * (h / 2 + 3);
+        const ex = Math.abs(dx) * w / 2 + Math.abs(dy) * h / 2, ey = Math.abs(dy) * w / 2 + Math.abs(dx) * h / 2;
+        return { z, x: cx - ex, y: cy - ey, w: 2 * ex, h: 2 * ey, cx, cy, rot: Math.atan2(dy, dx) };
+      });
+      function placeNarrow(r1) {
+        // phone: names stack in the top corners, each with a hairline rail that runs down a gutter,
+        // along the back wall and into its section. Lower names take outer rails, so no two cross.
+        const Wl = W / 2 - 2, boxes = [], rw = r1 * 1.012 + 3;
+        const ci = mids.findIndex((m) => Math.abs(m) < 0.2), hc = ci >= 0 ? sizes[ci][1] : 0;
+        if (ci >= 0) boxes.push({ i: ci, a: mids[ci], x: -sizes[ci][0] / 2, y: 0, w: sizes[ci][0], h: hc, ay: 0 });
+        let cy = hc + 6 + k * rw;
+        [-1, 1].forEach((side) => {
+          let y = 0;
+          const ids = order.map((g, i) => i).filter((i) => i !== ci && Math.sign(mids[i]) === side).sort((u, v) => Math.abs(mids[u]) - Math.abs(mids[v]));
+          const col = ids.map((i) => { const [w, h] = sizes[i], b = { i, a: mids[i], x: side < 0 ? -Wl : Wl - w, y, w, h, ay: -1e9 }; y += h + 2; return b; });
+          if (!col.length) return;
+          const edge = side < 0 ? Math.max(...col.map((b) => b.x + b.w)) : Math.min(...col.map((b) => b.x)), n = col.length;
+          col.forEach((b, j) => {
+            b.g = side < 0 ? edge + 6 + (n - 1 - j) * 4 : edge - 6 - (n - 1 - j) * 4;
+            b.R = rw + 4 + j * 3.2;
+            const Rm = rw + 4 + n * 3.2;
+            cy = Math.max(cy, y + 3 + k * Math.sqrt(Math.max(0, Rm * Rm - b.g * b.g)));
+            const ix = side < 0 ? b.x + b.w : b.x;
+            if (Math.abs(ix) < Rm) cy = Math.max(cy, b.y + b.h + 3 + k * Math.sqrt(Math.max(0, Rm * Rm - ix * ix)));
+            boxes.push(b);
+          });
+        });
+        boxes.forEach((b) => { b.y -= cy; if (b.ay === 0) b.ay = b.y; });
+        const zb = zoneBoxes(r1);
+        const bad = zb.some((b) => b.x + b.w > Wl);
+        const [, sy] = P(q * r1 * 0.97, TH + 0.05);
+        return { boxes, zb, bad, mnx: -Wl, mxx: Wl, mny: -cy, mxy: sy + stageLip(q * r1) + 3 };
+      }
+      function place(r1) {
+        if (narrow) return placeNarrow(r1);
+        const lr = r1 * 1.012 + 9, boxes = [];
+        order.forEach((g, i) => {
+          const [w, h] = sizes[i], a = mids[i], [ax, ay] = P(lr, a);
+          let x, y;
+          if (Math.abs(a) < 0.2) { x = ax - w / 2; y = ay - h; }
+          else if (a > 0) { x = ax + 1; y = ay - h * 0.75; }
+          else { x = ax - 1 - w; y = ay - h * 0.75; }
+          boxes.push({ i, a, x, y, w, h, ay: y });
+        });
+        const zb = zoneBoxes(r1);
+        const ord = [...boxes].sort((u, v) => Math.abs(u.a) - Math.abs(v.a)), placed = [...zb];
+        ord.forEach((b) => {
+          let moved = true, guard = 0;
+          while (moved && guard++ < 20) {
+            moved = false;
+            for (const o of placed) {
+              if (b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 1 && o.y < b.y + b.h + 1) { b.y = o.z !== undefined ? o.y - b.h - 2 : o.y + o.h + 1; moved = true; }
+            }
+          }
+          placed.push(b);
+        });
+        let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+        const add = (x, y) => { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); };
+        for (let j = 0; j <= 40; j++) { const [x, y] = P(r1 * 1.02, -TH - 0.03 + (2 * TH + 0.06) * j / 40); add(x, y); }
+        { const [sx, sy] = P(q * r1 * 0.97, TH + 0.05); add(sx, sy + stageLip(q * r1) + 3); add(-sx, sy + stageLip(q * r1) + 3); }
+        boxes.concat(zb).forEach((b) => { add(b.x, b.y); add(b.x + b.w, b.y + b.h); });
+        return { boxes, zb, mnx, mxx, mny, mxy };
+      }
+      let lo = 40, hi = 4000;
+      for (let it = 0; it < 40; it++) {
+        const m = (lo + hi) / 2, b = place(m);
+        if (!b.bad && b.mxx - b.mnx <= W - 4 && b.mxy - b.mny <= Hmax - 6) lo = m; else hi = m;
+      }
+      const r1 = lo, r0 = q * r1, pl = place(r1);
+      const ox = narrow ? W / 2 : (W - (pl.mxx - pl.mnx)) / 2 - pl.mnx, oy = 4 - pl.mny, H = Math.ceil(pl.mxy - pl.mny + 10);
+      const fK = (a) => Math.sqrt(Math.cos(a) ** 2 + k * k * Math.sin(a) ** 2);
+      // rows for a pitch: each zone takes rows from the front until every section holds its seats
+      function plan(p) {
+        const aw = 1.7 * p, A0 = aw / ((r0 + r1) / 2), Z = [];
+        let r = r0 + p * 0.8;
+        for (let z = 0; z < Zc; z++) {
+          const beta = [-TH]; let c = -TH;
+          nz[z].forEach((n) => { c += A0 + (2 * TH - S * A0) * n / (Nz[z] || 1); beta.push(c); });
+          beta[S] = TH;
+          const fa = order.map((g, s) => fK((beta[s] + beta[s + 1]) / 2));
+          const rows = [], caps = order.map(() => []), have = new Array(S).fill(0);
+          if (Nz[z]) {
+            let guard = 0;
+            while (nz[z].some((n, s) => have[s] < n)) {
+              if (r > r1 - p * 0.4 || guard++ > 4000) return null;
+              rows.push(r);
+              order.forEach((g, s) => { const cp = Math.max(0, Math.floor((r * (beta[s + 1] - beta[s]) - aw) * fa[s] / p)); caps[s].push(cp); have[s] += cp; });
+              r += p;
+            }
+          }
+          Z.push({ beta, rows, caps, zr: rows.length ? [rows[0] - p * 0.5, rows[rows.length - 1] + p * 0.5] : null });
+          if (rows.length) r += p * 1.9;
+        }
+        return { Z, aw };
+      }
+      let pl0 = 0.25, ph = 30, best = null;
+      for (let it = 0; it < 36; it++) { const m = (pl0 + ph) / 2, pz = plan(m); if (pz) { pl0 = m; best = pz; } else ph = m; }
+      const p = Math.min(pl0, 16);
+      return { TH, k, r1, r0, pl, ox, oy, H, p, plan: best || plan(p) };
+    };
+    let best = null;
+    (narrow ? [0.56, 0.62, 0.7, 0.78, 0.88, 0.98] : [0.56, 0.62, 0.7, 0.78, 0.86, 0.94, 1.02]).forEach((th) => (narrow ? [1.15, 1.3, 1.45, 1.6, 1.8] : KS).forEach((kk) => { const s = solve(th, kk); if (s.plan && (!best || s.p > best.p * 1.01)) best = s; }));
+    const { TH, k, r1, r0, pl, ox, oy, H, p } = best, { Z, aw } = best.plan;
+    const P = (r, t) => [r * Math.sin(t), -k * r * Math.cos(t)];
+    // seats per row in each zone and section, in proportion to the row's room
+    const n = D.seats.length;
+    const X = new Float32Array(n), Y = new Float32Array(n), R = new Float32Array(n), TT = new Float32Array(n), DT = new Float32Array(n);
+    const LO = new Float32Array(n), HI = new Float32Array(n), SEC = new Uint8Array(n), UX = new Float32Array(n), UY = new Float32Array(n);
+    const cell = Z.map(() => order.map(() => []));
+    const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    D.seats.forEach((s, i) => cell[D.zone[i]][secOf.get(s.group)].push(i));
+    Z.forEach((zz, z) => order.forEach((g, s) => {
+      const list = cell[z][s]; if (!list.length) return;
+      list.sort((a, b) => hash(D.seats[a].seat_id) - hash(D.seats[b].seat_id));
+      const c = zz.caps[s], tot = c.reduce((a, b) => a + b, 0) || 1, want = c.map((x) => x * list.length / tot);
+      const take = want.map(Math.floor); let left = list.length - take.reduce((a, b) => a + b, 0);
+      want.map((w, j) => [w - take[j], j]).sort((u, v) => v[0] - u[0]).forEach(([, j]) => { if (left > 0 && take[j] < c[j]) { take[j]++; left--; } });
+      let ptr = 0;
+      zz.rows.forEach((r, j) => {
+        const m = take[j]; if (!m) return;
+        const half = aw / 2 / r, lo = zz.beta[s] + half, hi = zz.beta[s + 1] - half, dt = (hi - lo) / m;
+        for (let u = 0; u < m && ptr < list.length; u++) {
+          const i = list[ptr++], t = lo + (u + 0.5) * dt, [x, y] = P(r, t);
+          X[i] = ox + x; Y[i] = oy + y; R[i] = r; TT[i] = t; DT[i] = dt; LO[i] = lo; HI[i] = hi; SEC[i] = s;
+          const ux = Math.sin(t), uy = -k * Math.cos(t), ul = Math.hypot(ux, uy); UX[i] = ux / ul; UY[i] = uy / ul;
+        }
+      });
+    }));
+    const zlast = [...Z].reverse().find((z) => z.zr), rOut = (zlast ? zlast.zr[1] : r1) + p * 0.9;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px';
+    stage.style.minHeight = H + 'px';
+    G = { W, H, dpr, k, TH, r0, r1, rOut, p, aw, Z, ox, oy, order, P: (r, t) => { const [x, y] = P(r, t); return [ox + x, oy + y]; }, X, Y, R, TT, DT, LO, HI, SEC, UX, UY, labels: pl.boxes, narrow };
+    // group names over the canvas, then the zone names beside each band at the left wall
+    pl.boxes.forEach((b) => { const e = labs[b.i]; e.style.left = (ox + b.x) + 'px'; e.style.top = (oy + b.y) + 'px'; });
+    zlabs.forEach((e, j) => {
+      const z = +e.dataset.z, zr = Z[z] && Z[z].zr; if (!zr) { e.hidden = true; return; }
+      e.hidden = false;
+      const [w, h] = zsizes[j], rm = zr[0] + (zr[1] - zr[0]) * 0.5, [wx, wy] = G.P(rm, TH + 0.012);
+      if (!narrow) { e.style.transform = ''; e.style.left = Math.min(W - w, wx + 7) + 'px'; e.style.top = (wy - h / 2) + 'px'; return; }
+      const l = Math.hypot(Math.sin(TH), k * Math.cos(TH)), dx = Math.sin(TH) / l, dy = -k * Math.cos(TH) / l;
+      const cx = wx - dy * (h / 2 + 3), cy = wy + dx * (h / 2 + 3);
+      e.style.left = (cx - w / 2) + 'px'; e.style.top = (cy - h / 2) + 'px'; e.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    });
+    buildQueues(); buildGrid(); buildLayers();
+    $('hhead').style.visibility = '';
+  }
+
+  // candidates: a queue from the seat toward its nearer aisle, Offer touching the seat, Applied farthest
+  function buildQueues() {
+    const g = G, list = [];
+    D.q.forEach((cs, i) => {
+      const z = D.zone[i], beta = g.Z[z].beta, dir = (g.TT[i] - g.LO[i]) <= (g.HI[i] - g.TT[i]) ? -1 : 1, s = g.SEC[i];
+      const aisle = dir < 0 ? beta[s] : beta[s + 1];
+      const edge = dir < 0 ? g.LO[i] - g.DT[i] * 0.2 : g.HI[i] + g.DT[i] * 0.2;
+      const delay = 0.14 * (hash01(i) * 0.9 + (g.r1 - g.R[i]) / (g.r1 - g.r0) * 0.1);
+      let inAisle = 0;
+      cs.forEach((c, j) => {
+        let t = g.TT[i] + dir * (j + 1) * g.DT[i], r = g.R[i], row = true;
+        if (dir * (t - edge) > 0) { t = aisle; r = g.R[i] + inAisle * g.p; inAisle++; row = false; }
+        const [x, y] = g.P(r, t), rs = g.rOut + g.p * 2;
+        const l1 = Math.abs(rs - r) * (1 + (g.k - 1) * Math.abs(Math.cos(aisle))), l2 = row ? Math.abs(t - aisle) * r : 0;
+        list.push({ seat: i, stage: c.s, x, y, r, t, aisle, rs, rv: r, row, l1, l2, d0: delay, j });
+      });
+    });
+    G.cands = list;
+  }
+  function hash01(i) { let h = (i + 1) * 2654435761 >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+
+  // hit grid
+  function buildGrid() {
+    const cs = 8, cols = Math.ceil(G.W / cs) + 1, rows = Math.ceil(G.H / cs) + 1, cells = new Array(cols * rows);
+    const put = (x, y, v) => { const c = Math.floor(x / cs) + Math.floor(y / cs) * cols; (cells[c] || (cells[c] = [])).push(v); };
+    for (let i = 0; i < D.seats.length; i++) put(G.X[i], G.Y[i], i);
+    G.cands.forEach((c, j) => put(c.x, c.y, -(j + 1)));
+    G.grid = { cs, cols, rows, cells };
+  }
+  // the nearest mark; an empty seat or a candidate wins over a filled seat that is only a little nearer
+  // (by a finger's width on touch), so the small lamps stay easy to pick without hiding the filled seats
+  function hit(x, y, touch) {
+    const { cs, cols, cells } = G.grid, cx = Math.floor(x / cs), cy = Math.floor(y / cs);
+    let iF = -1, dF = Infinity, iE = -1, dE = Infinity;
+    const lim = [Math.max(3, G.p * 1.1), Math.max(6, G.p * 2.6)];
+    for (let a = cx - 1; a <= cx + 1; a++) for (let b = cy - 1; b <= cy + 1; b++) {
+      const l = cells[a + b * cols]; if (!l) continue;
+      for (const v of l) {
+        const i = v >= 0 ? v : G.cands[-v - 1].seat, px = v >= 0 ? G.X[i] : G.cands[-v - 1].x, py = v >= 0 ? G.Y[i] : G.cands[-v - 1].y;
+        const d = Math.hypot(px - x, py - y);
+        if (v < 0 || D.kind[i] !== 0) { if (d <= lim[1] && d < dE) { dE = d; iE = i; } }
+        else if (d <= lim[0] && d < dF) { dF = d; iF = i; }
+      }
+    }
+    if (iE >= 0 && (iF < 0 || touch || dE <= dF + G.p * 1.2)) return iE;
+    return iF;
+  }
+
+  // the stage platform's depth below the ends of its curved front
+  const stageLip = (r0) => Math.max(15, r0 * 0.1);
+
+  // ---- static layers, drawn once per layout or theme
+  function layer() { const c = document.createElement('canvas'); c.width = cvs.width; c.height = cvs.height; const x = c.getContext('2d'); x.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); return [c, x]; }
+  function floorPath(x) {
+    const g = G, [cx, cy] = g.P(0, 0), d = (g.p * 1.1) / g.rOut, a0 = -g.TH - d, a1 = g.TH + d, ri = g.r0 - g.p * 1.6;
+    x.beginPath(); x.moveTo(...g.P(ri, a0));
+    x.ellipse(cx, cy, g.rOut, g.rOut * g.k, 0, a0 - Math.PI / 2, a1 - Math.PI / 2);
+    x.ellipse(cx, cy, ri, ri * g.k, 0, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
+    x.closePath();
+  }
+  function drawShell(x) {
+    const g = G, [cx, cy] = g.P(0, 0), p = g.p;
+    x.fillStyle = C.hall; floorPath(x); x.fill('nonzero');
+    if (C['hall-edge'] && C['hall-edge'] !== 'transparent') { x.strokeStyle = C['hall-edge']; x.lineWidth = 1; floorPath(x); x.stroke(); }
+    // the stage: a low platform with a gentle curved front, as wide as the first row
+    const so = g.r0 - p * 1.6, sa = g.TH + 0.05, lip = stageLip(g.r0);
+    const [xl, yl] = g.P(so, -sa), [xr, yr] = g.P(so, sa);
+    x.fillStyle = C.stagef; x.beginPath(); x.moveTo(xl, yl);
+    x.ellipse(cx, cy, so, so * g.k, 0, -sa - Math.PI / 2, sa - Math.PI / 2);
+    x.lineTo(xr, yr + lip); x.lineTo(xl, yl + lip); x.closePath(); x.fill();
+    // a faint lit edge along the stage front
+    x.strokeStyle = C['hall-text']; x.globalAlpha = 0.45; x.lineWidth = 1.2; x.beginPath();
+    x.ellipse(cx, cy, so, so * g.k, 0, -sa - Math.PI / 2 + 0.02, sa - Math.PI / 2 - 0.02); x.stroke(); x.globalAlpha = 1;
+    x.fillStyle = C['hall-text']; x.font = '500 13px "Instrument Sans", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const top = cy - g.k * so, bot = yl + lip;
+    if (bot - top > 19) x.fillText("Stage", cx, (top + bot) / 2 + 3);
+    // a door at the top of every aisle of the back zone
+    const zb = [...g.Z].reverse().find((z) => z.zr);
+    x.fillStyle = C['door-lit']; x.globalAlpha = 0.38;
+    zb.beta.forEach((a) => { const [dx, dy] = g.P(g.rOut - p * 0.15, a); x.beginPath(); x.arc(dx, dy, Math.min(2.6, Math.max(1.4, p * 0.6)), 0, 6.2832); x.fill(); });
+    x.globalAlpha = 1;
+    // leaders from labels that moved off their section
+    x.strokeStyle = C.support; x.lineWidth = 0.8;
+    g.labels.forEach((b) => {
+      if (b.R) {
+        const side = b.a < 0 ? -1 : 1, lx = g.ox + (side < 0 ? b.x + b.w + 2 : b.x - 2), ly = g.oy + b.y + b.h * 0.55, gx = g.ox + b.g;
+        const sg = Math.asin(Math.max(-1, Math.min(1, b.g / b.R))), [, ry] = g.P(b.R, sg);
+        x.beginPath(); x.moveTo(lx, ly); x.lineTo(gx, ly); x.lineTo(gx, ry);
+        x.ellipse(cx, cy, b.R, b.R * g.k, 0, sg - Math.PI / 2, b.a - Math.PI / 2, b.a < sg);
+        x.lineTo(...g.P(g.rOut + 1, b.a)); x.stroke();
+        return;
+      }
+      if (Math.abs(b.y - b.ay) < 3) return;
+      const [px, py] = g.P(g.rOut + 2, b.a), lx = g.ox + (b.a > 0 ? b.x : b.x + b.w), ly = g.oy + b.y + b.h * 0.6;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(lx, ly); x.stroke();
+    });
+  }
+  function dots(x, list, rad, color) {
+    x.fillStyle = color; x.beginPath();
+    for (const i of list) { x.moveTo(G.X[i] + rad, G.Y[i]); x.arc(G.X[i], G.Y[i], rad, 0, 6.2832); }
+    x.fill();
+  }
+  // empty seats belong to the seats file: amber. Hiring now is a lit lamp, frozen a dim amber dot,
+  // waiting for approval a dim amber ring.
+  function emptySeat(x, i) {
+    const p = Math.min(G.p, 8), k = D.kind[i], X0 = G.X[i], Y0 = G.Y[i];
+    x.fillStyle = C.hall; x.beginPath(); x.arc(X0, Y0, Math.max(1.2, p * 0.5), 0, 6.2832); x.fill();
+    if (k === 1) {
+      const s = G.L.spr, sz = s.width / G.dpr;
+      x.drawImage(s, X0 - sz / 2, Y0 - sz / 2, sz, sz);
+      x.fillStyle = C.seats; x.beginPath(); x.arc(X0, Y0, Math.max(0.9, p * 0.42), 0, 6.2832); x.fill();
+    } else if (k === 2) { x.globalAlpha = 0.42; x.fillStyle = C.seats; x.beginPath(); x.arc(X0, Y0, Math.max(0.7, p * 0.34), 0, 6.2832); x.fill(); x.globalAlpha = 1; }
+    else { x.globalAlpha = 0.6; x.strokeStyle = C.seats; x.lineWidth = Math.max(0.5, p * 0.16); x.beginPath(); x.arc(X0, Y0, Math.max(0.75, p * 0.34), 0, 6.2832); x.stroke(); x.globalAlpha = 1; }
+  }
+  const CAND_A = [0.5, 0.68, 0.85, 1];
+  function candDot(x, c, rad) { x.globalAlpha = CAND_A[c.stage]; x.fillStyle = C.cand; x.beginPath(); x.arc(c.x, c.y, rad, 0, 6.2832); x.fill(); x.globalAlpha = 1; }
+  function glowSprite(rad) {
+    const s = document.createElement('canvas'), px = Math.ceil(rad * 2 * G.dpr) + 2; s.width = s.height = px;
+    const x = s.getContext('2d'), gr = x.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2);
+    gr.addColorStop(0, 'rgba(' + C.glow + ',.5)'); gr.addColorStop(0.45, 'rgba(' + C.glow + ',.16)'); gr.addColorStop(1, 'rgba(' + C.glow + ',0)');
+    x.fillStyle = gr; x.fillRect(0, 0, px, px); return s;
+  }
+  function buildLayers() {
+    readColors();
+    const n = D.seats.length, all = [], filled = [], empty = [];
+    for (let i = 0; i < n; i++) { all.push(i); (D.kind[i] === 0 ? filled : empty).push(i); }
+    const rad = Math.min(G.p * 0.36, 3);
+    G.L = { spr: glowSprite(Math.max(2.2, Math.min(G.p, 8) * 1.9)), rad, crad: Math.max(0.65, Math.min(G.p, 8) * 0.4) };
+    const [e0, ex] = layer(); drawShell(ex); dots(ex, all, rad, C.slot);
+    const [f0, fx] = layer(); drawShell(fx); dots(fx, filled, rad, C.people); empty.forEach((i) => emptySeat(fx, i));
+    const [z0, zx] = layer(); zx.setTransform(1, 0, 0, 1, 0, 0); zx.drawImage(f0, 0, 0); zx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+    G.cands.forEach((c) => candDot(zx, c, G.L.crad));
+    Object.assign(G.L, { empty: e0, full: f0, final: z0, filled, emptyList: empty });
+  }
+
+  // ---- paint the finished hall: veil everything outside the picked group and zone, mark a chosen seat
+  function cellPath(x, z, s) {
+    const g = G, zz = g.Z[z]; if (!zz.zr) return;
+    const [cx, cy] = g.P(0, 0), a0 = zz.beta[s] - 0.003, a1 = zz.beta[s + 1] + 0.003, ri = zz.zr[0] - g.p * 0.4, ro = zz.zr[1] + g.p * 0.4;
+    x.moveTo(...g.P(ri, a0));
+    x.ellipse(cx, cy, ro, ro * g.k, 0, a0 - Math.PI / 2, a1 - Math.PI / 2);
+    x.ellipse(cx, cy, ri, ri * g.k, 0, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
+    x.closePath();
+  }
+  function paint() {
+    if (!G || A) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height); ctx.drawImage(G.L.final, 0, 0);
+    ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+    if (sel.group || sel.zone >= 0) {
+      const s0 = sel.group ? G.order.findIndex((g) => g.name === sel.group) : -1;
+      ctx.save(); floorPath(ctx); ctx.clip();
+      ctx.beginPath(); ctx.rect(0, 0, G.W, G.H);
+      G.Z.forEach((zz, z) => { if (sel.zone >= 0 && z !== sel.zone) return; G.order.forEach((g, s) => { if (s0 >= 0 && s !== s0) return; cellPath(ctx, z, s); }); });
+      ctx.fillStyle = C.veil; ctx.fill('evenodd'); ctx.restore();
+    }
+    if (sel.seat >= 0) mark(sel.seat, C.cand, 1.5);
+    if (hover >= 0 && hover !== sel.seat) mark(hover, C['hall-text'], 1);
+  }
+  function mark(i, color, w) {
+    const p = G.p, rr = Math.max(5, p * 2.2);
+    ctx.strokeStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.arc(G.X[i], G.Y[i], rr, 0, 6.2832); ctx.stroke();
+    if (D.kind[i] === 1) {
+      const qs = G.cands.filter((c) => c.seat === i);
+      if (qs.length) { const last = qs[qs.length - 1]; ctx.beginPath(); ctx.arc(last.x, last.y, Math.max(3, p * 1.4), 0, 6.2832); ctx.stroke(); }
+    }
+  }
+
+  // ---- motion: people fill the seats from the back zone toward the stage, the lamps stay on over the
+  // empty seats, then candidates walk down the aisles and queue beside each lamp
+  const D1 = 2300, JIT = 300, TRAVEL = 460, T2 = 2250, SPEED = 0.34;
+  function run() {
+    if (A) cancelAnimationFrame(A.raf);
+    A = null; hook.done = false; hook.runs++; hook.ft = []; hook.gaps = [];
+    sel.seat = -1; hidePop(); hideTip();
+    if (reduce || !G) { finish(); return; }
+    const n = D.seats.length, tS = new Float32Array(n), span = G.rOut - G.r0;
+    for (let i = 0; i < n; i++) tS[i] = D1 * (G.rOut - G.R[i]) / span + JIT * hash01(i * 7 + 3);
+    const ordr = Array.from({ length: n }, (_, i) => i).sort((a, b) => tS[a] - tS[b]);
+    const [pc, px] = layer(); px.setTransform(1, 0, 0, 1, 0, 0); px.drawImage(G.L.empty, 0, 0); px.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+    const [qc, qx] = layer();
+    const cands = G.cands.map((c) => {
+      const L = c.l1 + c.l2, t0 = T2 + c.d0 * 10000 + c.j * 70, dur = Math.max(700, L / SPEED);
+      return { c, t0, dur, L, done: false };
+    });
+    const T1end = D1 + JIT + TRAVEL;
+    const endAt = Math.max(T1end, ...cands.map((k) => k.t0 + k.dur), 0) + 60;
+    A = { start: performance.now(), tS, ordr, pc, px, qc, qx, cands, settled: 0, filledN: 0, arrived: 0, raf: 0, last: 0, T1end, endAt };
+    const frame = (now) => {
+      const w0 = performance.now(), t = now - A.start;
+      if (A.last) hook.gaps.push(now - A.last); A.last = now;
+      // seats whose person has sat down go into the progress layer once
+      if (A.settled < n) {
+        A.px.fillStyle = C.people; A.px.beginPath(); let any = false;
+        while (A.settled < n && A.tS[A.ordr[A.settled]] + (D.kind[A.ordr[A.settled]] === 0 ? TRAVEL : 0) <= t) {
+          const i = A.ordr[A.settled++];
+          if (D.kind[i] === 0) { A.px.moveTo(G.X[i] + G.L.rad, G.Y[i]); A.px.arc(G.X[i], G.Y[i], G.L.rad, 0, 6.2832); A.filledN++; any = true; }
+          else { if (any) { A.px.fill(); any = false; } emptySeat(A.px, i); A.px.fillStyle = C.people; A.px.beginPath(); }
+        }
+        if (any) A.px.fill();
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height);
+      ctx.drawImage(t >= A.T1end ? G.L.full : A.pc, 0, 0);
+      ctx.drawImage(A.qc, 0, 0);
+      ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+      if (t < A.T1end) {
+        // people still walking in from the back
+        ctx.fillStyle = C.people; const d = G.L.rad * 2.1;
+        for (let k = A.settled; k < n; k++) {
+          const i = A.ordr[k], u = (t - A.tS[i]) / TRAVEL;
+          if (A.tS[i] > t) break;
+          if (D.kind[i] !== 0) continue;
+          const e = 1 - (1 - u) * (1 - u), off = (1 - e) * 16;
+          ctx.globalAlpha = Math.min(1, 0.25 + u);
+          ctx.fillRect(G.X[i] + G.UX[i] * off - d / 2, G.Y[i] + G.UY[i] * off - d / 2, d, d);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (t >= T2) {
+        const big = Math.max(2.4, G.p * 1.5), small = G.L.crad;
+        ctx.fillStyle = C.cand;
+        for (const k of A.cands) {
+          if (k.done || t < k.t0) continue;
+          const u = Math.min(1, (t - k.t0) / k.dur);
+          if (u >= 1) { k.done = true; A.arrived++; candDot(A.qx, k.c, G.L.crad); continue; }
+          const e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), dd = e * k.L, c = k.c;
+          let x, y;
+          if (dd <= k.l1 || !c.row) { const f = k.l1 ? Math.min(1, dd / k.l1) : 1; [x, y] = G.P(c.rs + (c.rv - c.rs) * f, c.aisle); }
+          else { const f = (dd - k.l1) / (k.l2 || 1); [x, y] = G.P(c.r, c.aisle + (c.t - c.aisle) * f); }
+          const sz = big + (small * 2 - big) * Math.max(0, (u - 0.75) / 0.25);
+          ctx.globalAlpha = Math.min(1, u * 6) * (0.75 + 0.25 * CAND_A[c.stage]);
+          ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+        }
+        ctx.globalAlpha = 1;
+      }
+      caption(t);
+      hook.ft.push(performance.now() - w0);
+      if (t < A.endAt) A.raf = requestAnimationFrame(frame); else finish();
+    };
+    A.raf = requestAnimationFrame(frame);
+  }
+  function caption(t) {
+    const cap = $('cap'); cap.textContent = '';
+    const L = D.ledger;
+    if (!A || t >= A.endAt) {
+      const name = pickName();
+      if (name) { const PL = picked().L; cap.append(name + ': ', el('span', 'k', fmt(PL.seats)), ' seats, ', el('span', 'k', fmt(PL.empty)), ' empty.'); }
+      else cap.append(el('span', 'k', fmt(L.seats)), ' seats, ', el('span', 'k', fmt(L.empty)), ' empty. ' + (D.hasLevel ? 'Pick a group, a level or a seat.' : 'Pick a group or a seat. A level column splits the hall by seniority.'));
+    } else if (t < T2 || !G.cands.length) {
+      cap.append(el('span', 'k', fmt(Math.min(L.filled, A.filledN))), ' people take their seats');
+    } else {
+      cap.append(el('span', 'k', fmt(A.arrived)), ' candidates walk in for ', el('span', 'k', fmt(L.hiring)), ' open jobs');
+    }
+  }
+  function finish() {
+    if (A) cancelAnimationFrame(A.raf);
+    A = null; hook.done = true;
+    if (G) { paint(); caption(Infinity); }
+  }
+  $('replay').addEventListener('click', () => { if (G) run(); });
+
+  // ---- pointer: hover names empty seats in place, click opens a seat
+  let hover = -1;
+  function local(e) { const b = cvs.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
+  const KLAB = ['Filled seat', 'Hiring now', 'Frozen seat', 'Waiting for approval'];
+  function hideTip() { $('tip').hidden = true; }
+  cvs.addEventListener('pointermove', (e) => {
+    if (!G || A || e.pointerType === 'touch') return;
+    const [x, y] = local(e), i = hit(x, y);
+    cvs.classList.toggle('pt', i >= 0);
+    const h = i >= 0 && D.kind[i] !== 0 ? i : -1;
+    if (h !== hover) { hover = h; paint(); }
+    const tip = $('tip');
+    if (h < 0 || h === sel.seat) { tip.hidden = true; return; }
+    const nq = (D.q.get(h) || []).length;
+    tip.textContent = KLAB[D.kind[h]] + (D.kind[h] === 1 ? ' · ' + (nq ? nq + (nq === 1 ? ' candidate' : ' candidates') : 'no one yet') : '') + ' · ' + D.seats[h].group;
+    tip.hidden = false;
+    placeNear(tip, G.X[h], G.Y[h], 10);
+  });
+  cvs.addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; paint(); } hideTip(); });
+  cvs.addEventListener('click', (e) => {
+    if (!G) return;
+    if (A) finish();
+    const [x, y] = local(e), i = hit(x, y, e.pointerType === 'touch');
+    if (i < 0) return;
+    hideTip();
+    if (sel.seat === i) { sel.seat = -1; hidePop(); } else { sel.seat = i; showPop(i); }
+    paint();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (sel.seat >= 0) { sel.seat = -1; hidePop(); paint(); }
+    else if (sel.group || sel.zone >= 0) { sel.group = null; sel.zone = -1; afterPick(); }
+  });
+  function placeNear(node, x, y, gap) {
+    const w = node.offsetWidth, h = node.offsetHeight, W = G.W;
+    const left = Math.max(2, Math.min(W - w - 2, x - w / 2)); let top = y - h - gap;
+    if (top < 0) top = y + gap;
+    node.style.left = left + 'px'; node.style.top = top + 'px';
+  }
+  function hidePop() { $('pop').hidden = true; }
+  function showPop(i) {
+    const s = D.seats[i], k = D.kind[i], pop = $('pop'); pop.textContent = '';
+    const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', () => { sel.seat = -1; hidePop(); paint(); });
+    const title = ['Filled seat', 'Open job, hiring now', 'Frozen seat', 'Waiting for approval'][k];
+    pop.append(x, el('h3', '', title + ' ' + mask(s.seat_id)));
+    pop.append(el('p', 'meta', [s.group, s.department && s.department !== s.group ? s.department : '', s.level, s.location].filter(Boolean).join(' · ')));
+    if (k === 0) {
+      const pp = D.pplNote && D.pplNote.byId.get(s.person_id);
+      const bits = [mask(s.person_id)];
+      if (pp && pp.start_date) bits.push('since ' + nice(pp.start_date));
+      if (pp && pp.worker_type) bits.push(pp.worker_type); else if (s.worker_type) bits.push(s.worker_type);
+      pop.append(el('p', 'out', 'Held by ' + bits.join(', ') + '.'));
+    } else {
+      if (s.empty_since) pop.append(el('p', 'out', 'Empty since ' + nice(s.empty_since) + '.'));
+      if (k === 1) {
+        const qs = D.q.get(i) || [];
+        if (!usable('candidates')) pop.append(el('p', 'out', 'Add a candidates file to see who is in line.'));
+        else if (!qs.length) pop.append(el('p', 'out', 'No one in line yet.'));
+        else {
+          const grid = el('div', 'q');
+          [3, 2, 1, 0].forEach((st) => {
+            const ids = qs.filter((c) => c.s === st).map((c) => mask(c.id));
+            if (!ids.length) return;
+            grid.append(el('span', 'st', STAGES[st]), el('span', 'ids', ids.join(', ')));
+          });
+          pop.append(grid);
+        }
+        const o = D.out.get(i);
+        if (o) pop.append(el('p', 'out', o + (o === 1 ? ' applicant is' : ' applicants are') + ' already out.'));
+      }
+    }
+    pop.hidden = false;
+    const W = G.W, w = pop.offsetWidth, h = pop.offsetHeight, X0 = G.X[i], Y0 = G.Y[i];
+    let left = X0 + 14, top = Y0 - h / 2;
+    if (left + w > W - 2) left = X0 - 14 - w;
+    if (left < 2) { left = Math.max(2, Math.min(W - w - 2, X0 - w / 2)); top = Y0 - h - 16; if (top < 0) top = Y0 + 16; }
+    top = Math.max(0, Math.min(G.H + 30 - h, top));
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+
+  // ---- how_we_count_seats.md and the seat ledger
+  const HEX = { page: '#F1ECE4', text: '#3A2E26', soft: '#76695E', hall: '#2C2622', slot: '#3D3530', people: '#8E7F6F', seats: '#F4B860', cand: '#FFF2DA', fills: '#6F7D5E' };
+  function mdText() {
+    const L = D.ledger, f = L.furthest, sc = L.stageCounts, t = D.ttf, names = Object.fromEntries(Object.entries(F).map(([k, v]) => [k, v && usable(k) ? v.name : null]));
+    const lines = [
+      '# How we count seats', '',
+      'Written by the seats page on ' + todayIso() + ' from ' + Object.values(names).filter(Boolean).join(', ') + '.', '',
+      '## Words', '',
+      '- A seat is a budgeted place for one person. HR systems call it a position or PID.',
+      '- A person sits on one seat. A seat with a person_id is filled.',
+      '- An open job is an empty seat approved to hire: it has an approved_date, or its status is Approved.',
+      '- An empty seat that is not approved is frozen (status Frozen or On hold) or waiting for approval.',
+      '- A candidate is someone in line for an open job, at Applied, Screen, Interview or Offer. Rejected, Withdrawn, Declined and Hired are out and are not counted.',
+      '- A zone groups seats by level, the most senior nearest the stage: L5 and up, L3 to L4, L1 to L2. A level reads as its number (L3, 3, Level 3 and Grade 3 are all 3). A level with no number goes to L3 to L4.', '',
+      '## Two counts from the same files', '',
+      '- Seats: ' + fmt(L.seats) + ' = ' + fmt(L.filled) + ' filled + ' + fmt(L.empty) + ' empty.',
+      '- Finance counts every empty seat: ' + fmt(L.finance) + '.',
+      '- Recruiting counts open jobs: ' + fmt(L.recruiting) + '.',
+      '- The ' + fmt(L.finance - L.recruiting) + ' between them: ' + fmt(L.frozen) + ' frozen and ' + fmt(L.waiting) + ' waiting for approval.', ''
+    ];
+    if (D.hasLevel) {
+      lines.push('## Seats by zone', '', '| Zone | Seats | Filled | Empty | Hiring now |', '|---|---:|---:|---:|---:|');
+      D.zones.forEach((z) => {
+        let fi = 0, em = 0, hi = 0;
+        for (let i = 0; i < D.seats.length; i++) if (D.zone[i] === z.z) { if (D.kind[i] === 0) fi++; else { em++; if (D.kind[i] === 1) hi++; } }
+        lines.push('| ' + z.name + ' | ' + fmt(z.n) + ' | ' + fmt(fi) + ' | ' + fmt(em) + ' | ' + fmt(hi) + ' |');
+      });
+      lines.push('');
+    }
+    if (usable('candidates')) {
+      lines.push('## Seats hiring now, by their furthest candidate', '', '| Furthest stage | Seats |', '|---|---:|');
+      ['No one yet', ...STAGES].forEach((k) => lines.push('| ' + k + ' | ' + fmt(f[k]) + ' |'));
+      lines.push('| Total | ' + fmt(L.hiring) + ' |', '', fmt(L.active) + ' active candidates: Applied ' + fmt(sc.Applied) + ', Screen ' + fmt(sc.Screen) + ', Interview ' + fmt(sc.Interview) + ', Offer ' + fmt(sc.Offer) + '.', '');
+    }
+    lines.push('## Time to fill', '');
+    if (t && t.median !== null) {
+      lines.push('Half the jobs approved in the last year were filled within ' + Math.round(t.median) + ' days; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.', '',
+        'The rule: count the days from approved_date in ten-day periods, up to 21 periods. A filled job counts through the period it was filled. An open or cancelled job counts through its last fully observed period, as of ' + D.asOf + '. In each period, the fill rate is the jobs filled divided by the jobs still open at its start; the share filled is one minus the product of (1 - rate). The median is interpolated between the two ten-day boundaries around 50%.', '');
+    } else lines.push('No fills file was counted, so time to fill is left out.', '');
+    lines.push('## Colors of the page', '',
+      '| Mark | File | Color |', '|---|---|---|',
+      '| Page | | ' + HEX.page + ' |', '| Text | | ' + HEX.text + ' |', '| Hall floor (dark in print too) | | ' + HEX.hall + ' |',
+      '| Empty seats: a lamp on seats hiring now, a dim dot (40%) on frozen seats, a thin ring (60%) on seats waiting for approval | seats | ' + HEX.seats + ' |',
+      '| Filled seats | people | ' + HEX.people + ' |', '| Candidates, beside their seat; Applied at 50%, Screen 68%, Interview 85%, Offer 100% | candidates | ' + HEX.cand + ' |',
+      '| Time-to-fill curve | fills | ' + HEX.fills + ' |', '');
+    lines.push('## Prompt for Claude Code', '', 'Put this file in the folder with your CSV files, open Claude Code there and paste:', '', '```',
+      'Read how_we_count_seats.md and the CSV files in this folder: ' + ['seats', 'people', 'candidates', 'fills'].map((k) => (names[k] || k + ' file, if there is one') + ' (' + k + ')').join(', ') + '.',
+      'Match the files on the seat id (position ID). Use the words and rules in how_we_count_seats.md.',
+      '',
+      '1. Build seat_ledger.csv with one row per seat and these columns:',
+      '   seat_id, group, department, level, zone, status, person_id, furthest_stage, applied, screen, interview, offer, out.',
+      '   status is filled, hiring now, frozen or waiting for approval. zone is L5 and up, L3 to L4 or L1 to L2',
+      '   (blank when there is no level column). Count candidates only on seats hiring now. furthest_stage is the latest',
+      '   stage of any active candidate, in the order Applied, Screen, Interview, Offer, or "No one yet". out counts',
+      '   Rejected, Withdrawn, Declined and Hired. Keep every seat; a seat with no group or level stays in.',
+      '',
+      '2. Check that the rows add up, and print each check:',
+      '   - rows = ' + fmt(L.seats) + ' seats in the seats file',
+      '   - filled ' + fmt(L.filled) + ' + hiring now ' + fmt(L.hiring) + ' + frozen ' + fmt(L.frozen) + ' + waiting ' + fmt(L.waiting) + ' = ' + fmt(L.seats),
+      D.hasLevel ? '   - zones: ' + D.zones.map((z) => z.name + ' ' + fmt(z.n)).join(', ') : '   - no level column: zone is blank on every row',
+      usable('candidates') ? '   - applied + screen + interview + offer over all rows = ' + fmt(L.active) : '   - no candidates file: the stage columns are 0',
+      usable('candidates') ? '   - furthest_stage counts on hiring-now rows add to ' + fmt(L.hiring) : '   - furthest_stage is "No one yet" on every hiring-now row',
+      '   - list any seat id that appears twice, any person on two seats, and any candidate or person on a seat id',
+      '     that is not in the seats file',
+      '   Stop and tell me which check fails, if any.',
+      '',
+      '3. Build seats_one_pager.pdf: one page, US Letter landscape, in Python (matplotlib is fine). It should look like',
+      '   the seats page, using the colors in how_we_count_seats.md:',
+      '   - Title "How many seats can you fill?" in a serif, and one line under it: the as-of date and the file names.',
+      '   - Left, about two thirds of the page: the hall seen from above on a dark floor. A fan of curved rows',
+      '     around a low stage with a gently curved front at the bottom, one small dot per seat. One section per',
+      '     group, the biggest in the center, split by straight aisles. Three zones by level split by curved cross',
+      '     aisles: L5 and up nearest the stage, then L3 to L4, then L1 to L2 at the back. Name each group along the',
+      '     back wall and each zone just outside the right wall beside its band, in small text. Filled seats taupe;',
+      '     empty seats amber; candidates as small cream dots in a short line beside their seat, Offer touching it.',
+      '     No legend box: label in place.',
+      '   - Right third: "Finance sees N empty seats." and "Recruiting sees N open jobs." in large type, one line on',
+      '     the frozen and waiting seats between them, a small table of seats and empty seats by zone and group, the',
+      '     seats hiring now by furthest stage, and the time-to-fill curve in sage with the median day marked.',
+      '   - Text in ' + HEX.text + ' on ' + HEX.page + '. Plain sentences, no bold.',
+      '   Check that the PDF is one page and that every number on it matches seat_ledger.csv.',
+      '```', '');
+    return lines.join('\n');
+  }
+  function renderMd() {
+    const pre = $('mdPre'); pre.textContent = '';
+    mdText().split('\n').forEach((t) => { const s = el('span', /^#/.test(t) ? 'h' : /^Written by/.test(t) ? 'dim' : '', t); pre.append(s, '\n'); });
+  }
+  let dlNs = null;
+  if (typeof window.claude?.use === 'function') Promise.resolve(window.claude.use('downloads')).then((d) => { dlNs = d; }).catch(() => {});
+  function download(name, text, type) {
+    // In the Claude viewer the save goes through the downloads capability; elsewhere a plain link.
+    if (dlNs) { Promise.resolve(dlNs.save({ filename: name, data: text })).catch(() => {}); return; }
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = el('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $('mdBtn').addEventListener('click', () => { if (D && !pending) { download('how_we_count_seats.md', mdText(), 'text/markdown'); $('dlMsg').textContent = 'Saved. Put it in the folder with your files and open Claude Code there.'; } });
+  function ledgerCsv() {
+    const esc = (v) => (/[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
+    const lab = ['filled', 'hiring now', 'frozen', 'waiting for approval'];
+    const rows = ['seat_id,group,department,level,zone,status,person_id,furthest_stage,applied,screen,interview,offer,out'];
+    D.seats.forEach((s, i) => {
+      const qs = D.q.get(i) || [], n = [0, 0, 0, 0];
+      qs.forEach((c) => n[c.s]++);
+      const fur = D.kind[i] !== 1 ? '' : qs.length ? STAGES[qs[0].s] : 'No one yet';
+      rows.push([s.seat_id, s.group, s.department, s.level, D.hasLevel ? D.zones[D.zone[i]].name : '', lab[D.kind[i]], s.person_id, fur, ...n, D.out.get(i) || 0].map((v) => esc(String(v))).join(','));
+    });
+    return rows.join('\n') + '\n';
+  }
+  $('csvLink').addEventListener('click', (e) => { e.preventDefault(); if (D && !pending) download('seat_ledger.csv', ledgerCsv(), 'text/csv'); });
+
+  // test hooks
+  hook.pitch = () => G && +G.p.toFixed(2);
+  hook.size = () => G && { w: G.W, h: G.H };
+  hook.pick = (want) => { if (!G) return null; let best = -1, bd = 1e9; const [cx] = G.P(0, 0);
+    D.q.forEach((qs, i) => { if (qs[0].s !== (want === undefined ? 3 : want)) return; const d = Math.abs(G.X[i] - cx * 1.1) + Math.abs(G.Y[i] - G.H * 0.5); if (d < bd) { bd = d; best = i; } });
+    return best < 0 ? null : [G.X[best], G.Y[best]]; };
+  hook.filledAt = () => { if (!G) return null; for (let i = 0; i < D.seats.length; i += 97) if (D.kind[i] === 0 && Math.abs(G.Y[i] - G.H * 0.55) < 40) return [G.X[i], G.Y[i]]; return null; };
+  hook.seatOf = (kind, nq) => { if (!G) return null; const [cx] = G.P(0, 0);
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < D.seats.length; i++) {
+      if (D.kind[i] !== kind) continue;
+      if (nq !== undefined && ((D.q.get(i) || []).length > 0) !== nq) continue;
+      // keep it clear of other empty seats and candidates, so a click lands on this one
+      const d = Math.abs(G.X[i] - cx) + Math.abs(G.Y[i] - G.H * 0.5); if (d >= bd) continue;
+      const near = hit(G.X[i], G.Y[i]); if (near !== i) continue;
+      bd = d; best = i;
+    }
+    return best < 0 ? null : [G.X[best], G.Y[best]]; };
+  hook.csv = () => ledgerCsv(); hook.md = () => mdText();
+
+  // ---- ask Claude
+  // Claude sees counts and masked seats through two page tools. The section stays hidden unless this view can
+  // sample; a refusal hides it again, a rate limit waits a minute, nothing retries.
+  let samplePromise = null;
+  const RV = { busy: false, ctrl: null, until: 0 };
+  function getSample() {
+    if (!samplePromise) samplePromise = typeof window.claude?.use === 'function' ? Promise.resolve(window.claude.use('sample')).catch(() => null) : Promise.resolve(null);
+    return samplePromise;
+  }
+  function countsByGroup() {
+    const one = (L) => ({ seats: L.seats, filled: L.filled, hiring_now: L.hiring, frozen: L.frozen, waiting_for_approval: L.waiting, active_candidates: L.active, candidates_by_stage: L.stageCounts, hiring_seats_by_furthest_stage: L.furthest, candidates_per_hiring_seat: L.hiring ? +(L.active / L.hiring).toFixed(2) : 0 });
+    const sub = (f) => E.ledger(D.seats.filter(f), D.cands);
+    return {
+      as_of: D.asOf, total: one(D.ledger),
+      groups: D.groups.map((g) => ({ group: g.name, ...one(sub((s) => s.group === g.name)) })),
+      zones: D.hasLevel ? D.zones.map((z) => ({ zone: z.name, ...one(sub((s, i) => D.zone[i] === z.z)) })) : []
+    };
+  }
+  function maskedSeats(input) {
+    const kind = input && input.kind === 'offer_out' ? 'offer_out' : 'no_one_yet', lim = Math.max(1, Math.min(6, (input && input.limit) | 0 || 4));
+    const pick = [];
+    D.seats.forEach((s, i) => {
+      if (D.kind[i] !== 1) return;
+      const qs = D.q.get(i) || [];
+      if (kind === 'no_one_yet' ? qs.length === 0 : qs.length && qs[0].s === 3) pick.push(i);
+    });
+    const step = Math.max(1, Math.floor(pick.length / lim));
+    return { kind, count: pick.length, examples: pick.filter((_, j) => j % step === 0).slice(0, lim).map((i) => {
+      const s = D.seats[i], qs = D.q.get(i) || [], n = { Applied: 0, Screen: 0, Interview: 0, Offer: 0 }; qs.forEach((c) => n[STAGES[c.s]]++);
+      return { seat: mask(s.seat_id), group: s.group, department: s.department, level: s.level, empty_since_month: (s.empty_since || '').slice(0, 7), candidates_by_stage: n };
+    }) };
+  }
+  const TOOLS = [
+    { name: 'get_counts_by_group', description: 'Seat counts on this page for each group and each level zone: seats, filled, hiring now, frozen, waiting for approval, active candidates by stage, and seats hiring now by their furthest candidate. No ids.',
+      inputSchema: { type: 'object', properties: {} }, execute: () => countsByGroup() },
+    { name: 'get_masked_seats', description: 'A few seats hiring now, with masked seat ids: kind "no_one_yet" (no active candidate) or "offer_out" (someone at Offer).',
+      inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['no_one_yet', 'offer_out'] }, limit: { type: 'integer', minimum: 1, maximum: 6 } }, required: ['kind'] },
+      execute: (input) => maskedSeats(input) }
+  ];
+  const PROMPT = 'You are reading a page that counts seats (budgeted positions) and people from the same files. Finance counts every empty seat; recruiting counts open jobs, the empty seats approved to hire. ' +
+    'Call get_counts_by_group first, then get_masked_seats for both kinds. You only get counts and masked ids; do not ask for full rows. ' +
+    'Then write at most 120 words in plain sentences, no headings and no bold: where empty seats cluster with nobody in the pipeline, and where queues are much longer or shorter than elsewhere. Name groups and levels. Do not give advice on hiring.';
+  function abortReview() { if (RV.ctrl) { RV.ctrl.abort(); RV.ctrl = null; } $('reviewOut').textContent = ''; $('reviewLabel').hidden = true; if (Date.now() >= RV.until) $('reviewMsg').textContent = ''; }
+  async function review() {
+    const sample = await getSample();
+    if (!sample) { $('review').hidden = true; return; }
+    if (RV.busy || Date.now() < RV.until || !D) return;
+    abortReview();
+    RV.busy = true; $('reviewBtn').disabled = true;
+    const ctrl = new AbortController(); RV.ctrl = ctrl;
+    $('reviewMsg').textContent = 'Asking Claude.'; $('reviewLabel').hidden = false; $('reviewLabel').textContent = 'Read by Claude';
+    try {
+      const res = await sample(PROMPT, { tools: TOOLS, modelTier: 'quick', signal: ctrl.signal, onText: ({ text }) => { if (RV.ctrl === ctrl) $('reviewOut').textContent = text; } });
+      if (RV.ctrl !== ctrl) return;
+      $('reviewOut').textContent = res.text + (res.truncated ? ' (cut short)' : ''); $('reviewMsg').textContent = '';
+    } catch (e) {
+      if (RV.ctrl !== ctrl) return;
+      const code = e && e.code;
+      if (code === 'not_granted') $('review').hidden = true;
+      else if (code === 'rate_limited') {
+        RV.until = Date.now() + 60000; $('reviewMsg').textContent = 'Claude is busy right now. The button comes back in a minute.';
+        setTimeout(() => { if (Date.now() >= RV.until) { $('reviewBtn').disabled = false; $('reviewMsg').textContent = ''; } }, 60000);
+      } else {
+        $('reviewMsg').textContent = 'Claude could not answer this time. You can ask again.';
+        if (e && typeof e.text === 'string' && e.text.trim()) $('reviewOut').textContent = e.text.trim() + ' (cut short)';
+      }
+    } finally {
+      if (RV.ctrl === ctrl) RV.ctrl = null;
+      RV.busy = false; if (Date.now() >= RV.until) $('reviewBtn').disabled = false;
+    }
+  }
+  getSample().then((s) => { if (s) $('review').hidden = false; });
+  $('reviewBtn').addEventListener('click', review);
+
+  // ---- resize and theme
+  let rw = 0, lastW = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rw);
+    rw = setTimeout(() => { if (!D || !G || $('stage').clientWidth === lastW) return; lastW = $('stage').clientWidth; renderCounts(); const running = !!A; if (A) { cancelAnimationFrame(A.raf); A = null; } sel.seat = -1; hidePop(); layout(); if (running) run(); else finish(); }, 160);
+  });
+  const recolor = () => { if (!G) return; buildLayers(); if (!A) paint(); else run(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---- start: the sample, fetched as the page's own files, opens already run
+  async function start() {
+    readColors();
+    try {
+      const texts = await Promise.all(Object.values(SAMPLE).map((n) => fetch(n).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })));
+      Object.keys(SAMPLE).forEach((k, j) => { const sh = shape(E.parseCSV(texts[j]), k); F[k] = { name: SAMPLE[k], rows: sh.rows, cols: sh.cols, user: false }; });
+    } catch (e) {
+      $('runHint').textContent = 'The sample files did not load. Click a box to choose your own files.';
+      ['seats', 'people', 'candidates', 'fills'].forEach(setName); updateRun();
+      return;
+    }
+    rebuild(false); updateRun();
+    layout(); lastW = $('stage').clientWidth;
+    // the hall waits, empty, until it is on screen
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(G.L.empty, 0, 0);
+    let seen = false;
+    const io = new IntersectionObserver((es) => { if (!seen && es.some((x) => x.isIntersecting)) { seen = true; io.disconnect(); run(); } }, { threshold: 0.15 });
+    io.observe($('stage'));
+  }
+  start();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (D && G) { const running = !!A; if (A) { cancelAnimationFrame(A.raf); A = null; } layout(); if (running) run(); else if (hook.done) paint(); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(G.L.empty, 0, 0); } } });
+})();
+</script>
+</body>
+</html>

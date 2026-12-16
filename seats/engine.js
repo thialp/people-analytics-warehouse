@@ -85,7 +85,20 @@
     });
   }
 
-  const api = { STAGES, BANDS, parseCSV, classify, ledger, timeToFill, byBand };
+  // Three zones by level for the hall, the most senior nearest the stage: L5 and up, L3 to L4, L1 to L2
+  // (dashboard #5's bands with L5-L6 and L7+ merged). A level reads as its number when it is one:
+  // L3, 3, Level 3, Grade 3, G3, Band 3. zoneOf returns 0, 1 or 2, or -1 when the level has no number.
+  const ZONES = ["L5 and up", "L3 to L4", "L1 to L2"];
+  function levelNumber(v) {
+    const m = /^\s*(?:job\s*|career\s*)?(?:l|lv|lvl|level|grade|g|band|b)?\s*[-_.:#]?\s*(\d{1,2})\s*$/i.exec(String(v == null ? "" : v));
+    return m ? +m[1] : null;
+  }
+  function zoneOf(level) {
+    const n = levelNumber(level);
+    return n === null ? -1 : n >= 5 ? 0 : n >= 3 ? 1 : 2;
+  }
+
+  const api = { STAGES, BANDS, ZONES, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SeatsEngine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
