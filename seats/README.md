@@ -19,7 +19,7 @@ The page reads columns by name, ignoring case, spaces and punctuation, and it kn
 
 What stays private. Your files are read and counted in your browser. The page has no upload and no server, and nothing is stored. The only way out is the optional "Ask Claude to read this page" button. It sends counts by group, level and stage and a few seats with masked ids (their group, department, level and the month they emptied), never a full row, and it is hidden where Claude is not available to the page.
 
-What the md does in Claude Code. Download `how_we_count_seats.md` and put it in the folder with your four files. Open Claude Code there and paste the prompt at the end of the file. It asks Claude Code to read the four files with the page's rules and build `seat_ledger.csv` (one row per seat, with its holder, status, zone and queue) and `seats_one_pager.pdf` (the hall by zone and group, the counts and the time to fill on one page). The md holds this page's numbers and, for your own files, the columns the page matched and the choices you made in its dropdowns, so Claude Code reads the files the same way and can check its counts against the page's. The page also offers the seat ledger as a CSV straight from the browser.
+What the md does in Claude Code. Copy `how_we_count_seats.md` from the page (or download it where downloads work) and save it in the folder with your four files. Open Claude Code there and paste the prompt at the end of the file. It asks Claude Code to read the four files with the page's rules and build `seat_ledger.csv` (one row per seat, with its holder, status, zone and queue) and `seats_one_pager.pdf` (the hall by zone and group, the counts and the time to fill on one page). The md holds this page's numbers and, for your own files, the columns the page matched and the choices you made in its dropdowns, so Claude Code reads the files the same way and can check its counts against the page's. Where downloads work, the page also offers the seat ledger as a CSV straight from the browser.
 
 What is not real. Arcadia Systems is fictional, and all the data is synthetic.
 
@@ -107,6 +107,6 @@ The page is published from files. Run `python seats/build_artifact.py` first: it
 - `artifact/img/seats_dashboard.webp`
 - `artifact/thumb.png` (1200 x 630), the listing thumbnail linked from the page head
 
-The page asks for the `downloads` capability to save the md and the ledger, with a plain link where it is not available. It asks for the `sample` capability so Claude can read the counts; without it the button is hidden.
+The Copy button works for every visitor. The page asks for the `downloads` capability to save the md and the ledger; in the Claude viewer the two download controls show only when that capability is available (visitors on a shared link don't get it), and outside the viewer they use a plain link. It asks for the `sample` capability so Claude can read the counts; without it the button is hidden.
 
 I built the page with Claude Code. The numbers tie to the warehouse through the tests above.
