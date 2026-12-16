@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How many seats can you fill?</title>
-<meta name="claude:search" content="A page that counts seats and people from the same files. It puts four lists together by position ID (seats, people, candidates and fills) and draws a dark concert venue seen from above, like a ticket site's seat map, one dot per seat: leaders nearest the stage, then leads and managers, then associates, professionals and seniors, each group a slice of sections. People fill the seats from the back toward the stage, the open jobs keep an amber lamp on, and candidates walk in from the tunnels to queue beside each one. Finance sees 1,275 empty seats and recruiting sees 902 open jobs on a synthetic sample from a fictional company, Arcadia Systems.">
+<meta name="claude:search" content="A page that puts four CSV files together on seat_id (seats, people, candidates and fills) and counts the seats that are filled, empty, hiring now, frozen or waiting for approval. A visitor keeps the synthetic sample or drops in their own files, then downloads a rules file for Claude Code. It draws a dark stadium seat map from above, one dot per seat, with leaders by the stage, open jobs as amber lamps and candidates queued beside them. Other names for it are seat map, headcount vs positions, open jobs and time to fill.">
+<link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
@@ -229,7 +230,7 @@ button,input,select{font:inherit;color:inherit}
 /* why and twin */
 .lower{display:grid;gap:48px;padding-top:96px;padding-bottom:48px}
 .note p{margin:10px 0 0;max-width:40em}
-/* the usher (why_drawings/option_1.svg), inlined; same box as artifact 2's climb figure */
+/* the usher (img/usher.svg), inlined by build_artifact.py; same box as artifact 2's climb figure */
 .whyfig{margin:28px 0 24px;width:min(470px,100%);--lamp:var(--seats);--scene:var(--support)}
 .whyfig svg{display:block;width:100%;height:auto}
 .gh{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
@@ -383,7 +384,21 @@ button,input,select{font:inherit;color:inherit}
 <section class="wrap lower">
   <div class="note">
     <h2>Why I built this</h2>
-    <figure class="whyfig" id="whyfig"><!--@WHY_FIGURE@--></figure>
+    <figure class="whyfig" id="whyfig"><svg xmlns="http://www.w3.org/2000/svg" class="wd1" viewBox="0 4 236 88" width="236" height="88" role="img" aria-label="A small theater seen from the stage. A spreadsheet usher shines a flashlight on the one empty seat, where a lamp is on; an AI agent with its rules file walks up the aisle to it while a gear, a script page, a database and three people, already seated, smile and wave"><style>
+.wd1 .s-ink{stroke:var(--ink,#4B3F36);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wd1 .s-arm{stroke:var(--ink,#4B3F36);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wd1 .s-body{fill:var(--paper,#F8F5EF);stroke:var(--ink,#4B3F36);stroke-width:1.7;stroke-linejoin:round}
+.wd1 .s-hand{fill:var(--paper,#F8F5EF);stroke:var(--ink,#4B3F36);stroke-width:1.2}
+.wd1 .s-lab{fill:var(--ink,#4B3F36);font:700 6.4px/1 "Instrument Sans",Figtree,system-ui,sans-serif;text-anchor:middle;letter-spacing:-.1px}
+.wd1 .s-face{fill:var(--ink,#4B3F36)}
+.wd1 .s-seat{fill:var(--scene,var(--support,#B8AA99))}
+.wd1 .s-seat2{fill:var(--scene,var(--support,#B8AA99));opacity:.45}
+.wd1 .s-floor{fill:var(--scene,var(--support,#B8AA99));opacity:.28}
+.wd1 .s-gap{stroke:var(--paper,#F8F5EF);fill:none;stroke-width:.9;opacity:.8;stroke-linecap:round}
+.wd1 .s-trail{stroke:var(--scene,var(--support,#B8AA99));fill:none;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:.1 4.2}
+.wd1 .s-acc{fill:var(--lamp,#F4B860);stroke:var(--ink,#4B3F36);stroke-width:1.2;stroke-linejoin:round}
+.wd1 .s-beam{fill:var(--lamp,#F4B860);opacity:.22}
+</style><defs><radialGradient id="wd1-glow"><stop offset="0" style="stop-color:var(--lamp,#F4B860);stop-opacity:.6"/><stop offset=".45" style="stop-color:var(--lamp,#F4B860);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--lamp,#F4B860);stop-opacity:0"/></radialGradient></defs><rect class="s-floor" x="10" y="42" width="112" height="5" rx="2.5"/><rect class="s-floor" x="4" y="74" width="124" height="5" rx="2.5"/><path class="s-floor" d="M129 44 L145 44 L182 90 L155 90 Z"/><path class="s-ink" style="stroke:var(--scene,var(--support,#B8AA99));stroke-width:1.1;opacity:.8" d="M131 53 h14.5 M137.6 62.2 h16.6 M144.2 71.4 h18.7 M150.8 80.6 h20.8"/><path class="s-beam" d="M175.5 58.5 L101 14 L104 41 Z"/><rect class="s-seat" x="23" y="18" width="26" height="22" rx="6.5"/><polygon class="s-body" points="48,25.8 44.9,28.4 44.6,32.5 40.6,32.8 38,35.9 34.5,33.8 30.6,34.8 29,31 25.3,29.5 26.2,25.6 24,22.2 27.1,19.5 27.4,15.5 31.4,15.2 34,12 37.5,14.2 41.4,13.1 43,16.9 46.7,18.4 45.8,22.3"/><circle class="s-face" cx="33.4" cy="20.4" r="1.05"/><circle class="s-face" cx="38.6" cy="20.4" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M33.7 22.4 q2.3 2.4 4.6 0"/><text class="s-lab" style="font-size:5.4px" x="36" y="30.6">VBA</text><rect class="s-seat" x="22.5" y="35.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M27 35.5 h18"/><rect class="s-seat" x="20.5" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="47.7" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="51" y="18" width="26" height="22" rx="6.5"/><path class="s-body" d="M54.5 12 h14 l5 5 v18 h-19 z"/><path class="s-ink" style="stroke-width:1.1" d="M68.5 12 v5 h5"/><circle class="s-face" cx="61.4" cy="20.5" r="1.05"/><circle class="s-face" cx="66.6" cy="20.5" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M61.7 22.5 q2.3 2.4 4.6 0"/><text class="s-lab" x="64" y="32.2">py</text><rect class="s-seat" x="50.5" y="35.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M55 35.5 h18"/><rect class="s-seat" x="48.5" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="75.7" y="31.5" width="3.8" height="11" rx="1.9"/><circle cx="106" cy="26" r="17" fill="url(#wd1-glow)"/><rect class="s-seat" x="93" y="18" width="26" height="22" rx="6.5"/><rect class="s-seat" x="92.5" y="35.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M97 35.5 h18"/><rect class="s-seat" x="90.5" y="31.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="117.7" y="31.5" width="3.8" height="11" rx="1.9"/><circle class="s-acc" cx="106" cy="26.5" r="2.7"/><rect class="s-seat" x="15" y="50" width="26" height="22" rx="6.5"/><rect class="s-body" x="19.5" y="46" width="17" height="21" rx="8.5"/><circle class="s-face" cx="25.4" cy="54.6" r="1.05"/><circle class="s-face" cx="30.6" cy="54.6" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M25.7 56.6 q2.3 2.4 4.6 0"/><rect class="s-seat" x="14.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M19 67.5 h18"/><rect class="s-seat" x="12.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="39.7" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="43" y="50" width="26" height="22" rx="6.5"/><path class="s-body" d="M46.5 47.2 v16.6 a9.5 3.2 0 0 0 19 0 v-16.6 a9.5 3.2 0 0 0 -19 0 a9.5 3.2 0 0 0 19 0"/><circle class="s-face" cx="53.4" cy="54" r="1.05"/><circle class="s-face" cx="58.6" cy="54" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M53.7 56 q2.3 2.4 4.6 0"/><text class="s-lab" x="56" y="64.2">SQL</text><rect class="s-seat" x="42.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M47 67.5 h18"/><rect class="s-seat" x="40.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="67.7" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="71" y="50" width="26" height="22" rx="6.5"/><rect class="s-body" x="75.5" y="46" width="17" height="21" rx="8.5"/><circle class="s-face" cx="81.4" cy="54.6" r="1.05"/><path class="s-ink" style="stroke-width:1.1" d="M85.7 54.6 q.9 -.9 1.8 0"/><path class="s-ink" style="stroke-width:1.25" d="M81.7 56.6 q2.3 2.4 4.6 0"/><rect class="s-seat" x="70.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M75 67.5 h18"/><rect class="s-seat" x="68.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="95.7" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="99" y="50" width="26" height="22" rx="6.5"/><rect class="s-body" x="103.5" y="46" width="17" height="21" rx="8.5"/><circle class="s-face" cx="109.4" cy="54.6" r="1.05"/><circle class="s-face" cx="114.6" cy="54.6" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M109.7 56.6 q2.3 2.4 4.6 0"/><rect class="s-seat" x="98.5" y="67.5" width="27" height="6.5" rx="3.2"/><path class="s-gap" d="M103 67.5 h18"/><rect class="s-seat" x="96.5" y="63.5" width="3.8" height="11" rx="1.9"/><rect class="s-seat" x="123.7" y="63.5" width="3.8" height="11" rx="1.9"/><path class="s-arm" d="M73.5 22 L80.5 14.5"/><circle class="s-hand" cx="80.5" cy="14.5" r="2"/><path class="s-ink" d="M160 70.1 L161.5 75.6 M154 70.1 L152 72.6"/><path class="s-ink" d="M157 49.1 v-3.5"/><circle class="s-acc" cx="157" cy="44.5" r="2"/><rect class="s-body" x="147.5" y="49.1" width="19" height="22" rx="7"/><circle class="s-face" cx="154.4" cy="56.6" r="1.05"/><circle class="s-face" cx="159.6" cy="56.6" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M154.7 58.6 q2.3 2.4 4.6 0"/><text class="s-lab" x="157" y="68.3">AI</text><path class="s-arm" d="M147.5 57 L141 50"/><circle class="s-hand" cx="141" cy="50" r="2"/><g transform="rotate(-12 136 45)"><rect class="s-acc" x="131" y="39" width="10" height="12" rx="1.2"/><path class="s-ink" style="stroke-width:.9" d="M133.2 42.6h5.6M133.2 45.2h5.6M133.2 47.8h3.4"/></g><path class="s-ink" d="M195 82 v5.5 M201 82 v5.5"/><rect class="s-body" x="188.5" y="60" width="19" height="23" rx="3"/><path class="s-ink" style="stroke-width:1;opacity:.5" d="M188.5 64.2 h19 M193 60 v23"/><circle class="s-face" cx="195.4" cy="69.5" r="1.05"/><circle class="s-face" cx="200.6" cy="69.5" r="1.05"/><path class="s-ink" style="stroke-width:1.25" d="M195.7 71.5 q2.3 2.4 4.6 0"/><text class="s-lab" x="198" y="80.2">fx</text><g transform="rotate(-33 182 63)"><rect class="s-body" x="178.5" y="60.6" width="10" height="5" rx="1.8"/><path class="s-acc" d="M178.8 60.2 h-3 a1 1 0 0 0 -1 1 v4.6 a1 1 0 0 0 1 1 h3 z"/></g><path class="s-arm" d="M188.5 69 L185 66.5"/><path class="s-arm" d="M207.5 70 L214 75"/><circle class="s-hand" cx="214" cy="75" r="2"/></svg></figure>
     <p>Seats versus people is an argument every workforce planner has had. Finance and recruiting both count right, from the same files, and still get different numbers.</p>
     <p>So I built a page that counts both at once. It shows where the two numbers part ways, and it puts the queue for each empty seat right beside it.</p>
     <a class="gh" href="https://github.com/thialp/people-analytics-warehouse/tree/main/seats" rel="noopener" target="_blank"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>The code and the sample files are on GitHub</a>
@@ -407,12 +422,259 @@ button,input,select{font:inherit;color:inherit}
 <footer class="pfoot"><div class="wrap">The sample files are synthetic. Arcadia Systems is a fictional company.</div></footer>
 
 <script>
-/*@ENGINE@*/
+// Seats engine for the "How many seats can you fill?" page. Plain arithmetic on the visitor's rows,
+// in the browser; nothing leaves the page. Inlined into artifact/index.html by build_artifact.py and tested by test/engine.test.mjs
+// against the same numbers as test_export_sample.py. Arcadia Systems is fictional; all data is synthetic.
+(function (root) {
+  const STAGES = ["Applied", "Screen", "Interview", "Offer"];
+  const BANDS = [["L1-L2", 1, 2], ["L3-L4", 3, 4], ["L5-L6", 5, 6], ["L7+", 7, 99]];
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    const head = rows.shift().map((h) => h.trim());
+    return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  }
+
+  // A seat is hiring now when it is empty and approved (approved_date filled, or a status the
+  // visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
+  function classify(seat) {
+    const st = (seat.status || "").toLowerCase();
+    if (seat.person_id) return "filled";
+    if (seat.approved_date || st === "approved") return "hiring";
+    if (st === "frozen" || st === "on hold") return "frozen";
+    return "waiting";
+  }
+
+  function ledger(seats, candidates = []) {
+    const kind = new Map(), counts = { filled: 0, hiring: 0, frozen: 0, waiting: 0 };
+    for (const s of seats) { const k = classify(s); kind.set(s.seat_id, k); counts[k]++; }
+    const stageCounts = Object.fromEntries(STAGES.map((s) => [s, 0]));
+    const best = new Map(); let active = 0;
+    for (const c of candidates) {
+      const i = STAGES.indexOf(c.stage);
+      if (i < 0 || kind.get(c.seat_id) !== "hiring") continue;
+      active++; stageCounts[c.stage]++;
+      best.set(c.seat_id, Math.max(best.has(c.seat_id) ? best.get(c.seat_id) : -1, i));
+    }
+    const furthest = { "No one yet": 0, Applied: 0, Screen: 0, Interview: 0, Offer: 0 };
+    for (const [id, k] of kind) if (k === "hiring") furthest[best.has(id) ? STAGES[best.get(id)] : "No one yet"]++;
+    const empty = counts.hiring + counts.frozen + counts.waiting;
+    return { seats: seats.length, ...counts, empty, finance: empty, recruiting: counts.hiring,
+             active, stageCounts, furthest, best };
+  }
+
+  const day = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+
+  // Dashboard #5's time to fill: ten-day periods; a filled job counts through the period it was
+  // filled, an open or cancelled one through its last fully observed period; at most 21 periods;
+  // median interpolated between the ten-day boundaries around 50%.
+  function timeToFill(fills, asOf = "2026-06-30") {
+    const atRisk = new Array(21).fill(0), filled = new Array(21).fill(0), end0 = day(asOf);
+    for (const r of fills) {
+      const a = day(r.approved_date); let fk = -1, n;
+      if (r.filled_date) { fk = Math.floor((day(r.filled_date) - a) / 10); n = fk + 1; }
+      else n = Math.floor(((r.cancelled_date ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      for (let k = 0; k < Math.min(n, 21); k++) { atRisk[k]++; if (k === fk) filled[k]++; }
+    }
+    let s = 1; const curve = [[0, 0]];
+    for (let k = 0; k < 21; k++) { if (!atRisk[k]) break; s *= 1 - filled[k] / atRisk[k]; curve.push([k * 10 + 10, 1 - s]); }
+    let median = null;
+    for (let i = 1; i < curve.length; i++) {
+      const [d0, v0] = curve[i - 1], [d1, v1] = curve[i];
+      if (v1 >= 0.5) { median = d0 + (0.5 - v0) / (v1 - v0) * (d1 - d0); break; }
+    }
+    const within90 = curve.filter(([d]) => d <= 90).pop()[1];
+    return { median, within90, curve, n: fills.length };
+  }
+
+  function byBand(fills, asOf) {
+    return BANDS.map(([name, lo, hi]) => {
+      const rows = fills.filter((r) => { const l = parseInt(String(r.level).replace(/\D/g, ""), 10); return l >= lo && l <= hi; });
+      return { band: name, ...timeToFill(rows, asOf) };
+    });
+  }
+
+  // Three zones by level for the hall, laid out like a venue: the floor right in front of the stage holds
+  // the leaders (L6 and up: Principal / Senior Manager and above), the lower bowl leads and managers
+  // (L4 to L5), the upper bowl associates, professionals and seniors (L1 to L3). Names follow Arcadia's
+  // level names (data/raw/dim_job_level.csv). A level reads as its number when it has one (L3, 3, Level 3,
+  // Grade 3, G3, Band 3), or else by a level word (Manager, Director, Senior, Associate...).
+  // zoneOf returns 0, 1 or 2, or -1 when neither reads.
+  const ZONES = ["Leaders", "Leads and managers", "Associates, professionals and seniors"];
+  const ZONE_LEVELS = ["L6 and up", "L4 to L5", "L1 to L3"];
+  // longest phrases first, so "Senior Manager" reads as a manager and "Senior Director" as a director
+  const LEVEL_WORDS = [
+    [/\b(executive vice president|evp|chief|c-level)\b/, 11], [/\b(senior vice president|svp)\b/, 10],
+    [/\b(vice president|vp)\b/, 9], [/\bsenior director\b/, 8], [/\b(director|head)\b/, 7],
+    [/\b(senior manager|principal)\b/, 6], [/\b(manager|staff)\b/, 5], [/\blead\b/, 4],
+    [/\bsenior\b/, 3], [/\bprofessional\b/, 2], [/\b(associate|junior|entry)\b/, 1]
+  ];
+  function levelNumber(v) {
+    const s = String(v == null ? "" : v);
+    const m = /^\s*(?:job\s*|career\s*)?(?:l|lv|lvl|level|grade|g|band|b)?\s*[-_.:#]?\s*(\d{1,2})\s*$/i.exec(s);
+    if (m) return +m[1];
+    const low = s.toLowerCase();
+    for (const [re, n] of LEVEL_WORDS) if (re.test(low)) return n;
+    return null;
+  }
+  function zoneOf(level) {
+    const n = levelNumber(level);
+    return n === null ? -1 : n >= 6 ? 0 : n >= 4 ? 1 : 2;
+  }
+
+  const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.SeatsEngine = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script>
+// Intake for the "How many seats can you fill?" page: reads a visitor's columns by name, puts the four
+// files together on seat_id and writes the short read-back under the button. The page inlines it beside
+// engine.js; test/page.test.mjs runs it in Node on the sample and on the visitor fixtures. Plain
+// arithmetic on rows already in the browser; nothing leaves the page. Arcadia Systems is fictional.
+(function (root) {
+  const E = typeof module !== "undefined" && module.exports ? require("./engine.js") : root.SeatsEngine;
+
+  // ---- columns, by name (case, spaces and punctuation ignored)
+  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const SYN = {
+    seat_id: ["seatid", "positionid", "pid", "position", "seat", "positionnumber"],
+    person_id: ["personid", "workerid", "employeeid", "empid", "worker", "employee", "person"],
+    status: ["status", "seatstatus", "positionstatus"],
+    approved_date: ["approveddate", "requisitionapproveddate", "reqapproveddate", "approvaldate", "jobapproveddate", "approved"],
+    empty_since: ["emptysince", "vacantsince", "vacancydate"],
+    group: ["group", "function", "team", "department"],
+    department: ["department", "dept", "subfunction", "subteam"],
+    level: ["level", "grade", "joblevel", "band", "careerlevel", "jobgrade", "levelname", "levelcode", "jobtitle", "title"],
+    location: ["location", "site", "office"],
+    worker_type: ["workertype", "employeetype", "type"],
+    start_date: ["startdate", "hiredate", "start"],
+    candidate_id: ["candidateid", "applicantid", "candidate", "applicant", "id"],
+    stage: ["stage", "candidatestage", "step", "status"],
+    job_id: ["jobid", "requisitionid", "reqid", "requisition", "job"],
+    filled_date: ["filleddate", "filled", "hireddate", "filldate"],
+    cancelled_date: ["cancelleddate", "canceleddate", "cancelled", "canceled", "closeddate"]
+  };
+  const FIELDS = {
+    seats: ["seat_id", "person_id", "status", "approved_date", "empty_since", "group", "department", "level", "location", "worker_type"],
+    people: ["person_id", "seat_id", "start_date", "worker_type"],
+    candidates: ["candidate_id", "seat_id", "stage"],
+    fills: ["job_id", "seat_id", "level", "approved_date", "filled_date", "cancelled_date"]
+  };
+  // the columns each file needs before the page can use it
+  const NEED = { seats: ["seat_id"], people: ["person_id", "seat_id"], candidates: ["seat_id", "stage"], fills: ["approved_date", "filled_date"] };
+  function columns(header, kind) {
+    const byNorm = new Map(header.map((h) => [norm(h), h])), out = {};
+    FIELDS[kind].forEach((f) => { for (const s of SYN[f]) if (byNorm.has(s)) { out[f] = byNorm.get(s); break; } });
+    if (kind === "fills" && !out.filled_date && byNorm.has("hiredate")) out.filled_date = byNorm.get("hiredate");
+    return out;
+  }
+  function shape(rows, kind) {
+    if (!rows.length) return { rows: [], cols: {} };
+    const cols = columns(Object.keys(rows[0]), kind);
+    return { cols, rows: rows.map((r) => { const o = {}; FIELDS[kind].forEach((f) => { o[f] = cols[f] ? (r[cols[f]] || "").trim() : ""; }); return o; }) };
+  }
+  // F holds one entry per file kind: { name, rows, cols } after shape(), or null
+  const usable = (F, k) => !!F[k] && NEED[k].every((c) => F[k].cols[c]);
+
+  // status words and stage names: the page maps unknown ones through its dropdowns; these are the defaults
+  const KNOWN_STATUS = { filled: "Filled", open: "Open", frozen: "Frozen", approved: "Approved", "on hold": "On hold", onhold: "On hold" };
+  const OUT = ["rejected", "withdrawn", "declined", "hired"];
+  function statusOf(raw) {
+    const k = raw.toLowerCase().trim();
+    if (!k) return "";
+    return KNOWN_STATUS[k] || "Open";
+  }
+  function stageOf(raw) {
+    const k = raw.toLowerCase().trim();
+    const hit = E.STAGES.find((s) => s.toLowerCase() === k);
+    return hit || "Out";
+  }
+
+  // ---- the four files put together on seat_id: the ledger, time to fill and the people check
+  function prepare(F, opt = {}) {
+    const st = opt.statusOf || statusOf, sg = opt.stageOf || stageOf;
+    const seats = F.seats.rows.map((s) => ({ ...s, group: s.group || "All seats", status: st(s.status) }));
+    const people = usable(F, "people") ? F.people.rows : [];
+    // a seats file without a person column takes the person from the people file
+    if (!F.seats.cols.person_id && people.length) {
+      const bySeat = new Map(); people.forEach((p) => { if (p.seat_id && !bySeat.has(p.seat_id)) bySeat.set(p.seat_id, p.person_id); });
+      seats.forEach((s) => { s.person_id = bySeat.get(s.seat_id) || ""; });
+    }
+    const allCands = usable(F, "candidates") ? F.candidates.rows.map((c) => ({ ...c, stage: sg(c.stage) })) : [];
+    const cands = allCands.filter((c) => c.stage !== "Out");
+    const ledger = E.ledger(seats, cands);
+    let fills = [], asOf = "2026-06-30";
+    if (usable(F, "fills")) {
+      fills = F.fills.rows.filter((r) => /^\d{4}-\d{2}-\d{2}/.test(r.approved_date));
+      if (F.fills.user) asOf = fills.reduce((m, r) => [r.approved_date, r.filled_date, r.cancelled_date].reduce((a, d) => (d && d > a ? d.slice(0, 10) : a), m), "0000");
+    }
+    let pplNote = null;
+    if (usable(F, "people")) {
+      const ids = new Set(seats.map((s) => s.seat_id)), seen = new Map(); let off = 0;
+      people.forEach((p) => { if (!p.seat_id || !ids.has(p.seat_id)) off++; else seen.set(p.seat_id, (seen.get(p.seat_id) || 0) + 1); });
+      let shared = 0; seen.forEach((c) => { if (c > 1) shared++; });
+      pplNote = { n: people.length, off, shared, byId: new Map(people.map((p) => [p.person_id, p])) };
+    }
+    const ttf = fills.length ? E.timeToFill(fills, asOf) : null;
+    return { seats, people, allCands, cands, ledger, fills, asOf, pplNote, ttf };
+  }
+
+  // ---- the intake: a short read-back in plain sentences, every number from the files loaded; a sentence
+  // drops out when its file is missing
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+  const plural = (n, one, many) => fmt(n) + " " + (n === 1 ? one : many);
+  function text(F, D) {
+    const L = D.ledger, s = [], are = (n) => (n === 1 ? "is" : "are");
+    let a = "Your files have " + plural(L.seats, "seat", "seats") + (L.filled || usable(F, "people") || F.seats.cols.person_id ? " and " + plural(L.filled, "person", "people") : "") + ", so ";
+    if (!L.empty) a += "every seat is filled.";
+    else a += plural(L.empty, "seat is", "seats are") + " empty: " + fmt(L.hiring) + " " + are(L.hiring) + (L.hiring === 1 ? " an open job" : " open jobs") + ", " + fmt(L.frozen) + " " + are(L.frozen) + " frozen and " + fmt(L.waiting) + " " + are(L.waiting) + " waiting for approval.";
+    s.push(a);
+    if (usable(F, "candidates") && L.hiring) {
+      const f = L.furthest, none = f["No one yet"];
+      s.push(plural(L.active, "candidate is", "candidates are") + " in line for the open jobs, " + plural(f.Offer, "seat has", "seats have") + " an offer out and " + (none ? fmt(none) + " " + (none === 1 ? "has" : "have") + " no one yet." : "every open job has someone in line."));
+    }
+    if (D.ttf && D.ttf.median !== null) s.push("Half the jobs approved in the last year were filled within " + Math.round(D.ttf.median) + " days.");
+    const pn = D.pplNote;
+    if (pn && (pn.off || pn.shared)) s.push(plural(pn.off, "person in the people file is", "people in the people file are") + " not on a seat, and " + plural(pn.shared, "seat is", "seats are") + " shared.");
+    return s.join(" ");
+  }
+
+  // the files as plain text, read and put together in one step (Node tests; the page reads files one by one)
+  function fromText(files) {
+    const F = { seats: null, people: null, candidates: null, fills: null };
+    for (const [k, v] of Object.entries(files)) {
+      if (!v) continue;
+      const sh = shape(E.parseCSV(v.text), k);
+      F[k] = { name: v.name, rows: sh.rows, cols: sh.cols, user: !!v.user };
+    }
+    return F;
+  }
+
+  const api = { norm, SYN, FIELDS, NEED, KNOWN_STATUS, OUT, columns, shape, usable, statusOf, stageOf, prepare, text, fromText };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.SeatsIntake = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>
 (() => {
   'use strict';
-  const E = globalThis.SeatsEngine, STAGES = E.STAGES, ZN = E.ZONES, ZL = E.ZONE_LEVELS;
+  const E = globalThis.SeatsEngine, SI = globalThis.SeatsIntake, STAGES = E.STAGES, ZN = E.ZONES, ZL = E.ZONE_LEVELS;
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = (n) => Number(n).toLocaleString('en-US');
@@ -420,7 +682,6 @@ button,input,select{font:inherit;color:inherit}
   const hook = window.__seats = { done: false, ft: [], gaps: [], runs: 0 };
   const SAMPLE = { seats: 'seats_2026-06-30.csv', people: 'people_2026-06-30.csv', candidates: 'candidates_2026-06-30.csv', fills: 'fills_2026-06-30.csv' };
   const ADDS = { people: 'No file yet', candidates: 'No file yet', fills: 'No file yet' };
-  const OUT = ['rejected', 'withdrawn', 'declined', 'hired'];
   const KIND = ['filled', 'hiring', 'frozen', 'waiting'];
   const mask = (id) => { const s = String(id || ''); return s ? s.slice(0, 3) + '••••' : ''; };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -428,47 +689,9 @@ button,input,select{font:inherit;color:inherit}
   const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const plural = (n, one, many) => fmt(n) + ' ' + (n === 1 ? one : many);
 
-  // ---- columns, by name (case, spaces and punctuation ignored)
-  const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-  const SYN = {
-    seat_id: ['seatid', 'positionid', 'pid', 'position', 'seat', 'positionnumber'],
-    person_id: ['personid', 'workerid', 'employeeid', 'empid', 'worker', 'employee', 'person'],
-    status: ['status', 'seatstatus', 'positionstatus'],
-    approved_date: ['approveddate', 'requisitionapproveddate', 'reqapproveddate', 'approvaldate', 'jobapproveddate', 'approved'],
-    empty_since: ['emptysince', 'vacantsince', 'vacancydate'],
-    group: ['group', 'function', 'team', 'department'],
-    department: ['department', 'dept', 'subfunction', 'subteam'],
-    level: ['level', 'grade', 'joblevel', 'band', 'careerlevel', 'jobgrade', 'levelname', 'levelcode', 'jobtitle', 'title'],
-    location: ['location', 'site', 'office'],
-    worker_type: ['workertype', 'employeetype', 'type'],
-    start_date: ['startdate', 'hiredate', 'start'],
-    candidate_id: ['candidateid', 'applicantid', 'candidate', 'applicant', 'id'],
-    stage: ['stage', 'candidatestage', 'step', 'status'],
-    job_id: ['jobid', 'requisitionid', 'reqid', 'requisition', 'job'],
-    filled_date: ['filleddate', 'filled', 'hireddate', 'filldate'],
-    cancelled_date: ['cancelleddate', 'canceleddate', 'cancelled', 'canceled', 'closeddate']
-  };
-  const FIELDS = {
-    seats: ['seat_id', 'person_id', 'status', 'approved_date', 'empty_since', 'group', 'department', 'level', 'location', 'worker_type'],
-    people: ['person_id', 'seat_id', 'start_date', 'worker_type'],
-    candidates: ['candidate_id', 'seat_id', 'stage'],
-    fills: ['job_id', 'seat_id', 'level', 'approved_date', 'filled_date', 'cancelled_date']
-  };
-  // the columns each file needs before the page can use it
-  const NEED = { seats: ['seat_id'], people: ['person_id', 'seat_id'], candidates: ['seat_id', 'stage'], fills: ['approved_date', 'filled_date'] };
-  const LABEL = { seats: 'Seats', people: 'People', candidates: 'Candidates', fills: 'Fills' };
-  function columns(header, kind) {
-    const byNorm = new Map(header.map((h) => [norm(h), h])), out = {};
-    FIELDS[kind].forEach((f) => { for (const s of SYN[f]) if (byNorm.has(s)) { out[f] = byNorm.get(s); break; } });
-    if (kind === 'fills' && !out.filled_date && byNorm.has('hiredate')) out.filled_date = byNorm.get('hiredate');
-    return out;
-  }
-  function shape(rows, kind) {
-    if (!rows.length) return { rows: [], cols: {} };
-    const cols = columns(Object.keys(rows[0]), kind);
-    return { cols, rows: rows.map((r) => { const o = {}; FIELDS[kind].forEach((f) => { o[f] = cols[f] ? (r[cols[f]] || '').trim() : ''; }); return o; }) };
-  }
-  const usable = (k) => !!F[k] && NEED[k].every((c) => F[k].cols[c]);
+  // ---- columns, by name, and the four files put together: intake.js (shared with the Node tests)
+  const NEED = SI.NEED, shape = SI.shape;
+  const usable = (k) => SI.usable(F, k);
 
   // ---- files: a dropped file waits until the visitor presses "Refresh the hall with my files"
   const F = { seats: null, people: null, candidates: null, fills: null };
@@ -574,7 +797,7 @@ button,input,select{font:inherit;color:inherit}
   });
 
   // status words and stage names the page does not know get a short dropdown
-  const KNOWN_STATUS = { filled: 'Filled', open: 'Open', frozen: 'Frozen', approved: 'Approved', 'on hold': 'On hold', onhold: 'On hold' };
+  const KNOWN_STATUS = SI.KNOWN_STATUS, OUT = SI.OUT;
   function statusOf(raw) {
     const k = raw.toLowerCase().trim();
     if (!k) return '';
@@ -612,17 +835,8 @@ button,input,select{font:inherit;color:inherit}
 
   // ---- the numbers, from the engine
   function rebuild(animate) {
-    const seats = F.seats.rows.map((s) => ({ ...s, group: s.group || 'All seats', status: statusOf(s.status) }));
-    const people = usable('people') ? F.people.rows : [];
-    // a seats file without a person column takes the person from the people file
-    if (!F.seats.cols.person_id && people.length) {
-      const bySeat = new Map(); people.forEach((p) => { if (p.seat_id && !bySeat.has(p.seat_id)) bySeat.set(p.seat_id, p.person_id); });
-      seats.forEach((s) => { s.person_id = bySeat.get(s.seat_id) || ''; });
-    }
-    const allCands = usable('candidates') ? F.candidates.rows.map((c) => ({ ...c, stage: stageOf(c.stage) })) : [];
-    const cands = allCands.filter((c) => c.stage !== 'Out');
+    const P = SI.prepare(F, { statusOf, stageOf }), { seats, allCands, cands, ledger, fills, asOf, pplNote } = P;
     renderMaps();
-    const ledger = E.ledger(seats, cands);
     const n = seats.length, kind = new Uint8Array(n), zone = new Uint8Array(n), idx = new Map();
     // zones by level: 0 on the floor by the stage (leaders, L6 and up), 1 the lower bowl, 2 the upper bowl; no level column means one zone
     const hasLevel = !!F.seats.cols.level;
@@ -645,22 +859,10 @@ button,input,select{font:inherit;color:inherit}
     const counts = new Map();
     seats.forEach((s) => counts.set(s.group, (counts.get(s.group) || 0) + 1));
     const groups = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, c]) => ({ name, n: c }));
-    let fills = [], asOf = '2026-06-30';
-    if (usable('fills')) {
-      fills = F.fills.rows.filter((r) => /^\d{4}-\d{2}-\d{2}/.test(r.approved_date));
-      if (F.fills.user) asOf = fills.reduce((m, r) => [r.approved_date, r.filled_date, r.cancelled_date].reduce((a, d) => (d && d > a ? d.slice(0, 10) : a), m), '0000');
-    }
-    let pplNote = null;
-    if (usable('people')) {
-      const seen = new Map(); let off = 0;
-      people.forEach((p) => { if (!p.seat_id || !idx.has(p.seat_id)) off++; else seen.set(p.seat_id, (seen.get(p.seat_id) || 0) + 1); });
-      let shared = 0; seen.forEach((c) => { if (c > 1) shared++; });
-      pplNote = { n: people.length, off, shared, byId: new Map(people.map((p) => [p.person_id, p])) };
-    }
     const seatOf = new Map(seats.map((s, i) => [s.seat_id, i]));
     D = { seats, kind, zone, zones, hasLevel, idx, q, out, ledger, groups, fills, asOf, pplNote, cands, allCands, seatOf, cache: new Map(),
       unknownLevels: unk ? { n: unk, ex: unkEx } : null };
-    D.ttf = fills.length ? E.timeToFill(fills, asOf) : null;
+    D.ttf = P.ttf;
     hook.ledger = ledger; hook.ttf = D.ttf; hook.zones = zones.map((z) => z.n);
     sel.group = null; sel.zone = -1; sel.seat = -1; hidePop();
     renderCounts(); renderIntake(); renderMd(); renderLabels(); renderNotices();
@@ -697,21 +899,7 @@ button,input,select{font:inherit;color:inherit}
   // ---- the intake: the files read back in plain sentences, counts only
   // a short read-back in plain sentences, every number from the files loaded; a sentence drops out when its
   // file is missing
-  function renderIntake() {
-    const L = D.ledger, s = [], are = (n) => (n === 1 ? 'is' : 'are');
-    let a = 'Your files have ' + plural(L.seats, 'seat', 'seats') + (L.filled || usable('people') || F.seats.cols.person_id ? ' and ' + plural(L.filled, 'person', 'people') : '') + ', so ';
-    if (!L.empty) a += 'every seat is filled.';
-    else a += plural(L.empty, 'seat is', 'seats are') + ' empty: ' + fmt(L.hiring) + ' ' + are(L.hiring) + (L.hiring === 1 ? ' an open job' : ' open jobs') + ', ' + fmt(L.frozen) + ' ' + are(L.frozen) + ' frozen and ' + fmt(L.waiting) + ' ' + are(L.waiting) + ' waiting for approval.';
-    s.push(a);
-    if (usable('candidates') && L.hiring) {
-      const f = L.furthest, none = f['No one yet'];
-      s.push(plural(L.active, 'candidate is', 'candidates are') + ' in line for the open jobs, ' + plural(f.Offer, 'seat has', 'seats have') + ' an offer out and ' + (none ? fmt(none) + ' ' + (none === 1 ? 'has' : 'have') + ' no one yet.' : 'every open job has someone in line.'));
-    }
-    if (D.ttf && D.ttf.median !== null) s.push('Half the jobs approved in the last year were filled within ' + Math.round(D.ttf.median) + ' days.');
-    const pn = D.pplNote;
-    if (pn && (pn.off || pn.shared)) s.push(plural(pn.off, 'person in the people file is', 'people in the people file are') + ' not on a seat, and ' + plural(pn.shared, 'seat is', 'seats are') + ' shared.');
-    $('intake').textContent = s.join(' ');
-  }
+  function renderIntake() { $('intake').textContent = SI.text(F, D); }
 
   // ---- counts band
   function renderCounts() {

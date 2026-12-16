@@ -1,5 +1,5 @@
 // Seats engine for the "How many seats can you fill?" page. Plain arithmetic on the visitor's rows,
-// in the browser; nothing leaves the page. Shared by the prototypes and tested by test/engine.test.mjs
+// in the browser; nothing leaves the page. Inlined into artifact/index.html by build_artifact.py and tested by test/engine.test.mjs
 // against the same numbers as test_export_sample.py. Arcadia Systems is fictional; all data is synthetic.
 (function (root) {
   const STAGES = ["Applied", "Screen", "Interview", "Offer"];
