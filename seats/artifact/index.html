@@ -20,7 +20,7 @@
   /* the hall stays dark in both modes */
   --hall:#2C2622; --hall-edge:transparent; --sect:#3A312B; --sect-edge:rgba(255,242,218,.08); --cap:#322B26; --cap-dot:rgba(255,242,218,.07); --slot:#50463E; --stagef:#4C423A; --hall-text:#ABA092; --door-lit:#F7E7C8;
   /* file colors: on the hall, and their ink on the page */
-  --seats:#F4B860; --seats-ink:#A86A12; --seats-text:#945E0F; --glow:244,184,96;
+  --seats:#F4B860; --seats-ink:#A86A12; --seats-text:#8A570D; --glow:244,184,96;
   --people:#8E7F6F; --people-ink:#7A6B5C;
   --cand:#FFF2DA; --cand-ink:#B8A27A;
   --fills:#6F7D5E; --fills-ink:#5E6B4E;
@@ -75,8 +75,15 @@ button,input,select{font:inherit;color:inherit}
 .hero{display:grid;gap:22px;padding-block:8px}
 .hero h1{font-size:clamp(44px,4.4vw,62px);line-height:1}
 .hero .lede{font-size:clamp(18px,1.5vw,20px);line-height:1.45;color:var(--ink);max-width:30ch;margin-top:14px}
-.privacy{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
+.privacy{display:inline-flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
+.privacy svg{flex:0 0 auto;margin-top:4px}
 .does{font-size:15px;line-height:1.5;color:var(--ink);max-width:40ch;margin:14px 0 0}
+/* a phone (or a phone on its side) shows the hall right after the title and the lede, so it is on the first screen */
+@media (max-width:599px),(max-width:899px) and (max-height:500px){
+  .hero{row-gap:0}
+  .htxt{display:contents}
+  .hero h1{order:1}.hero .lede{order:2}.hallcol{order:3;margin-top:0}.privacy{order:4;margin-top:16px}.does{order:5}
+}
 /* files band: one row of four equal boxes on a wide screen, two on a tablet, one under another on a phone */
 .filesband{padding-top:64px}
 .filesband h2{margin-bottom:6px}
@@ -85,6 +92,8 @@ button,input,select{font:inherit;color:inherit}
 .files{display:grid;grid-template-columns:minmax(0,1fr);gap:22px var(--cg)}
 @media (min-width:560px){.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.files{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* the boxes in one row share a height, so the lines under them start level */
+@supports (grid-template-rows:subgrid){.fcol{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}}
 .runrow{display:grid;gap:4px var(--cg);margin-top:20px}
 @media (min-width:900px){.runrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 /* a file box is only the picker, as in artifact 2; what to bring sits under it */
@@ -94,7 +103,7 @@ button,input,select{font:inherit;color:inherit}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .drop .bh{display:flex;flex-wrap:nowrap;align-items:baseline;gap:8px;line-height:1.2;white-space:nowrap}
 .drop .bn{font-size:15px;color:var(--soft)}
-.drop .opt{font-size:13px;color:var(--soft);opacity:.85}
+.drop .opt{font-size:13px;color:var(--soft)}
 .drop .fn{font-size:16px;font-weight:600;line-height:1.3;color:var(--head);overflow-wrap:anywhere;margin-top:3px}
 .drop .fn.none{font-weight:400;font-size:14px;color:var(--soft)}
 .drop .fn .nw{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
@@ -104,6 +113,7 @@ button,input,select{font:inherit;color:inherit}
 .finfo .cols{margin:0;font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--soft);overflow-wrap:anywhere}
 .fcol.empty .chip{opacity:.4}
 .drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+@supports selector(:has(*)){.drop:focus-within{outline:none}.drop:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}}
 .chip{flex:0 0 auto;display:block;width:27px;height:18px}
 .run{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
 .run .hint{font-size:13px;color:var(--soft)}
@@ -116,7 +126,7 @@ button,input,select{font:inherit;color:inherit}
 .maps{display:grid;gap:6px;margin-top:10px;font-size:14px;color:var(--soft)}
 .maps .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .maps .mv{font-family:var(--mono);color:var(--ink)}
-.maps select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--paper);padding:0 8px}
+.maps select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--paper);padding:0 8px}
 
 .hallcol{position:relative}
 .hhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-14px;position:relative;z-index:2}
@@ -124,9 +134,16 @@ button,input,select{font:inherit;color:inherit}
 .stage{position:relative;min-height:420px;touch-action:manipulation}
 .stage canvas{display:block;width:100%;cursor:default}
 .stage canvas.pt{cursor:pointer}
+/* while the sample loads: a quiet line over the empty building */
+.loadmsg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:14px;color:#DACEC0;pointer-events:none}
 .labels{position:absolute;inset:0;pointer-events:none}
 .slab,.zlab{position:absolute;pointer-events:auto;background:none;border:0;padding:5px 4px;margin:0;font-size:13px;font-weight:500;line-height:1.2;color:var(--soft);cursor:pointer;white-space:nowrap;border-radius:4px;text-align:left}
 .zlab{color:transparent;padding:0;text-align:center;overflow:hidden}
+/* on a touch screen the names, zone signs and small links take a finger's height without moving */
+@media (pointer:coarse){
+  .slab::after,.zlab::after,.foot a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+  .zlab{overflow:visible}.foot a{position:relative}
+}
 .slab.wrap2{white-space:normal}
 .slab.pill{background:none;color:#F1E7DA;padding:2px 3px;min-height:24px;max-width:78px;white-space:normal;text-align:center;line-height:1.15;text-shadow:0 0 3px #2C2622,0 0 3px #2C2622,0 0 6px #2C2622,0 0 6px #2C2622}
 .slab.pill[aria-pressed="true"]{color:#FFF2DA}
@@ -147,7 +164,7 @@ button,input,select{font:inherit;color:inherit}
 /* phone group names: out of sight until focused from the keyboard, then shown over the top of the hall */
 .slab.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
 .slab.sr:focus-visible{width:auto;height:auto;clip-path:none;left:8px!important;top:8px!important;padding:4px 8px;background:var(--paper);color:var(--head);border-radius:6px}
-.pop .x{position:absolute;top:2px;right:2px;min-height:32px;min-width:32px;background:none;border:0;cursor:pointer;color:var(--soft);font-size:18px;line-height:1}
+.pop .x{position:absolute;top:-4px;right:-4px;min-height:44px;min-width:44px;background:none;border:0;cursor:pointer;color:var(--soft);font-size:18px;line-height:1}
 @media (min-width:900px){
   .hero{grid-template-columns:minmax(0,2.9fr) minmax(0,9.1fr);column-gap:var(--cg);align-items:start;padding-top:12px}
   .htxt{padding-top:22px}
@@ -162,7 +179,9 @@ button,input,select{font:inherit;color:inherit}
 .four .who{border-top:3px solid var(--cue);padding-top:14px}
 .four .big{display:block;font-family:"Instrument Serif",Georgia,serif;font-size:clamp(52px,6.4vw,88px);line-height:1;color:var(--head)}
 .four .lab{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px;color:var(--head)}
-.four .sub{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.four .sub{margin:2px 0 0;font-size:14px;color:var(--soft);text-wrap:pretty}
+/* while the sample loads, each number keeps its place */
+.four .big:empty::before{content:"";display:inline-block;width:1.6em;height:.7em;border-radius:8px;background:var(--line)}
 .gapline{color:var(--soft);margin:18px 0 0;max-width:52em}
 .gapline+.gapline{margin-top:4px}
 .cards{display:grid;gap:var(--cg);margin-top:0}
@@ -185,13 +204,16 @@ button,input,select{font:inherit;color:inherit}
 .qtab th:last-child,.qtab td:last-child{padding-right:6px}
 .qtab .g{text-align:left;padding-left:0;position:sticky;left:0;background:var(--paper);font-weight:400;color:var(--ink);padding-right:10px}
 .qtab tr.tot th{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:28px;line-height:1.05;color:var(--head);padding-bottom:2px}
-.qtab tr.tot th.none{color:var(--seats-ink)}
+.qtab tr.tot th.none{color:var(--seats-text)}
 .qtab tr.lab th{font-weight:400;font-size:13px;color:var(--soft);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .qtab tbody td,.qtab tbody th{border-top:1px solid var(--line);color:var(--ink)}
 .qtab tbody tr:first-child td,.qtab tbody tr:first-child th{border-top:0}
 .qtab td.none{color:var(--seats-text);font-weight:600}
 .qtab tr.on td,.qtab tr.on th{color:var(--head);font-weight:600}
 .qtab tr.off td,.qtab tr.off th{opacity:.55}
+/* two cards side by side: the table fits its card, column names wrap and the totals are a little smaller */
+@media (min-width:900px){.qtab{min-width:0}.qtab th,.qtab td{padding-left:8px}.qtab tr.lab th{white-space:normal;vertical-align:bottom;line-height:1.25}.qtab .g{white-space:normal}}
+@media (min-width:900px) and (max-width:1399px){.qtab{font-size:13px}.qtab tr.tot th{font-size:24px}}
 @media (max-width:560px){.qtab{min-width:430px;font-size:13px}.qtab th,.qtab td{padding-left:9px}.qtab .g{white-space:normal;width:88px;max-width:88px;line-height:1.25}.qtab tr.tot th{font-size:22px}}
 /* small tables under the curve: one row per level */
 .mini{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -216,7 +238,7 @@ button,input,select{font:inherit;color:inherit}
 .tbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#2C2622;color:#ABA092;font-family:var(--mono);font-size:13px}
 .tbar i{width:9px;height:9px;border-radius:50%;background:#4A403A}
 .tbar span{margin-left:8px}
-.term pre{margin:0;max-height:360px;overflow:auto;color:#E9DFD2;padding:14px 16px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#4A403A #1E1A17}
+.term pre{margin:0;max-height:360px;overscroll-behavior:contain;overflow:auto;color:#E9DFD2;padding:14px 16px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#4A403A #1E1A17}
 .term pre .h{color:#F4B860;font-weight:700}
 .term pre .dim{color:#ABA092}
 .tacts{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -225,6 +247,7 @@ button,input,select{font:inherit;color:inherit}
 .tacts .gets code{font-family:var(--mono);font-size:13.5px}
 .tacts .small{font-size:14px;color:var(--soft)}
 .tacts a.small{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+@media (max-width:599px){.term pre{max-height:240px}}
 @media (min-width:900px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:var(--cg)}}
 
 /* why and twin */
@@ -272,13 +295,14 @@ button,input,select{font:inherit;color:inherit}
     <h1 id="title">How many seats can you fill?</h1>
     <p class="lede">Headcount counts people. Your budget counts seats. The empty seats, and who you're talking to about them, live in the gap.</p>
     <span class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Your files stay in your browser.</span>
-    <p class="does">This page puts your lists together by position ID and fills a hall with them. You see how many seats are filled, how many are empty, and who is in line for each empty one.</p>
+    <p class="does">This page puts your lists together by seat ID (your position ID) and fills a hall with them. You see how many seats are filled, how many are empty, and who is in line for each empty one.</p>
   </div>
   <div class="hallcol">
     <div class="hhead" id="hhead" style="visibility:hidden"><button class="linkbtn again" id="replay" type="button">Play again</button></div>
     <div class="stage" id="stage">
-      <canvas id="hall" role="img" aria-label="A concert venue seen from above, stage at the top. Each dot is a seat. Leaders sit nearest the stage, then leads and managers, then associates, professionals and seniors farthest back; each group takes a slice of sections from front to back. Filled seats are taupe, empty seats hiring now have an amber lamp, and cream candidates queue in the aisles beside them."></canvas>
+      <canvas id="hall" role="img" aria-label="A concert venue seen from above, stage at the top. Each dot is a seat. Leaders sit nearest the stage, then leads and managers, then associates, professionals and seniors farthest back; each group takes a slice of sections from front to back. Filled seats are taupe, empty seats hiring now have an amber lamp, frozen seats a dim amber dot and seats waiting for approval a thin amber ring, and cream candidates queue in the aisles beside them. The quiet grey sections are room the file does not fill."></canvas>
       <div class="labels" id="labels" role="group" aria-label="Groups and levels. Pick one to count only its seats."></div>
+      <p class="loadmsg" id="loadMsg" aria-live="polite" hidden></p>
       <div class="tip" id="tip" hidden></div>
       <div class="pop" id="pop" hidden role="dialog" aria-live="polite"></div>
     </div>
@@ -297,7 +321,7 @@ button,input,select{font:inherit;color:inherit}
 
 <section class="wrap filesband" aria-labelledby="filesH">
   <h2 id="filesH">Bring your own files</h2>
-  <p class="join">The four files join on <b class="key">seat_id</b>. Click a box, or drop a file on it.</p>
+  <p class="join">The four files join on <b class="key">seat_id</b>. Pick a file for each box, or drop one on it.</p>
   <div class="sel">
     <div class="files">
       <div class="fcol">
@@ -384,7 +408,7 @@ button,input,select{font:inherit;color:inherit}
 <section class="wrap lower">
   <div class="note">
     <h2>Why I built this</h2>
-    <figure class="whyfig" id="whyfig"><svg xmlns="http://www.w3.org/2000/svg" class="wd1" viewBox="0 4 236 88" width="236" height="88" role="img" aria-label="A small theater seen from the stage. A spreadsheet usher shines a flashlight on the one empty seat, where a lamp is on; an AI agent with its rules file walks up the aisle to it while a gear, a script page, a database and three people, already seated, smile and wave"><style>
+    <figure class="whyfig" id="whyfig"><svg xmlns="http://www.w3.org/2000/svg" class="wd1" viewBox="0 4 236 88" width="236" height="88" role="img" aria-label="A small theater seen from the stage. A spreadsheet usher shines a flashlight on the one empty seat, where a lamp is on; an AI agent with its rules file walks up the aisle to it while a gear, a script page, a database and three people, already seated, smile and wave."><style>
 .wd1 .s-ink{stroke:var(--ink,#4B3F36);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .wd1 .s-arm{stroke:var(--ink,#4B3F36);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .wd1 .s-body{fill:var(--paper,#F8F5EF);stroke:var(--ink,#4B3F36);stroke-width:1.7;stroke-linejoin:round}
@@ -405,7 +429,7 @@ button,input,select{font:inherit;color:inherit}
   </div>
   <div class="twin">
     <h2>The same idea at enterprise scale</h2>
-    <p>Seats to Fill follows Arcadia's seats through the year ahead with 100 simulated futures. It starts from the same 902 jobs waiting today and the same 43-day median wait. It expects about 6,891 seats filled of 7,672 to fill, with 781 still empty on Jun 30, 2027.</p>
+    <p>Seats to Fill follows Arcadia's seats through the year ahead with 100 simulated futures. It starts from the same 902 jobs waiting today and the same 43-day median wait. It expects about 6,891 of 7,672 seats filled, with 781 still empty on Jun 30, 2027.</p>
     <a class="shot" href="https://public.tableau.com/app/profile/thialp/viz/SeatstoFillArcadiaSystems/Dashboard" target="_blank" rel="noopener"><img src="img/seats_dashboard.webp" alt="The Seats to Fill dashboard: seats filled and still empty across the year ahead, from 100 simulated futures." width="1400" height="850" loading="lazy"></a>
     <a class="btn solid" href="https://public.tableau.com/app/profile/thialp/viz/SeatstoFillArcadiaSystems/Dashboard" target="_blank" rel="noopener">Open it on Tableau Public</a>
   </div>
@@ -413,7 +437,7 @@ button,input,select{font:inherit;color:inherit}
 
 <section class="wrap review" id="review" aria-labelledby="revH" hidden>
   <h3 id="revH">Ask Claude to read this page</h3>
-  <p>Claude reads the counts by group, level and stage and a few masked seats through two page tools, never a full row, and says where the empty seats cluster.</p>
+  <p>Claude reads the counts by group, level and stage and a few seats with masked ids (group, department, level and the month each emptied) through two page tools, never a full row, and says where the empty seats cluster.</p>
   <div class="racts"><button class="btn" id="reviewBtn" type="button">Ask Claude to read it</button><span class="rmsg" id="reviewMsg" aria-live="polite"></span></div>
   <p class="rlabel" id="reviewLabel" hidden></p>
   <div class="rout" id="reviewOut" aria-live="polite"></div>
@@ -429,32 +453,49 @@ button,input,select{font:inherit;color:inherit}
   const STAGES = ["Applied", "Screen", "Interview", "Offer"];
   const BANDS = [["L1-L2", 1, 2], ["L3-L4", 3, 4], ["L5-L6", 5, 6], ["L7+", 7, 99]];
 
+  // The delimiter is sniffed from the first line: the most frequent of comma, semicolon and tab outside quotes
+  // (Excel outside the US often saves with semicolons). A byte order mark is dropped; CRLF, quoted delimiters,
+  // doubled quotes and blank lines are handled. No rows (an empty or header-only file) gives [].
+  function sniff(text) {
+    const n = { ",": 0, ";": 0, "\t": 0 }; let q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') q = !q;
+      else if (!q && (ch === "\n" || ch === "\r")) break;
+      else if (!q && ch in n) n[ch]++;
+    }
+    return n[";"] > n[","] && n[";"] >= n["\t"] ? ";" : n["\t"] > n[","] ? "\t" : ",";
+  }
   function parseCSV(text) {
-    const rows = []; let row = [], cell = "", q = false;
+    text = String(text == null ? "" : text);
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const sep = sniff(text), rows = []; let row = [], cell = "", q = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       if (q) {
         if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
         else cell += ch;
       } else if (ch === '"') q = true;
-      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === sep) { row.push(cell); cell = ""; }
       else if (ch === "\n" || ch === "\r") {
         if (ch === "\r" && text[i + 1] === "\n") i++;
         row.push(cell); cell = "";
-        if (row.length > 1 || row[0] !== "") rows.push(row);
+        if (row.length > 1 || row[0].trim() !== "") rows.push(row);
         row = [];
       } else cell += ch;
     }
-    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    if (cell !== "" || row.length) { row.push(cell); if (row.length > 1 || row[0].trim() !== "") rows.push(row); }
+    if (!rows.length) return [];
     const head = rows.shift().map((h) => h.trim());
     return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
   }
 
-  // A seat is hiring now when it is empty and approved (approved_date filled, or a status the
-  // visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
+  // A seat is filled when it has a person_id or its status says Filled (a seats file with a status column
+  // and no person column). It is hiring now when it is empty and approved (approved_date filled, or a status
+  // the visitor mapped to "Approved"). Empty and not approved: frozen or waiting for approval.
   function classify(seat) {
     const st = (seat.status || "").toLowerCase();
-    if (seat.person_id) return "filled";
+    if (seat.person_id || st === "filled") return "filled";
     if (seat.approved_date || st === "approved") return "hiring";
     if (st === "frozen" || st === "on hold") return "frozen";
     return "waiting";
@@ -481,14 +522,15 @@ button,input,select{font:inherit;color:inherit}
   const day = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
 
   // Dashboard #5's time to fill: ten-day periods; a filled job counts through the period it was
-  // filled, an open or cancelled one through its last fully observed period; at most 21 periods;
+  // filled, an open or canceled one through its last fully observed period; at most 21 periods;
   // median interpolated between the ten-day boundaries around 50%.
   function timeToFill(fills, asOf = "2026-06-30") {
     const atRisk = new Array(21).fill(0), filled = new Array(21).fill(0), end0 = day(asOf);
     for (const r of fills) {
       const a = day(r.approved_date); let fk = -1, n;
       if (r.filled_date) { fk = Math.floor((day(r.filled_date) - a) / 10); n = fk + 1; }
-      else n = Math.floor(((r.cancelled_date ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      else n = Math.floor(((r.cancelled_date && r.cancelled_date < asOf ? day(r.cancelled_date) : end0) - a + 1) / 10);
+      if (!(n > 0)) continue;
       for (let k = 0; k < Math.min(n, 21); k++) { atRisk[k]++; if (k === fk) filled[k]++; }
     }
     let s = 1; const curve = [[0, 0]];
@@ -537,7 +579,7 @@ button,input,select{font:inherit;color:inherit}
     return n === null ? -1 : n >= 6 ? 0 : n >= 4 ? 1 : 2;
   }
 
-  const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
+  const api = { STAGES, BANDS, ZONES, ZONE_LEVELS, sniff, parseCSV, classify, ledger, timeToFill, byBand, levelNumber, zoneOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SeatsEngine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -584,10 +626,44 @@ button,input,select{font:inherit;color:inherit}
     if (kind === "fills" && !out.filled_date && byNorm.has("hiredate")) out.filled_date = byNorm.get("hiredate");
     return out;
   }
+  // dates: YYYY-MM-DD (with or without a time), YYYY/MM/DD, M/D/YYYY and MM/DD/YYYY as Excel writes them
+  // (day first when the first number is over 12, or with dots: 31.12.2026), two-digit years, and Excel serial
+  // day numbers. Returns YYYY-MM-DD, "" for a blank cell, or null when the date does not read.
+  const DATES = ["approved_date", "filled_date", "cancelled_date", "empty_since", "start_date"];
+  function toIso(v) {
+    const s = String(v == null ? "" : v).trim();
+    if (!s) return "";
+    let m, y, mo, d;
+    if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ].*)?$/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?:[T ].*)?$/.exec(s))) {
+      const a = +m[1], b = +m[3]; y = +m[4] + (m[4].length === 2 ? 2000 : 0);
+      if (m[2] === "." || a > 12) { d = a; mo = b; } else { mo = a; d = b; }
+    } else if (/^\d{5}(\.\d+)?$/.test(s)) {
+      const n = Math.floor(+s);
+      if (n < 20000 || n > 80000) return null;
+      return new Date(Date.UTC(1899, 11, 30) + n * 864e5).toISOString().slice(0, 10);
+    } else return null;
+    if (y < 1900 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const t = new Date(Date.UTC(y, mo - 1, d));
+    return t.getUTCMonth() === mo - 1 ? t.toISOString().slice(0, 10) : null;
+  }
+  // a date that does not read stays as written (a seat with any approved_date is still approved) and its row
+  // is marked _bad; the fills leave such rows out of time to fill
   function shape(rows, kind) {
-    if (!rows.length) return { rows: [], cols: {} };
+    if (!rows.length) return { rows: [], cols: {}, bad: null };
     const cols = columns(Object.keys(rows[0]), kind);
-    return { cols, rows: rows.map((r) => { const o = {}; FIELDS[kind].forEach((f) => { o[f] = cols[f] ? (r[cols[f]] || "").trim() : ""; }); return o; }) };
+    let bad = 0, ex = "";
+    const out = rows.map((r) => {
+      const o = {};
+      FIELDS[kind].forEach((f) => { o[f] = cols[f] ? (r[cols[f]] || "").trim() : ""; });
+      DATES.forEach((f) => {
+        if (!o[f]) return;
+        const iso = toIso(o[f]);
+        if (iso === null) { if (!o._bad) { bad++; if (!ex) ex = o[f]; } o._bad = 1; } else o[f] = iso;
+      });
+      return o;
+    });
+    return { cols, rows: out, bad: bad ? { n: bad, ex } : null };
   }
   // F holds one entry per file kind: { name, rows, cols } after shape(), or null
   const usable = (F, k) => !!F[k] && NEED[k].every((c) => F[k].cols[c]);
@@ -595,6 +671,8 @@ button,input,select{font:inherit;color:inherit}
   // status words and stage names: the page maps unknown ones through its dropdowns; these are the defaults
   const KNOWN_STATUS = { filled: "Filled", open: "Open", frozen: "Frozen", approved: "Approved", "on hold": "On hold", onhold: "On hold" };
   const OUT = ["rejected", "withdrawn", "declined", "hired"];
+  // stage words that read as a known stage by default: an accepted offer is still at Offer until the hire
+  const STAGE_WORDS = { accepted: "Offer", "offer accepted": "Offer" };
   function statusOf(raw) {
     const k = raw.toLowerCase().trim();
     if (!k) return "";
@@ -603,26 +681,40 @@ button,input,select{font:inherit;color:inherit}
   function stageOf(raw) {
     const k = raw.toLowerCase().trim();
     const hit = E.STAGES.find((s) => s.toLowerCase() === k);
-    return hit || "Out";
+    return hit || STAGE_WORDS[k] || "Out";
   }
 
   // ---- the four files put together on seat_id: the ledger, time to fill and the people check
   function prepare(F, opt = {}) {
     const st = opt.statusOf || statusOf, sg = opt.stageOf || stageOf;
-    const seats = F.seats.rows.map((s) => ({ ...s, group: s.group || "All seats", status: st(s.status) }));
+    // a seat id met twice keeps its first row; the rest are counted for a notice
+    const seen = new Set(), seats = []; let dup = 0, dupEx = "";
+    F.seats.rows.forEach((s) => {
+      if (seen.has(s.seat_id)) { dup++; if (!dupEx) dupEx = s.seat_id; return; }
+      seen.add(s.seat_id); seats.push({ ...s, group: s.group || "All seats", status: st(s.status) });
+    });
     const people = usable(F, "people") ? F.people.rows : [];
     // a seats file without a person column takes the person from the people file
     if (!F.seats.cols.person_id && people.length) {
       const bySeat = new Map(); people.forEach((p) => { if (p.seat_id && !bySeat.has(p.seat_id)) bySeat.set(p.seat_id, p.person_id); });
       seats.forEach((s) => { s.person_id = bySeat.get(s.seat_id) || ""; });
     }
+    // a person on more than one seat (each of those seats still counts as filled)
+    const onSeats = new Map(); seats.forEach((s) => { if (s.person_id) onSeats.set(s.person_id, (onSeats.get(s.person_id) || 0) + 1); });
+    let two = 0, twoEx = ""; onSeats.forEach((c, id) => { if (c > 1) { two++; if (!twoEx) twoEx = id; } });
     const allCands = usable(F, "candidates") ? F.candidates.rows.map((c) => ({ ...c, stage: sg(c.stage) })) : [];
     const cands = allCands.filter((c) => c.stage !== "Out");
     const ledger = E.ledger(seats, cands);
     let fills = [], asOf = "2026-06-30";
     if (usable(F, "fills")) {
-      fills = F.fills.rows.filter((r) => /^\d{4}-\d{2}-\d{2}/.test(r.approved_date));
-      if (F.fills.user) asOf = fills.reduce((m, r) => [r.approved_date, r.filled_date, r.cancelled_date].reduce((a, d) => (d && d > a ? d.slice(0, 10) : a), m), "0000");
+      fills = F.fills.rows.filter((r) => !r._bad && /^\d{4}-\d{2}-\d{2}$/.test(r.approved_date));
+      // a visitor's fills run to their latest date, but never past today (a typo such as 2062 would stretch
+      // every open job)
+      if (F.fills.user && fills.length) {
+        const today = opt.today || new Date().toISOString().slice(0, 10);
+        asOf = fills.reduce((m, r) => [r.approved_date, r.filled_date, r.cancelled_date].reduce((a, d) => (d && d > a && d <= today ? d : a), m), "0000");
+        if (asOf === "0000") asOf = today;
+      }
     }
     let pplNote = null;
     if (usable(F, "people")) {
@@ -632,26 +724,44 @@ button,input,select{font:inherit;color:inherit}
       pplNote = { n: people.length, off, shared, byId: new Map(people.map((p) => [p.person_id, p])) };
     }
     const ttf = fills.length ? E.timeToFill(fills, asOf) : null;
-    return { seats, people, allCands, cands, ledger, fills, asOf, pplNote, ttf };
+    return { seats, people, allCands, cands, ledger, fills, asOf, pplNote, ttf,
+             dupSeats: dup ? { n: dup, ex: dupEx } : null, twoSeats: two ? { n: two, ex: twoEx } : null };
   }
 
   // ---- the intake: a short read-back in plain sentences, every number from the files loaded; a sentence
   // drops out when its file is missing
   const fmt = (n) => Number(n).toLocaleString("en-US");
   const plural = (n, one, many) => fmt(n) + " " + (n === 1 ? one : many);
+  // "a, b and c" from the clauses that are not empty (a clause with a count of 0 drops out)
+  const list = (xs) => { xs = xs.filter(Boolean); return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; };
+  // what the fills file covers: the sample's last year, or a visitor's file as it is
+  const fillsWhat = (F) => (F.fills && F.fills.user ? "in the fills file" : "approved in the last year");
   function text(F, D) {
     const L = D.ledger, s = [], are = (n) => (n === 1 ? "is" : "are");
     let a = "Your files have " + plural(L.seats, "seat", "seats") + (L.filled || usable(F, "people") || F.seats.cols.person_id ? " and " + plural(L.filled, "person", "people") : "") + ", so ";
     if (!L.empty) a += "every seat is filled.";
-    else a += plural(L.empty, "seat is", "seats are") + " empty: " + fmt(L.hiring) + " " + are(L.hiring) + (L.hiring === 1 ? " an open job" : " open jobs") + ", " + fmt(L.frozen) + " " + are(L.frozen) + " frozen and " + fmt(L.waiting) + " " + are(L.waiting) + " waiting for approval.";
+    else a += plural(L.empty, "seat is", "seats are") + " empty: " + list([
+      L.hiring && fmt(L.hiring) + " " + are(L.hiring) + (L.hiring === 1 ? " an open job" : " open jobs"),
+      L.frozen && fmt(L.frozen) + " " + are(L.frozen) + " frozen",
+      L.waiting && fmt(L.waiting) + " " + are(L.waiting) + " waiting for approval"]) + ".";
     s.push(a);
     if (usable(F, "candidates") && L.hiring) {
       const f = L.furthest, none = f["No one yet"];
-      s.push(plural(L.active, "candidate is", "candidates are") + " in line for the open jobs, " + plural(f.Offer, "seat has", "seats have") + " an offer out and " + (none ? fmt(none) + " " + (none === 1 ? "has" : "have") + " no one yet." : "every open job has someone in line."));
+      if (!L.active) s.push("No one is in line for the open jobs yet.");
+      else {
+        const tail = [f.Offer && plural(f.Offer, "seat has", "seats have") + " an offer out",
+          none ? (f.Offer ? fmt(none) + " " + (none === 1 ? "has" : "have") : plural(none, "open job has", "open jobs have")) + " no one yet" : "every open job has someone in line"].filter(Boolean);
+        s.push(plural(L.active, "candidate is", "candidates are") + " in line for the open jobs" + (tail.length > 1 ? ", " : " and ") + list(tail) + ".");
+      }
     }
-    if (D.ttf && D.ttf.median !== null) s.push("Half the jobs approved in the last year were filled within " + Math.round(D.ttf.median) + " days.");
+    if (D.ttf) {
+      if (D.ttf.median !== null) s.push("Half the jobs " + fillsWhat(F) + " were filled within " + Math.round(D.ttf.median) + " days.");
+      else s.push("Fewer than half the jobs " + fillsWhat(F) + " were filled within 210 days.");
+    }
     const pn = D.pplNote;
-    if (pn && (pn.off || pn.shared)) s.push(plural(pn.off, "person in the people file is", "people in the people file are") + " not on a seat, and " + plural(pn.shared, "seat is", "seats are") + " shared.");
+    if (pn && (pn.off || pn.shared)) s.push(list([
+      pn.off && plural(pn.off, "person in the people file is", "people in the people file are") + " not on a seat",
+      pn.shared && plural(pn.shared, "seat is", "seats are") + " shared"]) + ".");
     return s.join(" ");
   }
 
@@ -661,12 +771,12 @@ button,input,select{font:inherit;color:inherit}
     for (const [k, v] of Object.entries(files)) {
       if (!v) continue;
       const sh = shape(E.parseCSV(v.text), k);
-      F[k] = { name: v.name, rows: sh.rows, cols: sh.cols, user: !!v.user };
+      F[k] = { name: v.name, rows: sh.rows, cols: sh.cols, bad: sh.bad, user: !!v.user };
     }
     return F;
   }
 
-  const api = { norm, SYN, FIELDS, NEED, KNOWN_STATUS, OUT, columns, shape, usable, statusOf, stageOf, prepare, text, fromText };
+  const api = { norm, SYN, FIELDS, NEED, KNOWN_STATUS, OUT, STAGE_WORDS, DATES, toIso, list, fillsWhat, columns, shape, usable, statusOf, stageOf, prepare, text, fromText };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SeatsIntake = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -676,14 +786,16 @@ button,input,select{font:inherit;color:inherit}
   'use strict';
   const E = globalThis.SeatsEngine, SI = globalThis.SeatsIntake, STAGES = E.STAGES, ZN = E.ZONES, ZL = E.ZONE_LEVELS;
   const $ = (id) => document.getElementById(id);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce = rmq.matches;
+  rmq.addEventListener('change', () => { reduce = rmq.matches; if (reduce && A) finish(); });
   const fmt = (n) => Number(n).toLocaleString('en-US');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const hook = window.__seats = { done: false, ft: [], gaps: [], runs: 0 };
   const SAMPLE = { seats: 'seats_2026-06-30.csv', people: 'people_2026-06-30.csv', candidates: 'candidates_2026-06-30.csv', fills: 'fills_2026-06-30.csv' };
   const ADDS = { people: 'No file yet', candidates: 'No file yet', fills: 'No file yet' };
   const KIND = ['filled', 'hiring', 'frozen', 'waiting'];
-  const mask = (id) => { const s = String(id || ''); return s ? s.slice(0, 3) + '••••' : ''; };
+  const mask = (id) => { const s = String(id || ''); return !s ? '' : s.length > 6 ? s.slice(0, 3) + '••••' : '••••'; };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const nice = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) + ', ' + d.slice(0, 4) : d || '');
   const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -722,10 +834,10 @@ button,input,select{font:inherit;color:inherit}
         statusMap.clear();
       }
       if (which === 'candidates') stageMap.clear();
-      F[which] = { name: file.name, rows: sh.rows, cols: sh.cols, user: true, fresh: true };
+      F[which] = { name: file.name, rows: sh.rows, cols: sh.cols, bad: sh.bad, user: true, fresh: true };
       setName(which);
       pending = true;
-      $('footMsg').textContent = (F.seats && F.seats.user ? 'Your files are loaded. They stay in this browser.' : 'Your file is loaded beside the sample seats. They stay in this browser.') + ' ';
+      $('footMsg').textContent = (F.seats && F.seats.user ? 'Your files are loaded. They stay in this browser.' : 'Your file is loaded beside the sample seats. It stays in this browser.') + ' ';
       updateRun();
     }, () => { $('runHint').textContent = 'The browser could not read ' + file.name + '.'; });
   }
@@ -746,8 +858,10 @@ button,input,select{font:inherit;color:inherit}
       const miss = NEED[k].filter((c) => !F[k].cols[c]);
       if (k === 'seats' && !F.seats.cols.person_id) miss.push('person_id');
       if (!miss.length) return;
+      const st = !!F.seats.cols.status;
       const what = k === 'seats' && miss.length === 1 && miss[0] === 'person_id'
-        ? (usable('people') ? ' The page takes who sits where from the people file.' : ' Every seat reads as empty until a people file is added.')
+        ? (usable('people') ? ' The page takes who sits where from the people file' + (st ? ', and a seat whose status says Filled counts as filled.' : '.')
+          : st ? ' A seat whose status says Filled counts as filled; the others read as empty until a people file is added.' : ' Every seat reads as empty until a people file is added.')
         : k === 'seats' ? ' The hall needs it to tell one seat from another.' : ' The page leaves this file out until the column is there.';
       out.push(['Missing column' + (miss.length > 1 ? 's' : '') + ':', miss.join(' and ') + ' in ' + F[k].name + '.' + what]);
     });
@@ -759,6 +873,12 @@ button,input,select{font:inherit;color:inherit}
         if (off.length) out.push(['Not found in the seats file:', plural(off.length, one + ' points', many + ' point') + ' to a seat that is not there, for example ' + (mask(off[0].seat_id) || 'a blank seat') + '. The page counts ' + (off.length === 1 ? 'it' : 'them') + ' apart.']);
       });
     }
+    if (D && D.dupSeats) out.push(['Seat id more than once:', plural(D.dupSeats.n, 'row repeats', 'rows repeat') + ' a seat id met earlier in the file, for example ' + (mask(D.dupSeats.ex) || 'a blank seat id') + '. The page keeps the first row for each seat.']);
+    if (D && D.twoSeats) out.push(['Person on two seats:', plural(D.twoSeats.n, 'person sits', 'people sit') + ' on more than one seat, for example ' + mask(D.twoSeats.ex) + '. Each of those seats counts as filled.']);
+    ['seats', 'people', 'fills'].forEach((k) => {
+      const b = F[k] && F[k].bad; if (!b) return;
+      out.push(['Date not read:', plural(b.n, 'row', 'rows') + ' in ' + F[k].name + ' ' + (b.n === 1 ? 'has' : 'have') + ' a date the page cannot read, such as "' + b.ex + '".' + (k === 'fills' ? ' The page leaves ' + (b.n === 1 ? 'it' : 'them') + ' out of time to fill.' : '')]);
+    });
     if (usable('seats') && !F.seats.cols.level) out.push(['No level column:', 'the hall is one zone. A level column splits it by seniority.']);
     if (D && D.unknownLevels) out.push(['Level not read:', plural(D.unknownLevels.n, 'seat has', 'seats have') + ' a level with no number or level word, such as "' + D.unknownLevels.ex + '". ' + (D.unknownLevels.n === 1 ? 'It sits' : 'They sit') + ' with leads and managers.']);
     return out;
@@ -774,7 +894,7 @@ button,input,select{font:inherit;color:inherit}
   // the button stays grey until the visitor picks a file of their own; until then the hall shows the sample
   function updateRun() {
     const mine = Object.values(F).some((f) => f && f.user), ok = usable('seats');
-    $('runBtn').disabled = !mine || !ok;
+    $('runBtn').disabled = !mine || !ok || !pending;
     $('runHint').textContent = !mine ? 'The hall shows the sample files until you pick one of your own.'
       : !ok ? 'Add a seats file with a seat_id column first.'
       : pending ? 'Ready. Press the button to fill the hall with your files.' : '';
@@ -809,6 +929,7 @@ button,input,select{font:inherit;color:inherit}
     const k = raw.toLowerCase().trim();
     const hit = STAGES.find((s) => s.toLowerCase() === k);
     if (hit) return hit;
+    if (SI.STAGE_WORDS[k]) return SI.STAGE_WORDS[k];
     if (OUT.includes(k)) return 'Out';
     if (!stageMap.has(raw)) stageMap.set(raw, 'Out');
     return stageMap.get(raw);
@@ -835,6 +956,7 @@ button,input,select{font:inherit;color:inherit}
 
   // ---- the numbers, from the engine
   function rebuild(animate) {
+    abortReview();
     const P = SI.prepare(F, { statusOf, stageOf }), { seats, allCands, cands, ledger, fills, asOf, pplNote } = P;
     renderMaps();
     const n = seats.length, kind = new Uint8Array(n), zone = new Uint8Array(n), idx = new Map();
@@ -861,7 +983,7 @@ button,input,select{font:inherit;color:inherit}
     const groups = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, c]) => ({ name, n: c }));
     const seatOf = new Map(seats.map((s, i) => [s.seat_id, i]));
     D = { seats, kind, zone, zones, hasLevel, idx, q, out, ledger, groups, fills, asOf, pplNote, cands, allCands, seatOf, cache: new Map(),
-      unknownLevels: unk ? { n: unk, ex: unkEx } : null };
+      unknownLevels: unk ? { n: unk, ex: unkEx } : null, dupSeats: P.dupSeats, twoSeats: P.twoSeats };
     D.ttf = P.ttf;
     hook.ledger = ledger; hook.ttf = D.ttf; hook.zones = zones.map((z) => z.n);
     sel.group = null; sel.zone = -1; sel.seat = -1; hidePop();
@@ -914,22 +1036,23 @@ button,input,select{font:inherit;color:inherit}
     if (!usable('candidates')) $('furLine').textContent = 'Add a candidates file to see who is in line for each open job.';
     else {
       const f = L.furthest, io = f.Interview + f.Offer;
-      $('furLine').textContent = 'Seats hiring now, by their furthest candidate. ' + fmt(io) + ' of ' + fmt(L.hiring) + ' have someone at interview or offer.';
+      $('furLine').textContent = 'Seats hiring now, by their furthest candidate.' + (io ? ' ' + fmt(io) + ' of ' + fmt(L.hiring) + ' ' + (io === 1 ? 'has' : 'have') + ' someone at interview or offer.' : '');
     }
     const cv = $('curve'); cv.textContent = '';
     if (F.fills && !usable('fills')) { $('ttfLine').textContent = 'The fills file has no ' + NEED.fills.filter((c) => !F.fills.cols[c]).join(' or ') + ' column, so time to fill is left out.'; cv.style.display = 'none'; }
     else if (!usable('fills')) { $('ttfLine').textContent = 'Add a fills file, one row per approved job with its approved and filled dates, to see time to fill.'; cv.style.display = 'none'; }
-    else if (!t || t.median === null) { $('ttfLine').textContent = 'Fewer than half of these jobs are filled yet, so there is no median wait to show.'; cv.style.display = 'none'; }
+    else if (!t || t.median === null) { $('ttfLine').textContent = t && t.n ? 'Fewer than half of these jobs were filled within 210 days, so there is no median wait to show.' : 'No job in the fills file has a date the page can read, so time to fill is left out.'; cv.style.display = 'none'; }
     else {
       $('ttfLine').textContent = '';
-      $('ttfLine').append('Half the jobs approved in the last year were filled within ', el('span', 'ttfk', Math.round(t.median) + ' days'), '; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.');
+      $('ttfLine').append('Half the jobs ' + SI.fillsWhat(F) + ' were filled within ', el('span', 'ttfk', Math.round(t.median) + ' days'), '; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.');
       cv.style.display = ''; drawCurve(cv, t);
     }
     renderByGroup(); renderByZone(); qEdge();
-    $('ttfFrom').textContent = usable('fills') && t ? 'Counted from ' + plural(t.n, 'job', 'jobs') + ' approved in the last year' + (sel.group || sel.zone >= 0 ? ' in this pick' : '') + ', ' + fmt(t.n - countFilled(sel.group, sel.zone)) + ' of them still open or cancelled.' : '';
+    const open = t ? t.n - countFilled(sel.group, sel.zone) : 0;
+    $('ttfFrom').textContent = usable('fills') && t ? 'Counted from ' + plural(t.n, 'job', 'jobs') + ' ' + SI.fillsWhat(F) + (sel.group || sel.zone >= 0 ? ' in this pick' : '') + (open ? ', ' + fmt(open) + ' of them still open or canceled.' : '.') : '';
     const pn = D.pplNote;
     $('peopleLine').textContent = !pn ? 'Add a people file to check that every person sits on one seat.'
-      : (pn.off || pn.shared) ? 'Not on a seat: ' + plural(pn.off, 'person', 'people') + '. Sharing a seat: ' + plural(pn.shared, 'seat', 'seats') + '.'
+      : (pn.off || pn.shared) ? SI.list([pn.off && plural(pn.off, 'person in the people file is', 'people in the people file are') + ' not on a seat', pn.shared && plural(pn.shared, 'seat is', 'seats are') + ' shared']) + '.'
       : 'Each of the ' + fmt(pn.n) + ' people in the people file sits on one seat.';
   }
   // fills in the pick that have a fill date
@@ -998,10 +1121,11 @@ button,input,select{font:inherit;color:inherit}
     const q = document.querySelector('.qscroll'); if (!q) return;
     const over = q.scrollWidth > q.clientWidth + 2;
     q.classList.toggle('more', over && q.scrollLeft + q.clientWidth < q.scrollWidth - 2);
-    $('qhint').hidden = !over;
+    $('qhint').hidden = !over || !matchMedia('(pointer: coarse)').matches;
   }
   document.querySelector('.qscroll').addEventListener('scroll', qEdge, { passive: true });
   window.addEventListener('resize', qEdge);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => qEdge()); ro.observe(document.querySelector('.qscroll')); ro.observe($('byGroup')); }
 
   // ---- the hall
   const cvs = $('hall'), ctx = cvs.getContext('2d');
@@ -1393,7 +1517,9 @@ button,input,select{font:inherit;color:inherit}
     const nz = [0, 1, 2].slice(0, Zc === 3 ? 3 : 1).map(() => new Array(S).fill(0));
     D.seats.forEach((s, i) => { nz[Zc === 3 ? D.zone[i] : 0][secOf.get(s.group)]++; });
     const Nz = nz.map((a) => a.reduce((x, y) => x + y, 0));
-    const Hmax = narrow ? Math.min(820, Math.round(W * 1.9)) : Math.max(460, Math.min(900, window.innerHeight - 150));
+    // a phone on its side: the whole hall, names included, fits the screen's height
+    const short = !narrow && window.innerHeight < 500;
+    const Hmax = narrow ? Math.min(820, Math.round(W * 1.9)) : short ? Math.max(220, window.innerHeight - 56) : Math.max(460, Math.min(900, window.innerHeight - 150));
     const labs = [...$('labels').querySelectorAll('.slab')], zlabs = [...$('labels').querySelectorAll('.zlab')];
     labs.forEach((b) => { b.classList.remove('rot-l', 'rot-r', 'pill'); b.classList.toggle('sr', narrow); b.classList.remove('wrap2'); b.style.maxWidth = ''; b.style.transform = ''; b.style.left = '0px'; b.style.top = '0px'; });
     const labW = labs.map((b) => [b.offsetWidth, b.offsetHeight]);
@@ -1574,10 +1700,13 @@ button,input,select{font:inherit;color:inherit}
   // farthest; past the row's end the queue turns into the aisle. Each one walks in from a tunnel in the
   // outer wall: bowl candidates along their aisle to the row; floor candidates come in by the stage, cross the
   // gap in front of it and go down their aisle.
+  // a queue draws at most QMAX candidates, the furthest along first; the counts and the card use every one
+  const QMAX = 40;
   function buildQueues() {
     const g = G, B = g.B, R = g.R, p = g.p, list = [];
     const wallD = B.rings ? B.Z2.dOut + B.WALK * 0.5 : 0, gapY = -B.lead / 2;
-    D.q.forEach((cs, i) => {
+    D.q.forEach((all, i) => {
+      const cs = all.length > QMAX ? all.slice(0, QMAX) : all;
       const sec = g.sections[g.SEC[i]], delay = 0.14 * (hash01(i) * 0.9 + g.TF[i] * 0.1);
       let up = 0, down = 0;
       if (sec.kind === 'floor') {
@@ -1707,7 +1836,7 @@ button,input,select{font:inherit;color:inherit}
     const ly = sy + sh - 0.5 / d * Math.max(1, Math.round(d));
     x.strokeStyle = C['hall-text']; x.globalAlpha = 0.5; x.lineWidth = Math.max(1, Math.round(d)) / d; x.beginPath();
     x.moveTo(sx + 12, ly); x.lineTo(sx + sw - 12, ly); x.stroke(); x.globalAlpha = 1;
-    x.fillStyle = C['hall-text']; x.font = '600 14px "Instrument Sans", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#DACEC0'; x.font = '600 14px "Instrument Sans", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText('Stage', sx + sw / 2, snap(sy + sh / 2) + 1);
   }
   // zone names in the aisles; the picked one in cream with an amber rule, the hovered one brighter
@@ -1799,11 +1928,13 @@ button,input,select{font:inherit;color:inherit}
     for (let i = 0; i < n; i++) tS[i] = D1 * G.TF[i] + JIT * hash01(i * 7 + 3);
     const ordr = Array.from({ length: n }, (_, i) => i).sort((a, b) => tS[a] - tS[b]);
     const [pc, px] = layer(); px.setTransform(1, 0, 0, 1, 0, 0); px.drawImage(G.L.empty, 0, 0); px.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
-    const [qc, qx] = layer();
     const cands = G.cands.map((c) => ({ c, t0: T2 + c.d0 * 10000 + c.j * 70, dur: Math.max(700, c.L / SPEED), done: false }));
     const T1end = D1 + JIT + TRAVEL;
-    const endAt = Math.max(T1end, ...cands.map((k) => k.t0 + k.dur), 0) + 60;
-    A = { start: performance.now(), tS, ordr, pc, px, qc, qx, cands, settled: 0, filledN: 0, arrived: 0, raf: 0, last: 0, T1end, endAt };
+    const endAt = cands.reduce((m, k) => Math.max(m, k.t0 + k.dur), T1end) + 60;
+    // where a seat is under a pixel or so (a phone), the walkers read as texture: draw about 1,200 of them at a
+    // time, an even share of the seats, so a mid-range phone keeps its frames
+    const walk = G.p < 1.5 ? Math.max(1, Math.round(n * TRAVEL / (D1 + JIT) / 1200)) : 1;
+    A = { start: performance.now(), tS, ordr, pc, px, cands, settled: 0, filledN: 0, arrived: 0, raf: 0, last: 0, T1end, endAt, walk };
     const frame = (now) => {
       const w0 = performance.now(), t = now - A.start;
       if (A.last) hook.gaps.push(now - A.last); A.last = now;
@@ -1818,34 +1949,39 @@ button,input,select{font:inherit;color:inherit}
         if (any) A.px.fill();
       }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height);
-      ctx.drawImage(t >= A.T1end ? G.L.full : A.pc, 0, 0);
-      ctx.drawImage(A.qc, 0, 0);
+      // one layer holds the seats sat down and the candidates arrived; once every seat is in, the candidates that
+      // arrived early are drawn again over any seat that sat down after them
+      if (t >= A.T1end && !A.allIn) { A.allIn = true; A.cands.forEach((k) => { if (k.done) candDot(A.px, k.c, G.L.crad); }); }
+      ctx.drawImage(A.pc, 0, 0);
       ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+      // the moving marks go into one path per opacity step, so a frame fills a handful of paths, not one per mark
       if (t < A.T1end) {
         // people still walking in from behind their row
-        ctx.fillStyle = C.people; const d = G.L.rad * 2.1;
+        const d = G.L.rad * 2.1, P = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
         for (let k = A.settled; k < n; k++) {
           const i = A.ordr[k], u = (t - A.tS[i]) / TRAVEL;
           if (A.tS[i] > t) break;
-          if (D.kind[i] !== 0) continue;
+          if (D.kind[i] !== 0 || i % A.walk) continue;
           const e = 1 - (1 - u) * (1 - u), off = (1 - e) * 16;
-          ctx.globalAlpha = Math.min(1, 0.25 + u);
-          ctx.fillRect(G.X[i] + G.UX[i] * off - d / 2, G.Y[i] + G.UY[i] * off - d / 2, d, d);
+          P[Math.min(3, (u * 4) | 0)].rect(G.X[i] + G.UX[i] * off - d / 2, G.Y[i] + G.UY[i] * off - d / 2, d, d);
         }
+        ctx.fillStyle = C.people;
+        P.forEach((path, b) => { ctx.globalAlpha = Math.min(1, 0.375 + b * 0.25); ctx.fill(path); });
         ctx.globalAlpha = 1;
       }
       if (t >= T2) {
-        const big = Math.max(2.4, G.p * 1.5), small = G.L.crad;
-        ctx.fillStyle = C.cand;
+        const big = Math.max(2.4, G.p * 1.5), small = G.L.crad, P = Array.from({ length: 8 }, () => new Path2D());
         for (const k of A.cands) {
           if (k.done || t < k.t0) continue;
           const u = Math.min(1, (t - k.t0) / k.dur);
-          if (u >= 1) { k.done = true; A.arrived++; candDot(A.qx, k.c, G.L.crad); continue; }
+          if (u >= 1) { k.done = true; A.arrived++; candDot(A.px, k.c, G.L.crad); continue; }
           const e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), [x, y] = along(k.c, e * k.c.L);
           const sz = big + (small * 2 - big) * Math.max(0, (u - 0.75) / 0.25);
-          ctx.globalAlpha = Math.min(1, u * 6) * (0.75 + 0.25 * CAND_A[k.c.stage]);
-          ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+          const a = Math.min(1, u * 6) * (0.75 + 0.25 * CAND_A[k.c.stage]);
+          P[Math.min(7, (a * 8) | 0)].rect(x - sz / 2, y - sz / 2, sz, sz);
         }
+        ctx.fillStyle = C.cand;
+        P.forEach((path, b) => { ctx.globalAlpha = (b + 0.5) / 8; ctx.fill(path); });
         ctx.globalAlpha = 1;
       }
       drawSigns(ctx);
@@ -1881,6 +2017,9 @@ button,input,select{font:inherit;color:inherit}
     const h = i >= 0 && D.kind[i] !== 0 ? i : -1;
     if (h !== hover) { hover = h; paint(); }
     const tip = $('tip');
+    if (i < 0 && !sectionAt(x, y) && G.capSecs.some((sc) => mctx.isPointInPath(sc.path, x, y))) {
+      tip.textContent = 'Room the file does not fill'; tip.hidden = false; placeNear(tip, x, y, 10); return;
+    }
     if (h < 0 || h === sel.seat) { tip.hidden = true; return; }
     const nq = (D.q.get(h) || []).length;
     tip.textContent = KLAB[D.kind[h]] + (D.kind[h] === 1 ? ' · ' + (nq ? nq + (nq === 1 ? ' candidate' : ' candidates') : 'no one yet') : '') + ' · ' + D.seats[h].group;
@@ -1947,7 +2086,7 @@ button,input,select{font:inherit;color:inherit}
           [3, 2, 1, 0].forEach((st) => {
             const ids = qs.filter((c) => c.s === st).map((c) => mask(c.id));
             if (!ids.length) return;
-            grid.append(el('span', 'st', STAGES[st]), el('span', 'ids', ids.join(', ')));
+            grid.append(el('span', 'st', STAGES[st]), el('span', 'ids', ids.length > 12 ? ids.slice(0, 12).join(', ') + ' and ' + fmt(ids.length - 12) + ' more' : ids.join(', ')));
           });
           pop.append(grid);
         }
@@ -1974,17 +2113,29 @@ button,input,select{font:inherit;color:inherit}
       'Written by the seats page on ' + todayIso() + ' from ' + Object.values(names).filter(Boolean).join(', ') + '.', '',
       '## Words', '',
       '- A seat is a budgeted place for one person. HR systems call it a position or PID.',
-      '- A person sits on one seat. A seat with a person_id is filled.',
+      '- A person sits on one seat. A seat with a person_id, or with the status Filled, is filled. A seat id that appears more than once keeps its first row.',
       '- An open job is an empty seat approved to hire: it has an approved_date, or its status is Approved.',
       '- An empty seat that is not approved is frozen (status Frozen or On hold) or waiting for approval.',
-      '- A candidate is someone in line for an open job, at Applied, Screen, Interview or Offer. Rejected, Withdrawn, Declined and Hired are out and are not counted.',
+      '- A candidate is someone in line for an open job, at Applied, Screen, Interview or Offer (Accepted counts as Offer). Rejected, Withdrawn, Declined and Hired are out and are not counted.',
       '- A zone groups seats by level, the most senior nearest the stage: Leaders (L6 and up), Leads and managers (L4 to L5), Associates, professionals and seniors (L1 to L3). A level reads as its number (L3, 3, Level 3 and Grade 3 are all 3), or else by its level word (Associate, Junior or Entry 1, Professional 2, Senior 3, Lead 4, Staff or Manager 5, Principal or Senior Manager 6, Director or Head 7, Senior Director 8, Vice President or VP 9, Senior Vice President or SVP 10, Executive Vice President, EVP or Chief 11; the longest phrase wins, so Senior Manager is 6). A level the page cannot read goes to Leads and managers.', '',
       '## Two counts from the same files', '',
       '- Seats: ' + fmt(L.seats) + ' = ' + fmt(L.filled) + ' filled + ' + fmt(L.empty) + ' empty.',
       '- Finance counts every empty seat: ' + fmt(L.finance) + '.',
       '- Recruiting counts open jobs: ' + fmt(L.recruiting) + '.',
-      '- The ' + fmt(L.finance - L.recruiting) + ' between them: ' + fmt(L.frozen) + ' frozen and ' + fmt(L.waiting) + ' waiting for approval.', ''
     ];
+    if (L.finance - L.recruiting) lines.push('- The ' + fmt(L.finance - L.recruiting) + ' between them: ' + SI.list([L.frozen && fmt(L.frozen) + ' frozen', L.waiting && fmt(L.waiting) + ' waiting for approval']) + '.');
+    lines.push('');
+    // the visitor's own column names and dropdown choices, so Claude Code reads the files the way the page did
+    const mine = [];
+    ['seats', 'people', 'candidates', 'fills'].forEach((k) => {
+      if (!F[k] || !usable(k)) return;
+      const cs = Object.entries(F[k].cols);
+      if (cs.every(([f, h]) => f === h)) return;
+      mine.push('- ' + F[k].name + ' (' + k + '): ' + cs.map(([f, h]) => (f === h ? f : h + ' is ' + f)).join(', ') + '.');
+    });
+    statusMap.forEach((v, raw) => mine.push('- The status "' + raw + '" reads as ' + v + '.'));
+    stageMap.forEach((v, raw) => mine.push('- The stage "' + raw + '" reads as ' + (v === 'Out' ? 'out (not counted)' : v) + '.'));
+    if (mine.length) lines.push('## Your columns and words', '', 'The page read your files this way. Read them the same way so the counts tie.', '', ...mine, '');
     if (D.hasLevel) {
       lines.push('## Seats by zone, nearest the stage first', '', '| Zone | Levels | Seats | Filled | Empty | Hiring now |', '|---|---|---:|---:|---:|---:|');
       D.zones.forEach((z) => {
@@ -2001,15 +2152,16 @@ button,input,select{font:inherit;color:inherit}
     }
     lines.push('## Time to fill', '');
     if (t && t.median !== null) {
-      lines.push('Half the jobs approved in the last year were filled within ' + Math.round(t.median) + ' days; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.', '');
+      lines.push('Half the jobs ' + SI.fillsWhat(F) + ' were filled within ' + Math.round(t.median) + ' days; ' + (t.within90 * 100).toFixed(1) + '% within 90 days.', '');
       if (D.hasLevel) {
         lines.push('| Zone | Half filled within | Filled within 90 days |', '|---|---:|---:|');
         D.zones.forEach((z) => { const tz = countsFor(null, z.z).t; lines.push('| ' + z.name + ' | ' + (tz && tz.median !== null ? Math.round(tz.median) + ' days | ' + (tz.within90 * 100).toFixed(1) + '%' : 'not enough fills | ') + ' |'); });
         lines.push('');
       }
       lines.push(
-        'The rule: count the days from approved_date in ten-day periods, up to 21 periods. A filled job counts through the period it was filled. An open or cancelled job counts through its last fully observed period, as of ' + D.asOf + '. In each period, the fill rate is the jobs filled divided by the jobs still open at its start; the share filled is one minus the product of (1 - rate). The median is interpolated between the two ten-day boundaries around 50%.', '');
-    } else lines.push('No fills file was counted, so time to fill is left out.', '');
+        'The rule: count the days from approved_date in ten-day periods, up to 21 periods. A filled job counts through the period it was filled. An open or canceled job counts through its last fully observed period, as of ' + D.asOf + '. Dates read as YYYY-MM-DD or as M/D/YYYY; a fills row with a date that does not read is left out. In each period, the fill rate is the jobs filled divided by the jobs still open at its start; the share filled is one minus the product of (1 - rate). The median is interpolated between the two ten-day boundaries around 50%.', '');
+    } else if (t) lines.push('Fewer than half the jobs ' + SI.fillsWhat(F) + ' were filled within 210 days, so there is no median.', '');
+    else lines.push('No fills file was counted, so time to fill is left out.', '');
     lines.push('## Colors of the page', '',
       '| Mark | File | Color |', '|---|---|---|',
       '| Page | | ' + HEX.page + ' |', '| Text | | ' + HEX.text + ' |', '| Hall background (dark in print too) | | ' + HEX.hall + ' |',
@@ -2018,7 +2170,7 @@ button,input,select{font:inherit;color:inherit}
       '| Time-to-fill curve | fills | ' + HEX.fills + ' |', '');
     lines.push('## Prompt for Claude Code', '', 'Put this file in the folder with your CSV files, open Claude Code there and paste:', '', '```',
       'Read how_we_count_seats.md and the CSV files in this folder: ' + ['seats', 'people', 'candidates', 'fills'].map((k) => (names[k] || k + ' file, if there is one') + ' (' + k + ')').join(', ') + '.',
-      'Match the files on the seat id (position ID). Use the words and rules in how_we_count_seats.md.',
+      'Match the files on the seat id (position ID). Use the words, rules and column names in how_we_count_seats.md.',
       '',
       '1. Build seat_ledger.csv with one row per seat and these columns:',
       '   seat_id, group, department, level, zone, status, person_id, furthest_stage, applied, screen, interview, offer, out.',
@@ -2059,7 +2211,7 @@ button,input,select{font:inherit;color:inherit}
       '     ("Leaders" behind the floor, "Leads and managers" behind the lower bowl, "Associates, professionals and',
       '     seniors" behind the upper bowl), and name each group outside the building at the middle of its upper-bowl',
       '     run. Nothing under the map. Filled seats taupe; empty seats amber; candidates as small cream dots queued',
-      '     along the row and into the aisle beside their seat, Offer touching it. No legend box.',
+      '     along the row and into the aisle beside their seat. The Offer dot touches the seat. No legend box.',
       '   - Right third: four numbers in large type, one under another: N seats, N empty seats (what Finance',
       '     sees), N open jobs (what recruiting sees) and N candidates in line; then one line on the frozen and waiting seats',
       '     that make up the gap between empty seats and open jobs, a small table of seats and empty seats by zone',
@@ -2078,16 +2230,24 @@ button,input,select{font:inherit;color:inherit}
   }
   let dlNs = null;
   if (typeof window.claude?.use === 'function') Promise.resolve(window.claude.use('downloads')).then((d) => { dlNs = d; }).catch(() => {});
+  // In the Claude viewer the save goes through the downloads capability, which the visitor may decline; elsewhere
+  // a plain link. Resolves true when the file was saved (or handed to the browser), false when it was not.
   function download(name, text, type) {
-    // In the Claude viewer the save goes through the downloads capability; elsewhere a plain link.
-    if (dlNs) { Promise.resolve(dlNs.save({ filename: name, data: text })).catch(() => {}); return; }
+    if (dlNs) return Promise.resolve().then(() => dlNs.save({ filename: name, data: text })).then(() => true, () => false);
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = el('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return Promise.resolve(true);
   }
-  $('mdBtn').addEventListener('click', () => { if (D && !pending) { download('how_we_count_seats.md', mdText(), 'text/markdown'); $('dlMsg').textContent = 'Saved. Put it in the folder with your files and open Claude Code there.'; } });
+  const NOT_SAVED = 'Not saved. You can try again.';
+  $('mdBtn').addEventListener('click', () => {
+    if (!D || pending) return;
+    $('dlMsg').textContent = '';
+    download('how_we_count_seats.md', mdText(), 'text/markdown').then((ok) => { $('dlMsg').textContent = ok ? 'Saved. Put it in the folder with your files and open Claude Code there.' : NOT_SAVED; });
+  });
   function ledgerCsv() {
-    const esc = (v) => (/[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
+    // quoted when it holds a comma, a quote or a line break; a cell that starts like a formula gets an apostrophe
+    const esc = (v) => { v = /^[=+\-@\t\r]/.test(v) && !/^-?\d/.test(v) ? "'" + v : v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const lab = ['filled', 'hiring now', 'frozen', 'waiting for approval'];
     const rows = ['seat_id,group,department,level,zone,status,person_id,furthest_stage,applied,screen,interview,offer,out'];
     D.seats.forEach((s, i) => {
@@ -2098,7 +2258,11 @@ button,input,select{font:inherit;color:inherit}
     });
     return rows.join('\n') + '\n';
   }
-  $('csvLink').addEventListener('click', (e) => { e.preventDefault(); if (D && !pending) download('seat_ledger.csv', ledgerCsv(), 'text/csv'); });
+  $('csvLink').addEventListener('click', (e) => {
+    e.preventDefault(); if (!D || pending) return;
+    $('dlMsg').textContent = '';
+    download('seat_ledger.csv', ledgerCsv(), 'text/csv').then((ok) => { if (!ok) $('dlMsg').textContent = NOT_SAVED; });
+  });
 
   // test hooks
   hook.pitch = () => G && +G.p.toFixed(2);
@@ -2202,21 +2366,74 @@ button,input,select{font:inherit;color:inherit}
     clearTimeout(rw);
     rw = setTimeout(() => { if (!D || !G || $('stage').clientWidth === lastW) return; lastW = $('stage').clientWidth; renderCounts(); const running = !!A; if (A) { cancelAnimationFrame(A.raf); A = null; } sel.seat = -1; hidePop(); layout(); if (running) run(); else finish(); }, 160);
   });
-  const recolor = () => { if (!G) return; buildLayers(); if (!A) paint(); else run(); };
+  // a theme change rebuilds the layers in the new colors; a run in progress carries on from where it is
+  const recolor = () => {
+    if (!G) return; buildLayers();
+    if (!A) { if (hook.done) paint(); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(G.L.empty, 0, 0); ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); drawSigns(ctx); } return; }
+    const { px, ordr } = A;
+    px.setTransform(1, 0, 0, 1, 0, 0); px.clearRect(0, 0, cvs.width, cvs.height); px.drawImage(G.L.empty, 0, 0); px.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+    px.fillStyle = C.people; px.beginPath();
+    for (let k = 0; k < A.settled; k++) { const i = ordr[k]; if (D.kind[i] === 0) { px.moveTo(G.X[i] + G.L.rad, G.Y[i]); px.arc(G.X[i], G.Y[i], G.L.rad, 0, 6.2832); } }
+    px.fill();
+    for (let k = 0; k < A.settled; k++) if (D.kind[ordr[k]] !== 0) emptySeat(px, ordr[k]);
+    A.cands.forEach((k) => { if (k.done) candDot(px, k.c, G.L.crad); });
+  };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
   new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // ---- start: the sample, fetched as the page's own files, opens already run
+  // while the sample loads: the empty building and its stage at once, and a quiet line with the bytes received
+  function drawWaiting() {
+    const stage = $('stage'), W = stage.clientWidth || 700, narrow = W < 600;
+    const short = !narrow && window.innerHeight < 500;
+    // about the height the sample's hall takes at this width
+    const H = Math.round(narrow ? W * 1.12 : short ? Math.max(220, window.innerHeight - 56) : Math.min(Math.max(460, Math.min(900, window.innerHeight - 150)), W * 0.94));
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr); cvs.style.height = H + 'px'; stage.style.minHeight = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const bw = Math.min(W - 4, H * (narrow ? 1.04 : 1.2)), bx = (W - bw) / 2, by = 4, bh = H - 8, r = Math.min(bw, bh) * 0.32;
+    const b = new Path2D(); if (b.roundRect) b.roundRect(bx, by, bw, bh, r); else b.rect(bx, by, bw, bh);
+    ctx.fillStyle = C.hall; ctx.fill(b);
+    if (C['hall-edge'] && C['hall-edge'] !== 'transparent') { ctx.strokeStyle = C['hall-edge']; ctx.lineWidth = 1; ctx.stroke(b); }
+    const sw = bw * 0.3, sh = Math.max(30, Math.min(narrow ? 80 : 150, sw * 0.42)), sy = by + bh * 0.2, st = new Path2D();
+    if (st.roundRect) st.roundRect(W / 2 - sw / 2, sy, sw, sh, [4, 4, 10, 10]); else st.rect(W / 2 - sw / 2, sy, sw, sh);
+    ctx.fillStyle = C.stagef; ctx.fill(st);
+    $('loadMsg').style.top = (sy + sh + (bh - (sy + sh - by)) / 2) + 'px';
+  }
+  async function loadSample() {
+    const got = {}, total = {}, mb = (v) => (v / 1048576).toFixed(1);
+    const say = () => {
+      const n = Object.values(got).reduce((a, b) => a + b, 0), keys = Object.keys(SAMPLE), all = keys.every((k) => total[k]);
+      $('loadMsg').textContent = 'Loading the sample files: ' + mb(n) + (all ? ' of ' + mb(keys.reduce((a, k) => a + total[k], 0)) : '') + ' MB';
+    };
+    return Promise.all(Object.entries(SAMPLE).map(async ([k, n]) => {
+      const r = await fetch(n); if (!r.ok) throw new Error(r.status);
+      // a compressed response says its compressed length; the bytes counted here are the text's
+      const len = +r.headers.get('content-length') || 0;
+      total[k] = r.headers.get('content-encoding') ? 0 : len; got[k] = 0;
+      if (!r.body || !r.body.getReader) { const t = await r.text(); got[k] = t.length; say(); return t; }
+      const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
+      for (;;) { const { done, value } = await rd.read(); if (done) break; got[k] += value.length; t += dec.decode(value, { stream: true }); say(); }
+      return t + dec.decode();
+    }));
+  }
   async function start() {
     readColors();
+    drawWaiting();
+    $('loadMsg').textContent = 'Loading the sample files'; $('loadMsg').hidden = false;
     try {
-      const texts = await Promise.all(Object.values(SAMPLE).map((n) => fetch(n).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })));
-      Object.keys(SAMPLE).forEach((k, j) => { const sh = shape(E.parseCSV(texts[j]), k); F[k] = { name: SAMPLE[k], rows: sh.rows, cols: sh.cols, user: false }; });
+      const texts = await loadSample();
+      $('loadMsg').textContent = 'Counting the seats';
+      // let the line paint before the counting takes the main thread
+      await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0)));
+      Object.keys(SAMPLE).forEach((k, j) => { const sh = shape(E.parseCSV(texts[j]), k); F[k] = { name: SAMPLE[k], rows: sh.rows, cols: sh.cols, bad: sh.bad, user: false }; });
     } catch (e) {
-      $('runHint').textContent = 'The sample files did not load. Click a box to choose your own files.';
+      $('loadMsg').hidden = true;
+      $('runHint').textContent = 'The sample files did not load. Pick a file for each box to use your own.';
       ['seats', 'people', 'candidates', 'fills'].forEach(setName); updateRun();
       return;
     }
+    $('loadMsg').hidden = true;
     rebuild(false); updateRun();
     layout(); lastW = $('stage').clientWidth;
     // the hall waits, empty, until it is on screen

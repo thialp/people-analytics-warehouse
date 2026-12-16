@@ -255,6 +255,52 @@ class Page(unittest.TestCase):
         self.assertEqual(page.evaluate("window.__seats.ft.length"), 0)
         self.assertEqual(errors, [])
 
+    def test_phone_first_screen_and_landscape(self):
+        # a phone shows the hall right after the title and the lede; on its side the whole hall fits the height
+        page, errors = self.open("phone")
+        order = page.evaluate("""(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top;
+            return [y('.hero .lede') < y('#stage'), y('#stage') < y('.privacy'), y('.privacy') < y('.does')]; })()""")
+        self.assertEqual(order, [True, True, True])
+        ctx = self.browser.new_context(viewport={"width": 844, "height": 390}, has_touch=True, device_scale_factor=2)
+        self.addCleanup(ctx.close)
+        land = ctx.new_page()
+        block_fonts(land)
+        land.goto(self.url)
+        land.wait_for_function("window.__seats && window.__seats.done", timeout=30000)
+        h = land.evaluate("document.getElementById('stage').getBoundingClientRect().height")
+        self.assertLessEqual(h, 390 - 40)
+        out = land.evaluate("""(() => { const s = document.getElementById('stage').getBoundingClientRect();
+            return [...document.querySelectorAll('.slab,.zlab')].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect())
+              .filter((r) => r.top < s.top - 1 || r.bottom > s.bottom + 1).length; })()""")
+        self.assertEqual(out, 0)
+        self.assertEqual(errors, [])
+
+    def test_theme_change_keeps_the_run(self):
+        page, errors = self.open("wide")
+        runs = page.evaluate("window.__seats.runs")
+        page.click("#replay")
+        page.wait_for_timeout(800)
+        page.evaluate("document.documentElement.dataset.theme='dark'")
+        page.wait_for_timeout(100)
+        self.assertEqual(page.evaluate("window.__seats.runs"), runs + 1, "the run carries on")
+        page.wait_for_function("window.__seats.done", timeout=30000)
+        self.assertEqual(errors, [])
+
+    def test_declined_save_says_not_saved(self):
+        for verdict, msg in (("reject", "Not saved. You can try again."), ("resolve", "Saved. Put it in the folder")):
+            with self.subTest(verdict=verdict):
+                ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
+                self.addCleanup(ctx.close)
+                page = ctx.new_page()
+                page.add_init_script("window.claude = { use: (n) => Promise.resolve(n === 'downloads' ? "
+                                     "{ save: () => Promise.%s(new Error('declined')) } : null) };" % verdict)
+                block_fonts(page)
+                page.goto(self.url)
+                page.wait_for_function("window.__seats && window.__seats.done", timeout=30000)
+                page.click("#mdBtn")
+                page.wait_for_timeout(200)
+                self.assertTrue(page.inner_text("#dlMsg").startswith(msg))
+
     def test_external_links_open_safely(self):
         page, _ = self.open("wide")
         bad = page.evaluate("""[...document.querySelectorAll('a[href^="http"]')]
