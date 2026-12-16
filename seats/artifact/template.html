@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How many seats can you fill?</title>
-<meta name="claude:search" content="A page that puts four CSV files together on seat_id (seats, people, candidates and fills) and counts the seats that are filled, empty, hiring now, frozen or waiting for approval. A visitor keeps the synthetic sample or drops in their own files, then downloads a rules file for Claude Code. It draws a dark stadium seat map from above, one dot per seat, with leaders by the stage, open jobs as amber lamps and candidates queued beside them. Other names for it are seat map, headcount vs positions, open jobs and time to fill.">
+<meta name="claude:search" content="A page that puts four CSV files together on seat_id (seats, people, candidates and fills) and counts the seats that are filled, empty, hiring now, frozen or waiting for approval. A visitor keeps the synthetic sample or drops in their own files, then copies or downloads a rules file for Claude Code. It draws a dark stadium seat map from above, one dot per seat, with leaders by the stage, open jobs as amber lamps and candidates queued beside them. Other names for it are seat map, headcount vs positions, open jobs and time to fill.">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -397,7 +397,8 @@ button,input,select{font:inherit;color:inherit}
         <li><code>seats_one_pager.pdf</code>: this hall by zone and group, the time to fill and the counts, on one page.</li>
       </ul>
       <ul class="notices" id="notices2" hidden></ul>
-      <button class="btn solid" id="mdBtn" type="button">Download how_we_count_seats.md</button>
+      <button class="btn solid" id="copyBtn" type="button">Copy how_we_count_seats.md</button>
+      <button class="btn" id="mdBtn" type="button">Download how_we_count_seats.md</button>
       <a href="#" id="csvLink" class="small">Download the seat ledger (CSV)</a>
       <span class="small" id="dlMsg" aria-live="polite"></span>
     </div>
@@ -556,6 +557,7 @@ button,input,select{font:inherit;color:inherit}
       : pending ? 'Ready. Press the button to fill the hall with your files.' : '';
     const stale = pending || !D;
     $('mdBtn').disabled = stale;
+    $('copyBtn').disabled = stale;
     $('csvLink').setAttribute('aria-disabled', stale ? 'true' : 'false');
     $('dlMsg').textContent = pending ? 'Refresh the hall first, so the file counts your new files.' : '';
     // the intake reads back the files the hall shows, so it waits with the hall
@@ -1885,7 +1887,14 @@ button,input,select{font:inherit;color:inherit}
     mdText().split('\n').forEach((t) => { const s = el('span', /^#/.test(t) ? 'h' : /^Written by/.test(t) ? 'dim' : '', t); pre.append(s, '\n'); });
   }
   let dlNs = null;
-  if (typeof window.claude?.use === 'function') Promise.resolve(window.claude.use('downloads')).then((d) => { dlNs = d; }).catch(() => {});
+  // In the Claude viewer, visitors who open a shared link get no downloads, and the browser blocks a plain link
+  // there too, so the two download controls show only once the capability answers. Copy works for everyone.
+  const inViewer = typeof window.claude?.use === 'function';
+  const showDownloads = (on) => { $('mdBtn').hidden = !on; $('csvLink').hidden = !on; };
+  if (inViewer) {
+    showDownloads(false);
+    Promise.resolve(window.claude.use('downloads')).then((d) => { dlNs = d; showDownloads(!!d); }).catch(() => {});
+  }
   // In the Claude viewer the save goes through the downloads capability, which the visitor may decline; elsewhere
   // a plain link. Resolves true when the file was saved (or handed to the browser), false when it was not.
   function download(name, text, type) {
@@ -1896,6 +1905,17 @@ button,input,select{font:inherit;color:inherit}
     return Promise.resolve(true);
   }
   const NOT_SAVED = 'Not saved. You can try again.';
+  $('copyBtn').addEventListener('click', () => {
+    if (!D || pending) return;
+    $('dlMsg').textContent = '';
+    const done = () => { $('dlMsg').textContent = 'Copied. Paste it into Claude Code in the folder with your files, or save it as how_we_count_seats.md there.'; };
+    const select = () => {
+      const r = document.createRange(); r.selectNodeContents($('mdPre'));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      $('dlMsg').textContent = 'The file is selected in the box. Press Cmd+C or Ctrl+C to copy it.';
+    };
+    try { navigator.clipboard.writeText(mdText()).then(done, select); } catch (e) { select(); }
+  });
   $('mdBtn').addEventListener('click', () => {
     if (!D || pending) return;
     $('dlMsg').textContent = '';

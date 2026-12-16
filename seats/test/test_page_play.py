@@ -301,6 +301,26 @@ class Page(unittest.TestCase):
                 page.wait_for_timeout(200)
                 self.assertTrue(page.inner_text("#dlMsg").startswith(msg))
 
+    def test_copy_md_and_viewer_without_downloads(self):
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        self.addCleanup(ctx.close)
+        ctx.grant_permissions(["clipboard-read", "clipboard-write"])
+        page = ctx.new_page()
+        # a shared-link visitor: the viewer answers, but with no downloads capability
+        page.add_init_script("window.claude = { use: () => Promise.resolve(null) };")
+        block_fonts(page)
+        page.goto(self.url)
+        page.wait_for_function("window.__seats && window.__seats.done", timeout=30000)
+        page.wait_for_timeout(200)
+        self.assertTrue(page.locator("#mdBtn").is_hidden())
+        self.assertTrue(page.locator("#csvLink").is_hidden())
+        page.click("#copyBtn")
+        page.wait_for_timeout(200)
+        self.assertTrue(page.inner_text("#dlMsg").startswith("Copied."))
+        md = page.evaluate("navigator.clipboard.readText()")
+        self.assertIn("seat_ledger.csv", md)
+        self.assertIn("seats_one_pager.pdf", md)
+
     def test_external_links_open_safely(self):
         page, _ = self.open("wide")
         bad = page.evaluate("""[...document.querySelectorAll('a[href^="http"]')]
